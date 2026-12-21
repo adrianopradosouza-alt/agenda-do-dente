@@ -16,13 +16,16 @@ import { messageFor } from "@/lib/messages";
 import { isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
 import { ColorPicker } from "./color-picker";
-import { deleteClinic, removeLogo, updateClinic } from "./actions";
+import { deleteClinic, removeLogo, updateBooking, updateClinic } from "./actions";
+import { MAX_DAYS_OPTIONS, NOTICE_OPTIONS, slugify } from "@/lib/booking";
+import { siteOrigin } from "@/lib/url";
 import { LogoUploader } from "./logo-uploader";
 
 const OK: Record<string, string> = {
   salvo: "Configurações salvas.",
   logo: "Logo atualizado.",
   logo_removido: "Logo removido.",
+  agendamento: "Agendamento online salvo.",
 };
 
 const textarea =
@@ -45,7 +48,7 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
   if (!isManager(active.role)) redirect("/app");
   const { data: clinic } = await supabase
     .from("clinics")
-    .select("name, phone, address, logo_path, brand_color, timezone, reminder_template, procedures")
+    .select("name, phone, address, logo_path, brand_color, timezone, reminder_template, procedures, booking_enabled, booking_slug, booking_min_notice_hours, booking_max_days, booking_note")
     .eq("id", active.clinicId)
     .single();
   if (!clinic) redirect("/app");
@@ -53,6 +56,8 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
   const erro = messageFor(sp(params.erro));
   const ok = OK[sp(params.ok) ?? ""];
   const logo = logoUrl(clinic.logo_path);
+  const origin = await siteOrigin();
+  const slug = clinic.booking_slug ?? slugify(clinic.name);
   const example = fillReminder(clinic.reminder_template, {
     paciente: "Maria",
     data: "segunda-feira, 4 de janeiro",
@@ -140,6 +145,62 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
 
         <Button type="submit">Salvar configurações</Button>
       </form>
+
+      <Card className="space-y-4">
+        <div id="agendamento-online" className="scroll-mt-6">
+          <h2 className="font-semibold">Agendamento online</h2>
+          <p className="text-sm text-slate-600">
+            Os pacientes escolhem um horário livre por um link e o pedido chega em <strong>Pedidos</strong> para você
+            aprovar. Os horários vêm do horário de atendimento de cada dentista, com a duração padrão da consulta dele.
+          </p>
+        </div>
+        {clinic.booking_enabled && clinic.booking_slug ? (
+          <div className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">
+            <span className="block text-xs font-medium text-emerald-700">Link para divulgar (WhatsApp, Instagram, Google):</span>
+            <a href={`/agendar/${clinic.booking_slug}`} target="_blank" rel="noopener noreferrer" className="font-semibold break-all underline">
+              {origin}/agendar/{clinic.booking_slug}
+            </a>
+          </div>
+        ) : null}
+        <form action={updateBooking} className="space-y-4">
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input type="checkbox" name="booking_enabled" defaultChecked={clinic.booking_enabled} className="h-4 w-4" />
+            Ligar agendamento online
+          </label>
+          <Field
+            label="Endereço do link"
+            name="booking_slug"
+            defaultValue={slug}
+            pattern="[a-z0-9-]{3,40}"
+            hint={`Fica assim: ${origin}/agendar/${slug}. Use letras minúsculas, números e hífens.`}
+            required
+          />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Select label="Antecedência mínima" name="booking_min_notice_hours" defaultValue={String(clinic.booking_min_notice_hours)}>
+              {NOTICE_OPTIONS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </Select>
+            <Select label="Mostrar horários até" name="booking_max_days" defaultValue={String(clinic.booking_max_days)}>
+              {MAX_DAYS_OPTIONS.map((d) => (
+                <option key={d} value={d}>
+                  {d} dias à frente
+                </option>
+              ))}
+            </Select>
+          </div>
+          <label className="block space-y-1">
+            <span className="text-sm font-medium text-slate-700">Recado na página (opcional)</span>
+            <textarea name="booking_note" rows={2} maxLength={500} defaultValue={clinic.booking_note ?? ""} className={textarea} placeholder="Ex.: Atendemos convênios X e Y. Em caso de urgência, ligue." />
+          </label>
+          <p className="text-xs text-slate-500">
+            Para tirar um dentista do agendamento online, desmarque a opção na página dele em Dentistas.
+          </p>
+          <Button type="submit">Salvar agendamento online</Button>
+        </form>
+      </Card>
 
       <Card className="space-y-4">
         <div>

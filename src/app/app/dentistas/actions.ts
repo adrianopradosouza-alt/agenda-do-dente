@@ -75,7 +75,7 @@ export async function updateDentist(form: FormData) {
 
   const { error } = await supabase
     .from("dentists")
-    .update({ ...data, active: form.get("active") === "on" })
+    .update({ ...data, active: form.get("active") === "on", online_booking: form.get("online_booking") === "on" })
     .eq("id", id)
     .eq("clinic_id", active.clinicId);
   if (error) redirect(`${back}?erro=${errorCode(error)}`);

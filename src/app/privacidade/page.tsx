@@ -36,6 +36,10 @@ export default function PrivacidadePage() {
           dentista, procedimento e situação). Procedimentos e observações podem revelar dados de saúde, que a
           LGPD considera <strong>dados sensíveis</strong> (art. 5º, II).
         </li>
+        <li>
+          Pedidos de agendamento online: nome, celular, e-mail (opcional), motivo da consulta (opcional) e horário
+          pedido, enviados pelo próprio paciente na página do consultório e vistos apenas pela equipe dele.
+        </li>
         <li>Registro de atividades: quem acessou, criou, alterou, exportou ou excluiu dados, e quando.</li>
         <li>Dados técnicos de acesso, como endereço IP, data e hora, para segurança.</li>
       </ul>
@@ -90,6 +94,10 @@ export default function PrivacidadePage() {
       <h2>7. Por quanto tempo guardamos</h2>
       <ul>
         <li>Enquanto o consultório usar o serviço.</li>
+        <li>
+          Pedidos de agendamento online recusados ou que não foram respondidos são apagados automaticamente 90
+          dias depois. Pedidos aprovados viram cadastro de paciente e consulta do consultório.
+        </li>
         <li>
           Quando o dono encerra a conta pelo sistema, os dados são apagados na hora do banco principal e somem
           das cópias de segurança em até 30 dias.

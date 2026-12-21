@@ -26,6 +26,7 @@ export type Dentist = {
   color: string;
   slot_minutes: number;
   active: boolean;
+  online_booking?: boolean;
   user_id: string | null;
 };
 

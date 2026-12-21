@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { normalizePhone } from "@/lib/agenda";
+import { MAX_DAYS_OPTIONS, NOTICE_OPTIONS, SLUG_RE, slugify } from "@/lib/booking";
 import { TIMEZONES, isHexColor } from "@/lib/branding";
 import { optStr, str } from "@/lib/form";
 import { errorCode } from "@/lib/messages";
@@ -49,6 +50,27 @@ export async function updateClinic(form: FormData) {
     .eq("id", active.clinicId);
   if (error) redirect(`${BACK}?erro=${errorCode(error)}`);
   done("salvo");
+}
+
+export async function updateBooking(form: FormData) {
+  const { supabase, active } = await requireManager();
+  const slug = slugify(str(form, "booking_slug"));
+  if (!SLUG_RE.test(slug)) redirect(`${BACK}?erro=link_invalido_slug#agendamento-online`);
+  const notice = Number(str(form, "booking_min_notice_hours"));
+  const maxDays = Number(str(form, "booking_max_days"));
+  const { error } = await supabase
+    .from("clinics")
+    .update({
+      booking_enabled: form.get("booking_enabled") === "on",
+      booking_slug: slug,
+      booking_min_notice_hours: NOTICE_OPTIONS.some((o) => o.value === notice) ? notice : 2,
+      booking_max_days: MAX_DAYS_OPTIONS.includes(maxDays) ? maxDays : 30,
+      booking_note: optStr(form, "booking_note")?.slice(0, 500) ?? null,
+    })
+    .eq("id", active.clinicId);
+  if (error) redirect(`${BACK}?erro=${error.code === "23505" ? "slug_em_uso" : errorCode(error)}#agendamento-online`);
+  revalidatePath("/app", "layout");
+  redirect(`${BACK}?ok=agendamento#agendamento-online`);
 }
 
 /** Salva o caminho do logo já enviado pelo navegador para logos/<clinic_id>/. */

@@ -52,6 +52,10 @@ async function Edit({ params, searchParams }: PageProps<"/app/dentistas/[id]">) 
             <input type="checkbox" name="active" defaultChecked={d.active} className="h-4 w-4" />
             Ativo (aparece na agenda)
           </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="online_booking" defaultChecked={d.online_booking} className="h-4 w-4" />
+            Aceita agendamento online (pacientes podem pedir horários pelo link do consultório)
+          </label>
         </Card>
 
         <Card>

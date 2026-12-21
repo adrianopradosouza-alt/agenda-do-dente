@@ -32,7 +32,15 @@ const navLink = "font-medium text-slate-700 hover:text-brand";
 
 async function TopBar() {
   const { supabase, memberships, active } = await requireClinic();
-  const { data: platformAdmin } = await supabase.rpc("is_platform_admin");
+  const [{ data: platformAdmin }, { count: pendingRequests }] = await Promise.all([
+    supabase.rpc("is_platform_admin"),
+    supabase
+      .from("booking_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("clinic_id", active.clinicId)
+      .eq("status", "pending")
+      .gte("starts_at", new Date().toISOString()),
+  ]);
   const warning = active.access.ok ? active.access.warning : null;
   const brand = isHexColor(active.brandColor) ? active.brandColor : "#0f766e";
   const logo = logoUrl(active.logoPath);
@@ -58,6 +66,12 @@ async function TopBar() {
       <nav className="flex flex-wrap items-center gap-4 text-sm">
         <Link href="/app" className={navLink}>
           Agenda
+        </Link>
+        <Link href="/app/pedidos" className={`${navLink} inline-flex items-center gap-1`}>
+          Pedidos
+          {pendingRequests ? (
+            <span className="rounded-full bg-red-600 px-1.5 text-xs font-bold text-white">{pendingRequests}</span>
+          ) : null}
         </Link>
         <Link href="/app/lembretes" className={navLink}>
           Lembretes

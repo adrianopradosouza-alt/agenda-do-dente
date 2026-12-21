@@ -30,6 +30,14 @@ const MESSAGES: Record<string, string> = {
   logo_falhou: "Não foi possível enviar o logo. Tente de novo.",
   same_password: "A nova senha precisa ser diferente da anterior.",
   confirmacao_invalida: "A confirmação não confere. Digite exatamente o texto pedido.",
+  agendamento_indisponivel: "O agendamento online deste consultório não está disponível no momento.",
+  horario_indisponivel: "Esse horário acabou de ser ocupado. Escolha outro, por favor.",
+  telefone_invalido: "Informe um celular válido com DDD.",
+  pedidos_demais: "Você já tem pedidos aguardando confirmação. Aguarde o retorno do consultório.",
+  aceite_obrigatorio_paciente: "Para enviar o pedido, autorize o uso dos seus dados pelo consultório.",
+  pedido_ja_decidido: "Este pedido já foi aprovado ou recusado.",
+  link_invalido_slug: "O endereço precisa ter de 3 a 40 letras minúsculas, números ou hífens.",
+  slug_em_uso: "Esse endereço já está em uso por outro consultório. Escolha outro.",
   erro: "Algo deu errado. Tente novamente.",
 };
 
