@@ -1,16 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Alert, Button, ButtonLink, Card, Skeleton } from "@/components/ui";
+import { Alert, Button, Card, Skeleton } from "@/components/ui";
 import {
   STATUS_BADGE,
   STATUS_LABELS,
   formatPhone,
-  whatsappLink,
   type AppointmentStatus,
   type Dentist,
 } from "@/lib/agenda";
-import { fillReminder } from "@/lib/branding";
+import { REMINDER_BADGE, REMINDER_LABELS, type ReminderStatus } from "@/lib/reminders";
 import { sp } from "@/lib/form";
 import { messageFor } from "@/lib/messages";
 import { requireClinic } from "@/lib/session";
@@ -48,7 +47,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
       .eq("clinic_id", active.clinicId)
       .maybeSingle(),
     supabase.from("dentists").select("*").eq("clinic_id", active.clinicId).order("full_name"),
-    supabase.from("clinics").select("address, reminder_template, procedures").eq("id", active.clinicId).single(),
+    supabase.from("clinics").select("procedures").eq("id", active.clinicId).single(),
   ]);
   if (!appt) notFound();
 
@@ -62,15 +61,8 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
   const dentists = ((dentistsData ?? []) as Dentist[]).filter((d) => d.active || d.id === appt.dentist_id);
   const erro = messageFor(sp(query.erro));
   const ok = sp(query.ok);
-  const reminder = fillReminder(clinic?.reminder_template, {
-    paciente: patient?.full_name?.split(" ")[0] ?? "",
-    data: formatDateLong(date).toLowerCase(),
-    hora: timeInTz(start, tz),
-    dentista: dentist?.full_name ?? "",
-    consultorio: active.clinicName,
-    endereco: clinic?.address ?? "",
-  });
-  const wa = whatsappLink(patient?.phone, reminder);
+  const wa = patient?.phone ? `/app/lembretes/enviar/${appt.id}` : null;
+  const reminderStatus = appt.reminder_status as ReminderStatus | null;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
@@ -125,9 +117,21 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
             <div className="font-medium">{dentist?.full_name}</div>
           </div>
           {wa ? (
-            <ButtonLink href={wa} target="_blank" rel="noopener noreferrer" variant="secondary" className="w-full">
-              Enviar lembrete por WhatsApp
-            </ButtonLink>
+            <div className="space-y-2">
+              {reminderStatus ? (
+                <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${REMINDER_BADGE[reminderStatus]}`}>
+                  {REMINDER_LABELS[reminderStatus]}
+                </span>
+              ) : null}
+              <a
+                href={wa}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+              >
+                Enviar lembrete por WhatsApp
+              </a>
+            </div>
           ) : null}
         </Card>
         <Card className="space-y-2">

@@ -59,6 +59,9 @@ async function TopBar() {
         <Link href="/app" className={navLink}>
           Agenda
         </Link>
+        <Link href="/app/lembretes" className={navLink}>
+          Lembretes
+        </Link>
         <Link href="/app/pacientes" className={navLink}>
           Pacientes
         </Link>
