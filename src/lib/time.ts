@@ -98,13 +98,14 @@ export const WEEKDAYS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Se
 export const WEEKDAYS_SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
 export function formatDateLong(dateStr: string): string {
-  return new Intl.DateTimeFormat("pt-BR", {
+  const s = new Intl.DateTimeFormat("pt-BR", {
     weekday: "long",
     day: "numeric",
     month: "long",
     year: "numeric",
     timeZone: "UTC",
   }).format(new Date(`${dateStr}T12:00:00Z`));
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 export function formatDateShort(dateStr: string): string {

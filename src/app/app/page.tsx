@@ -153,7 +153,7 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/app">["searc
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm text-slate-500">{active.clinicName}</p>
-          <h1 className="text-xl font-bold capitalize">{title}</h1>
+          <h1 className="text-xl font-bold">{title}</h1>
         </div>
         <ButtonLink href={`/app/consultas/nova${qs({ data: date, dentista: view === "semana" ? weekDentist.id : null })}`}>
           Nova consulta

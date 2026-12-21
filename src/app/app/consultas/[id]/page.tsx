@@ -60,7 +60,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
   const dentists = ((dentistsData ?? []) as Dentist[]).filter((d) => d.active || d.id === appt.dentist_id);
   const erro = messageFor(sp(query.erro));
   const ok = sp(query.ok);
-  const reminder = `Olá, ${patient?.full_name?.split(" ")[0] ?? ""}! Lembrando da sua consulta em ${active.clinicName} no dia ${formatDateLong(date)} às ${timeInTz(start, tz)}. Podemos confirmar?`;
+  const reminder = `Olá, ${patient?.full_name?.split(" ")[0] ?? ""}! Lembrando da sua consulta em ${active.clinicName} no dia ${formatDateLong(date).toLowerCase()} às ${timeInTz(start, tz)}. Podemos confirmar?`;
   const wa = whatsappLink(patient?.phone, reminder);
 
   return (
@@ -70,7 +70,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
           <Link href={`/app?data=${date}`} className="text-sm text-teal-700 hover:underline">
             ‹ Voltar para a agenda
           </Link>
-          <h1 className="mt-1 text-2xl font-bold capitalize">
+          <h1 className="mt-1 text-2xl font-bold">
             {formatDateLong(date)}, {timeInTz(start, tz)}–{timeInTz(end, tz)}
           </h1>
         </div>
