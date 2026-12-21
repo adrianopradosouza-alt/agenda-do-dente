@@ -31,10 +31,16 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 const navLink = "font-medium text-slate-700 hover:text-brand";
 
 async function TopBar() {
-  const { memberships, active } = await requireClinic();
+  const { supabase, memberships, active } = await requireClinic();
+  const { data: platformAdmin } = await supabase.rpc("is_platform_admin");
+  const warning = active.access.ok ? active.access.warning : null;
   const brand = isHexColor(active.brandColor) ? active.brandColor : "#0f766e";
   const logo = logoUrl(active.logoPath);
   return (
+    <>
+    {warning ? (
+      <div className="bg-amber-50 px-6 py-2 text-center text-sm text-amber-900">{warning}</div>
+    ) : null}
     <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-3">
       {/* Cor do consultório: validada como #RRGGBB antes de entrar no CSS. */}
       <style>{`:root{--brand:${brand}}`}</style>
@@ -84,6 +90,11 @@ async function TopBar() {
             <button className="rounded-lg border border-slate-300 px-2 py-1 hover:bg-slate-50">Trocar</button>
           </form>
         ) : null}
+        {platformAdmin ? (
+          <Link href="/admin" className="font-medium text-amber-700 hover:underline">
+            Admin
+          </Link>
+        ) : null}
         <span className="text-slate-500">
           {active.fullName} · {ROLE_LABELS[active.role]}
         </span>
@@ -92,6 +103,7 @@ async function TopBar() {
         </form>
       </nav>
     </div>
+    </>
   );
 }
 

@@ -56,3 +56,31 @@ export async function signUp(form: FormData) {
   redirect(withParams("/entrar", { aviso: "confirme_email", next, email }));
 }
 
+
+export async function requestPasswordReset(form: FormData) {
+  const email = str(form, "email").toLowerCase();
+  if (!email) redirect(withParams("/esqueci-senha", { erro: "campos_obrigatorios" }));
+  const origin = (await headers()).get("origin") ?? "";
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/auth/confirm?next=${encodeURIComponent("/nova-senha")}`,
+  });
+  // Não revela se o e-mail existe; só mostra erro de limite de envio.
+  if (error && error.code === "over_email_send_rate_limit") {
+    redirect(withParams("/esqueci-senha", { erro: error.code, email }));
+  }
+  redirect(withParams("/esqueci-senha", { enviado: "1", email }));
+}
+
+export async function setNewPassword(form: FormData) {
+  const password = form.get("password");
+  const confirm = form.get("confirm");
+  if (typeof password !== "string" || password.length < 8) redirect("/nova-senha?erro=weak_password");
+  if (password !== confirm) redirect("/nova-senha?erro=senhas_diferentes");
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) redirect("/entrar?erro=link_invalido");
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) redirect(`/nova-senha?erro=${errorCode(error)}`);
+  redirect("/app");
+}

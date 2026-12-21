@@ -28,6 +28,7 @@ const MESSAGES: Record<string, string> = {
   logo_formato: "O logo precisa ser PNG, JPG ou WEBP.",
   logo_grande: "O logo precisa ter no máximo 1 MB.",
   logo_falhou: "Não foi possível enviar o logo. Tente de novo.",
+  same_password: "A nova senha precisa ser diferente da anterior.",
   erro: "Algo deu errado. Tente novamente.",
 };
 

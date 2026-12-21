@@ -34,6 +34,11 @@ async function LoginForm({ searchParams }: { searchParams: PageProps<"/entrar">[
       <input type="hidden" name="next" value={next} />
       <Field label="E-mail" name="email" type="email" autoComplete="email" defaultValue={email} required />
       <Field label="Senha" name="password" type="password" autoComplete="current-password" required />
+      <div className="-mt-2 text-right text-sm">
+        <Link className="text-brand hover:underline" href={`/esqueci-senha${email ? `?email=${encodeURIComponent(email)}` : ""}`}>
+          Esqueci minha senha
+        </Link>
+      </div>
       <Button type="submit" className="w-full">
         Entrar
       </Button>

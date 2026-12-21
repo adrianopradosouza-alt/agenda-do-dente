@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
 
-const PROTECTED_PREFIXES = ["/app", "/onboarding"];
+const PROTECTED_PREFIXES = ["/app", "/onboarding", "/admin", "/suspenso", "/nova-senha"];
 
 /** Renova a sessão a cada requisição e protege as rotas internas. */
 export async function updateSession(request: NextRequest) {

@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { ACTIVE_CLINIC_COOKIE, getMemberships } from "@/lib/session";
 
 export async function switchClinic(form: FormData) {
@@ -15,4 +16,5 @@ export async function switchClinic(form: FormData) {
     maxAge: 60 * 60 * 24 * 365,
   });
   revalidatePath("/app", "layout");
+  redirect("/app");
 }
