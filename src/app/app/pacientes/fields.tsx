@@ -37,7 +37,7 @@ export function PatientFields({ patient, compact = false }: { patient?: Patient;
               rows={3}
               defaultValue={patient?.notes ?? ""}
               placeholder="Ex.: alergias, preferências de horário, convênio"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
             />
           </label>
         </>

@@ -39,7 +39,7 @@ async function LoginForm({ searchParams }: { searchParams: PageProps<"/entrar">[
       </Button>
       <p className="text-center text-sm text-slate-600">
         Não tem conta?{" "}
-        <Link className="font-medium text-teal-700 hover:underline" href={`/cadastro?next=${encodeURIComponent(next)}`}>
+        <Link className="font-medium text-brand hover:underline" href={`/cadastro?next=${encodeURIComponent(next)}`}>
           Cadastre-se
         </Link>
       </p>

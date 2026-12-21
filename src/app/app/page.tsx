@@ -187,12 +187,12 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/app">["searc
           <Button variant="secondary">Ir</Button>
         </form>
         <div className="ml-auto flex overflow-hidden rounded-lg border border-slate-300 bg-white text-sm">
-          <Link href={`/app${qs({ data: date })}`} className={`px-3 py-2 ${view === "dia" ? "bg-teal-700 text-white" : "hover:bg-slate-50"}`}>
+          <Link href={`/app${qs({ data: date })}`} className={`px-3 py-2 ${view === "dia" ? "bg-brand text-white" : "hover:bg-slate-50"}`}>
             Dia
           </Link>
           <Link
             href={`/app${qs({ data: date, vista: "semana", dentista: weekDentist.id })}`}
-            className={`px-3 py-2 ${view === "semana" ? "bg-teal-700 text-white" : "hover:bg-slate-50"}`}
+            className={`px-3 py-2 ${view === "semana" ? "bg-brand text-white" : "hover:bg-slate-50"}`}
           >
             Semana
           </Link>

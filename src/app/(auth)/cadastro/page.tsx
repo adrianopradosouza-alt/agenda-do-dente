@@ -44,11 +44,11 @@ async function SignUpForm({ searchParams }: { searchParams: PageProps<"/cadastro
         <input type="checkbox" name="aceite" required className="mt-0.5 h-4 w-4" />
         <span>
           Li e aceito os{" "}
-          <Link href="/termos" target="_blank" className="text-teal-700 underline">
+          <Link href="/termos" target="_blank" className="text-brand underline">
             termos de uso
           </Link>{" "}
           e a{" "}
-          <Link href="/privacidade" target="_blank" className="text-teal-700 underline">
+          <Link href="/privacidade" target="_blank" className="text-brand underline">
             política de privacidade
           </Link>
           .
@@ -59,7 +59,7 @@ async function SignUpForm({ searchParams }: { searchParams: PageProps<"/cadastro
       </Button>
       <p className="text-center text-sm text-slate-600">
         Já tem conta?{" "}
-        <Link className="font-medium text-teal-700 hover:underline" href={`/entrar?next=${encodeURIComponent(next)}`}>
+        <Link className="font-medium text-brand hover:underline" href={`/entrar?next=${encodeURIComponent(next)}`}>
           Entrar
         </Link>
       </p>

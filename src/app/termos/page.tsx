@@ -44,7 +44,7 @@ export default function TermosPage() {
       <h2>5. Privacidade</h2>
       <p>
         O tratamento de dados pessoais está descrito na nossa{" "}
-        <Link href="/privacidade" className="text-teal-700 underline">
+        <Link href="/privacidade" className="text-brand underline">
           Política de privacidade
         </Link>
         .

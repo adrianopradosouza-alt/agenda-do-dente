@@ -24,6 +24,10 @@ const MESSAGES: Record<string, string> = {
   nao_encontrado: "Registro não encontrado.",
   aceite_obrigatorio: "Para criar a conta, aceite os termos de uso e a política de privacidade.",
   signup_disabled: "Novos cadastros estão fechados no momento.",
+  logo_vazio: "Escolha um arquivo de imagem para o logo.",
+  logo_formato: "O logo precisa ser PNG, JPG ou WEBP.",
+  logo_grande: "O logo precisa ter no máximo 1 MB.",
+  logo_falhou: "Não foi possível enviar o logo. Tente de novo.",
   erro: "Algo deu errado. Tente novamente.",
 };
 

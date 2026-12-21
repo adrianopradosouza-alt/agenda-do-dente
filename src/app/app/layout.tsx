@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { Logo, Skeleton } from "@/components/ui";
+import { isHexColor, logoUrl } from "@/lib/branding";
 import { ROLE_LABELS, isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
 import { switchClinic } from "./actions";
@@ -9,12 +10,16 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-3">
-          <Logo />
-          <Suspense fallback={<Skeleton className="h-9 w-72" />}>
-            <TopBar />
-          </Suspense>
-        </div>
+        <Suspense
+          fallback={
+            <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-3">
+              <Logo />
+              <Skeleton className="h-9 w-72" />
+            </div>
+          }
+        >
+          <TopBar />
+        </Suspense>
       </header>
       <div className="mx-auto max-w-6xl px-6 py-8">
         <Suspense fallback={<Skeleton className="h-64" />}>{children}</Suspense>
@@ -23,50 +28,74 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   );
 }
 
+const navLink = "font-medium text-slate-700 hover:text-brand";
+
 async function TopBar() {
   const { memberships, active } = await requireClinic();
+  const brand = isHexColor(active.brandColor) ? active.brandColor : "#0f766e";
+  const logo = logoUrl(active.logoPath);
   return (
-    <nav className="flex flex-wrap items-center gap-4 text-sm">
-      <Link href="/app" className="font-medium text-slate-700 hover:text-teal-700">
-        Agenda
+    <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-3">
+      {/* Cor do consultório: validada como #RRGGBB antes de entrar no CSS. */}
+      <style>{`:root{--brand:${brand}}`}</style>
+      <Link href="/app" className="flex items-center gap-3">
+        {logo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={logo} alt="" className="h-9 w-auto max-w-36 object-contain" />
+        ) : (
+          <span aria-hidden className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-sm font-bold text-white">
+            {initials(active.clinicName)}
+          </span>
+        )}
+        <span className="font-bold text-slate-900">{active.clinicName}</span>
       </Link>
-      <Link href="/app/pacientes" className="font-medium text-slate-700 hover:text-teal-700">
-        Pacientes
-      </Link>
-      <Link href="/app/dentistas" className="font-medium text-slate-700 hover:text-teal-700">
-        Dentistas
-      </Link>
-      <Link href="/app/equipe" className="font-medium text-slate-700 hover:text-teal-700">
-        Equipe
-      </Link>
-      {isManager(active.role) ? (
-        <Link href="/app/consultorio" className="font-medium text-slate-700 hover:text-teal-700">
-          Consultório
+      <nav className="flex flex-wrap items-center gap-4 text-sm">
+        <Link href="/app" className={navLink}>
+          Agenda
         </Link>
-      ) : null}
-      {memberships.length > 1 ? (
-        <form action={switchClinic} className="flex items-center gap-2">
-          <select
-            name="clinic_id"
-            defaultValue={active.clinicId}
-            className="rounded-lg border border-slate-300 bg-white px-2 py-1"
-            aria-label="Consultório"
-          >
-            {memberships.map((m) => (
-              <option key={m.clinicId} value={m.clinicId}>
-                {m.clinicName}
-              </option>
-            ))}
-          </select>
-          <button className="rounded-lg border border-slate-300 px-2 py-1 hover:bg-slate-50">Trocar</button>
+        <Link href="/app/pacientes" className={navLink}>
+          Pacientes
+        </Link>
+        <Link href="/app/dentistas" className={navLink}>
+          Dentistas
+        </Link>
+        <Link href="/app/equipe" className={navLink}>
+          Equipe
+        </Link>
+        {isManager(active.role) ? (
+          <Link href="/app/configuracoes" className={navLink}>
+            Configurações
+          </Link>
+        ) : null}
+        {memberships.length > 1 ? (
+          <form action={switchClinic} className="flex items-center gap-2">
+            <select
+              name="clinic_id"
+              defaultValue={active.clinicId}
+              className="rounded-lg border border-slate-300 bg-white px-2 py-1"
+              aria-label="Consultório"
+            >
+              {memberships.map((m) => (
+                <option key={m.clinicId} value={m.clinicId}>
+                  {m.clinicName}
+                </option>
+              ))}
+            </select>
+            <button className="rounded-lg border border-slate-300 px-2 py-1 hover:bg-slate-50">Trocar</button>
+          </form>
+        ) : null}
+        <span className="text-slate-500">
+          {active.fullName} · {ROLE_LABELS[active.role]}
+        </span>
+        <form action="/auth/sair" method="post">
+          <button className="font-medium text-slate-700 hover:text-red-700">Sair</button>
         </form>
-      ) : null}
-      <span className="text-slate-500">
-        {active.fullName} · {ROLE_LABELS[active.role]}
-      </span>
-      <form action="/auth/sair" method="post">
-        <button className="font-medium text-slate-700 hover:text-red-700">Sair</button>
-      </form>
-    </nav>
+      </nav>
+    </div>
   );
+}
+
+function initials(name: string): string {
+  const words = name.trim().split(/\s+/).filter((w) => w.length > 2);
+  return (words.slice(0, 2).map((w) => w[0]).join("") || name.slice(0, 2)).toUpperCase();
 }

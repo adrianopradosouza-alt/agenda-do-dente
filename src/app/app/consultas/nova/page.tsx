@@ -35,12 +35,10 @@ async function NewAppointment({ searchParams }: { searchParams: PageProps<"/app/
   const erro = messageFor(sp(params.erro));
   const keep = { data: date, hora: time ?? null, dentista: dentistParam ?? null };
 
-  const { data: dentistsData } = await supabase
-    .from("dentists")
-    .select("*")
-    .eq("clinic_id", active.clinicId)
-    .eq("active", true)
-    .order("full_name");
+  const [{ data: dentistsData }, { data: clinic }] = await Promise.all([
+    supabase.from("dentists").select("*").eq("clinic_id", active.clinicId).eq("active", true).order("full_name"),
+    supabase.from("clinics").select("procedures").eq("id", active.clinicId).single(),
+  ]);
   const dentists = (dentistsData ?? []) as Dentist[];
   if (dentists.length === 0) {
     return (
@@ -76,11 +74,11 @@ async function NewAppointment({ searchParams }: { searchParams: PageProps<"/app/
               <div className="font-semibold">{patient.full_name}</div>
               {patient.phone ? <div className="text-sm text-slate-600">{formatPhone(patient.phone)}</div> : null}
             </div>
-            <Link href={`/app/consultas/nova${qs(keep)}`} className="text-sm font-medium text-teal-700 hover:underline">
+            <Link href={`/app/consultas/nova${qs(keep)}`} className="text-sm font-medium text-brand hover:underline">
               Trocar
             </Link>
           </div>
-          <AppointmentFields dentists={dentists} dentistId={dentist.id} date={date} time={time} duration={dentist.slot_minutes} />
+          <AppointmentFields dentists={dentists} dentistId={dentist.id} date={date} time={time} duration={dentist.slot_minutes} procedures={clinic?.procedures ?? []} />
           <Button type="submit">Marcar consulta</Button>
         </form>
       </Card>

@@ -9,6 +9,8 @@ export type Membership = {
   clinicId: string;
   clinicName: string;
   timezone: string;
+  brandColor: string;
+  logoPath: string | null;
   role: MemberRole;
   fullName: string;
 };
@@ -25,16 +27,18 @@ export async function getMemberships(): Promise<Membership[]> {
   const { supabase, user } = await requireUser();
   const { data } = await supabase
     .from("clinic_members")
-    .select("clinic_id, role, full_name, clinics(name, timezone)")
+    .select("clinic_id, role, full_name, clinics(name, timezone, brand_color, logo_path)")
     .eq("user_id", user.id)
     .order("created_at");
 
   return (data ?? []).map((row) => {
-    const clinic = row.clinics as unknown as { name: string; timezone: string } | null;
+    const clinic = row.clinics as unknown as { name: string; timezone: string; brand_color: string; logo_path: string | null } | null;
     return {
       clinicId: row.clinic_id as string,
       clinicName: clinic?.name ?? "",
       timezone: clinic?.timezone ?? "America/Sao_Paulo",
+      brandColor: clinic?.brand_color ?? "#0f766e",
+      logoPath: clinic?.logo_path ?? null,
       role: row.role as MemberRole,
       fullName: row.full_name as string,
     };

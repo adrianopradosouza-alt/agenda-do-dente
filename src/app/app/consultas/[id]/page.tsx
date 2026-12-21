@@ -10,6 +10,7 @@ import {
   type AppointmentStatus,
   type Dentist,
 } from "@/lib/agenda";
+import { fillReminder } from "@/lib/branding";
 import { sp } from "@/lib/form";
 import { messageFor } from "@/lib/messages";
 import { requireClinic } from "@/lib/session";
@@ -39,7 +40,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
   const { supabase, active } = await requireClinic();
   const tz = active.timezone;
 
-  const [{ data: appt }, { data: dentistsData }] = await Promise.all([
+  const [{ data: appt }, { data: dentistsData }, { data: clinic }] = await Promise.all([
     supabase
       .from("appointments")
       .select("*, patients(id, full_name, phone), dentists(full_name)")
@@ -47,6 +48,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
       .eq("clinic_id", active.clinicId)
       .maybeSingle(),
     supabase.from("dentists").select("*").eq("clinic_id", active.clinicId).order("full_name"),
+    supabase.from("clinics").select("address, reminder_template, procedures").eq("id", active.clinicId).single(),
   ]);
   if (!appt) notFound();
 
@@ -60,14 +62,21 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
   const dentists = ((dentistsData ?? []) as Dentist[]).filter((d) => d.active || d.id === appt.dentist_id);
   const erro = messageFor(sp(query.erro));
   const ok = sp(query.ok);
-  const reminder = `Olá, ${patient?.full_name?.split(" ")[0] ?? ""}! Lembrando da sua consulta em ${active.clinicName} no dia ${formatDateLong(date).toLowerCase()} às ${timeInTz(start, tz)}. Podemos confirmar?`;
+  const reminder = fillReminder(clinic?.reminder_template, {
+    paciente: patient?.full_name?.split(" ")[0] ?? "",
+    data: formatDateLong(date).toLowerCase(),
+    hora: timeInTz(start, tz),
+    dentista: dentist?.full_name ?? "",
+    consultorio: active.clinicName,
+    endereco: clinic?.address ?? "",
+  });
   const wa = whatsappLink(patient?.phone, reminder);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
       <div className="space-y-6">
         <div>
-          <Link href={`/app?data=${date}`} className="text-sm text-teal-700 hover:underline">
+          <Link href={`/app?data=${date}`} className="text-sm text-brand hover:underline">
             ‹ Voltar para a agenda
           </Link>
           <h1 className="mt-1 text-2xl font-bold">
@@ -89,6 +98,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
               duration={duration}
               procedure={appt.procedure}
               notes={appt.notes}
+              procedures={clinic?.procedures ?? []}
             />
             <Button type="submit">Salvar alterações</Button>
           </form>
@@ -104,7 +114,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
           <div>
             <div className="text-sm text-slate-500">Paciente</div>
             {patient ? (
-              <Link href={`/app/pacientes/${patient.id}`} className="font-semibold text-teal-800 hover:underline">
+              <Link href={`/app/pacientes/${patient.id}`} className="font-semibold text-brand-dark hover:underline">
                 {patient.full_name}
               </Link>
             ) : null}

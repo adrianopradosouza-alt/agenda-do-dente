@@ -9,6 +9,7 @@ export function AppointmentFields({
   duration,
   procedure,
   notes,
+  procedures = [],
 }: {
   dentists: Dentist[];
   dentistId?: string;
@@ -17,6 +18,7 @@ export function AppointmentFields({
   duration: number;
   procedure?: string | null;
   notes?: string | null;
+  procedures?: string[];
 }) {
   const durations = DURATIONS.includes(duration) ? DURATIONS : [...DURATIONS, duration].sort((a, b) => a - b);
   return (
@@ -44,14 +46,21 @@ export function AppointmentFields({
         name="procedimento"
         placeholder="Ex.: avaliação, limpeza, canal"
         defaultValue={procedure ?? ""}
+        list="procedimentos"
+        autoComplete="off"
       />
+      <datalist id="procedimentos">
+        {procedures.map((p) => (
+          <option key={p} value={p} />
+        ))}
+      </datalist>
       <label className="block space-y-1">
         <span className="text-sm font-medium text-slate-700">Observações (opcional)</span>
         <textarea
           name="observacoes"
           rows={2}
           defaultValue={notes ?? ""}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20"
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
         />
       </label>
     </>

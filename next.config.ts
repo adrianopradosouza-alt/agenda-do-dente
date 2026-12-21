@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   poweredByHeader: false,
+  experimental: {
+    serverActions: { bodySizeLimit: "2mb" },
+  },
   async headers() {
     return [
       {

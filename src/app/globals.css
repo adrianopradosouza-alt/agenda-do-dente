@@ -2,4 +2,8 @@
 
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Cor do consultório (definida em --brand pelo layout da área logada). */
+  --color-brand: var(--brand, #0f766e);
+  --color-brand-dark: color-mix(in srgb, var(--brand, #0f766e) 80%, black);
+  --color-brand-soft: color-mix(in srgb, var(--brand, #0f766e) 10%, white);
 }

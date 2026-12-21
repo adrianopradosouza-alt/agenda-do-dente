@@ -50,7 +50,7 @@ export function AgendaGrid({
         {columns.map((c) => (
           <div
             key={c.key}
-            className={`border-b border-l border-slate-200 px-3 py-2 ${c.highlight ? "bg-teal-50" : ""}`}
+            className={`border-b border-l border-slate-200 px-3 py-2 ${c.highlight ? "bg-brand-soft" : ""}`}
           >
             <div className="flex items-center gap-2 text-sm font-semibold">
               <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: c.color }} />
@@ -82,7 +82,7 @@ export function AgendaGrid({
               <Link
                 key={s}
                 href={`/app/consultas/nova?data=${c.date}&hora=${minutesToTime(s)}&dentista=${c.dentistId}`}
-                className="group absolute inset-x-1 flex items-center rounded px-2 text-xs text-transparent hover:bg-teal-50 hover:text-teal-700"
+                className="group absolute inset-x-1 flex items-center rounded px-2 text-xs text-transparent hover:bg-brand-soft hover:text-brand"
                 style={{ top: top(s) + 1, height: c.slotMinutes * PX_PER_MIN - 2 }}
                 aria-label={`Marcar às ${minutesToTime(s)}`}
               >
