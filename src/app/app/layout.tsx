@@ -28,7 +28,13 @@ async function TopBar() {
   return (
     <nav className="flex flex-wrap items-center gap-4 text-sm">
       <Link href="/app" className="font-medium text-slate-700 hover:text-teal-700">
-        Painel
+        Agenda
+      </Link>
+      <Link href="/app/pacientes" className="font-medium text-slate-700 hover:text-teal-700">
+        Pacientes
+      </Link>
+      <Link href="/app/dentistas" className="font-medium text-slate-700 hover:text-teal-700">
+        Dentistas
       </Link>
       <Link href="/app/equipe" className="font-medium text-slate-700 hover:text-teal-700">
         Equipe

@@ -17,6 +17,11 @@ const MESSAGES: Record<string, string> = {
   not_allowed: "Você não tem permissão para isso.",
   convite_duplicado: "Já existe um convite pendente para este e-mail.",
   ja_membro: "Esta pessoa já faz parte da equipe.",
+  "23P01": "Este dentista já tem uma consulta nesse horário. Escolha outro horário.",
+  data_invalida: "Data ou horário inválido.",
+  paciente_obrigatorio: "Escolha ou cadastre um paciente.",
+  horario_invalido: "Horário inválido: o fim precisa ser depois do início.",
+  nao_encontrado: "Registro não encontrado.",
   erro: "Algo deu errado. Tente novamente.",
 };
 

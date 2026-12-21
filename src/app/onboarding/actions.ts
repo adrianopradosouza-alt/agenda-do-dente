@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { errorCode } from "@/lib/messages";
 import { ACTIVE_CLINIC_COOKIE } from "@/lib/session";
+import { DEFAULT_HOURS } from "@/lib/agenda";
 
 export async function createClinic(form: FormData) {
   const clinicName = String(form.get("clinic_name") ?? "").trim();
@@ -17,8 +18,24 @@ export async function createClinic(form: FormData) {
     p_full_name: fullName,
   });
   if (error) redirect(`/onboarding?erro=${errorCode(error)}`);
+  const clinicId = String(data);
 
-  (await cookies()).set(ACTIVE_CLINIC_COOKIE, String(data), {
+  // Quem cria o consultório normalmente também atende: já vira dentista na agenda.
+  if (form.get("is_dentist") === "on") {
+    const { data: auth } = await supabase.auth.getUser();
+    const { data: dentist } = await supabase
+      .from("dentists")
+      .insert({ clinic_id: clinicId, full_name: fullName, user_id: auth.user?.id ?? null })
+      .select("id")
+      .single();
+    if (dentist) {
+      await supabase
+        .from("working_hours")
+        .insert(DEFAULT_HOURS.map((h) => ({ ...h, clinic_id: clinicId, dentist_id: dentist.id })));
+    }
+  }
+
+  (await cookies()).set(ACTIVE_CLINIC_COOKIE, clinicId, {
     path: "/",
     sameSite: "lax",
     httpOnly: true,

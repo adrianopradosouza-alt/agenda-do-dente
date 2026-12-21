@@ -8,6 +8,7 @@ export const ACTIVE_CLINIC_COOKIE = "consultorio_ativo";
 export type Membership = {
   clinicId: string;
   clinicName: string;
+  timezone: string;
   role: MemberRole;
   fullName: string;
 };
@@ -24,15 +25,16 @@ export async function getMemberships(): Promise<Membership[]> {
   const { supabase, user } = await requireUser();
   const { data } = await supabase
     .from("clinic_members")
-    .select("clinic_id, role, full_name, clinics(name)")
+    .select("clinic_id, role, full_name, clinics(name, timezone)")
     .eq("user_id", user.id)
     .order("created_at");
 
   return (data ?? []).map((row) => {
-    const clinic = row.clinics as unknown as { name: string } | null;
+    const clinic = row.clinics as unknown as { name: string; timezone: string } | null;
     return {
       clinicId: row.clinic_id as string,
       clinicName: clinic?.name ?? "",
+      timezone: clinic?.timezone ?? "America/Sao_Paulo",
       role: row.role as MemberRole,
       fullName: row.full_name as string,
     };

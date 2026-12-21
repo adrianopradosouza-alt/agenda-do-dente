@@ -1,0 +1,116 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { Alert, Button, ButtonLink, Card, Skeleton } from "@/components/ui";
+import { STATUS_BADGE, STATUS_LABELS, whatsappLink, type AppointmentStatus } from "@/lib/agenda";
+import { sp } from "@/lib/form";
+import { messageFor } from "@/lib/messages";
+import { requireClinic } from "@/lib/session";
+import { dateInTz, formatDateBR, timeInTz } from "@/lib/time";
+import { setPatientArchived, updatePatient } from "../actions";
+import { PatientFields, type Patient } from "../fields";
+
+const OK_MESSAGES: Record<string, string> = {
+  criado: "Paciente cadastrado.",
+  salvo: "Alterações salvas.",
+  arquivado: "Paciente arquivado. Ele não aparece mais na busca.",
+  reativado: "Paciente reativado.",
+};
+
+export default function PacientePage(props: PageProps<"/app/pacientes/[id]">) {
+  return (
+    <Suspense fallback={<Skeleton className="h-96" />}>
+      <Detail {...props} />
+    </Suspense>
+  );
+}
+
+async function Detail({ params, searchParams }: PageProps<"/app/pacientes/[id]">) {
+  const { id } = await params;
+  const query = await searchParams;
+  const { supabase, active } = await requireClinic();
+  const tz = active.timezone;
+
+  const [{ data: patient }, { data: appointments }] = await Promise.all([
+    supabase.from("patients").select("*").eq("id", id).eq("clinic_id", active.clinicId).maybeSingle(),
+    supabase
+      .from("appointments")
+      .select("id, starts_at, status, procedure, dentists(full_name)")
+      .eq("patient_id", id)
+      .eq("clinic_id", active.clinicId)
+      .order("starts_at", { ascending: false })
+      .limit(50),
+  ]);
+  if (!patient) notFound();
+  const p = patient as Patient;
+  const erro = messageFor(sp(query.erro));
+  const ok = OK_MESSAGES[sp(query.ok) ?? ""];
+  const wa = whatsappLink(p.phone);
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold">
+            {p.full_name}
+            {p.archived_at ? <span className="ml-2 text-sm font-normal text-slate-500">(arquivado)</span> : null}
+          </h1>
+          <div className="flex gap-2">
+            {wa ? (
+              <ButtonLink href={wa} target="_blank" rel="noopener noreferrer" variant="secondary">
+                WhatsApp
+              </ButtonLink>
+            ) : null}
+            {!p.archived_at ? <ButtonLink href={`/app/consultas/nova?paciente=${p.id}`}>Agendar consulta</ButtonLink> : null}
+          </div>
+        </div>
+        {erro ? <Alert>{erro}</Alert> : null}
+        {ok ? <Alert kind="success">{ok}</Alert> : null}
+        <Card>
+          <form action={updatePatient} className="space-y-4">
+            <input type="hidden" name="id" value={p.id} />
+            <PatientFields patient={p} />
+            <Button type="submit">Salvar</Button>
+          </form>
+        </Card>
+        <form action={setPatientArchived}>
+          <input type="hidden" name="id" value={p.id} />
+          <input type="hidden" name="archive" value={p.archived_at ? "0" : "1"} />
+          <Button variant={p.archived_at ? "secondary" : "danger"}>
+            {p.archived_at ? "Reativar paciente" : "Arquivar paciente"}
+          </Button>
+        </form>
+      </div>
+
+      <Card className="h-fit">
+        <h2 className="mb-3 font-semibold">Consultas</h2>
+        {appointments && appointments.length > 0 ? (
+          <ul className="space-y-2">
+            {appointments.map((a) => {
+              const start = new Date(a.starts_at);
+              const status = a.status as AppointmentStatus;
+              const dentist = a.dentists as unknown as { full_name: string } | null;
+              return (
+                <li key={a.id}>
+                  <Link href={`/app/consultas/${a.id}`} className="block rounded-lg border border-slate-200 p-3 text-sm hover:bg-slate-50">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium">
+                        {formatDateBR(dateInTz(start, tz))} às {timeInTz(start, tz)}
+                      </span>
+                      <span className={`rounded-full px-2 py-0.5 text-xs ${STATUS_BADGE[status]}`}>{STATUS_LABELS[status]}</span>
+                    </div>
+                    <div className="text-slate-500">
+                      {[dentist?.full_name, a.procedure].filter(Boolean).join(" · ")}
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="text-sm text-slate-500">Nenhuma consulta ainda.</p>
+        )}
+      </Card>
+    </div>
+  );
+}

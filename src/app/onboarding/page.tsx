@@ -30,6 +30,10 @@ async function ClinicForm({ searchParams }: { searchParams: PageProps<"/onboardi
       {erro ? <Alert>{erro}</Alert> : null}
       <Field label="Nome do consultório" name="clinic_name" placeholder="Ex.: Clínica Sorriso" minLength={2} required />
       <Field label="Seu nome" name="full_name" placeholder="Ex.: Dra. Ana Souza" required />
+      <label className="flex items-center gap-2 text-sm text-slate-700">
+        <input type="checkbox" name="is_dentist" defaultChecked className="h-4 w-4" />
+        Eu também atendo como dentista
+      </label>
       <Button type="submit" className="w-full">
         Criar consultório
       </Button>

@@ -1,0 +1,89 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { DURATIONS, isStatus } from "@/lib/agenda";
+import { optStr, qs, str } from "@/lib/form";
+import { errorCode } from "@/lib/messages";
+import { requireClinic } from "@/lib/session";
+import { isDateStr, isTimeStr, zonedToUtc } from "@/lib/time";
+
+function parseSchedule(form: FormData, tz: string) {
+  const date = str(form, "data");
+  const time = str(form, "hora");
+  const duration = Number(str(form, "duracao"));
+  if (!isDateStr(date) || !isTimeStr(time) || !DURATIONS.includes(duration)) return null;
+  const start = zonedToUtc(date, time, tz);
+  const end = new Date(start.getTime() + duration * 60_000);
+  return { date, time, duration, starts_at: start.toISOString(), ends_at: end.toISOString() };
+}
+
+export async function createAppointment(form: FormData) {
+  const { supabase, user, active } = await requireClinic();
+  const dentistId = str(form, "dentista");
+  const patientId = str(form, "paciente");
+  const sched = parseSchedule(form, active.timezone);
+  const back = (erro: string) =>
+    `/app/consultas/nova${qs({
+      data: str(form, "data"),
+      hora: str(form, "hora"),
+      dentista: dentistId,
+      paciente: patientId,
+      erro,
+    })}`;
+  if (!patientId) redirect(back("paciente_obrigatorio"));
+  if (!dentistId || !sched) redirect(back("data_invalida"));
+
+  const { error } = await supabase.from("appointments").insert({
+    clinic_id: active.clinicId,
+    dentist_id: dentistId,
+    patient_id: patientId,
+    starts_at: sched.starts_at,
+    ends_at: sched.ends_at,
+    procedure: optStr(form, "procedimento"),
+    notes: optStr(form, "observacoes"),
+    created_by: user.id,
+  });
+  if (error) redirect(back(errorCode(error)));
+  revalidatePath("/app", "layout");
+  redirect(`/app${qs({ data: sched.date })}`);
+}
+
+export async function updateAppointment(form: FormData) {
+  const id = str(form, "id");
+  const { supabase, active } = await requireClinic();
+  const sched = parseSchedule(form, active.timezone);
+  const back = `/app/consultas/${id}`;
+  if (!sched) redirect(`${back}?erro=data_invalida`);
+
+  const { error } = await supabase
+    .from("appointments")
+    .update({
+      dentist_id: str(form, "dentista"),
+      starts_at: sched.starts_at,
+      ends_at: sched.ends_at,
+      procedure: optStr(form, "procedimento"),
+      notes: optStr(form, "observacoes"),
+    })
+    .eq("id", id)
+    .eq("clinic_id", active.clinicId);
+  if (error) redirect(`${back}?erro=${errorCode(error)}`);
+  revalidatePath("/app", "layout");
+  redirect(`${back}?ok=salvo`);
+}
+
+export async function setAppointmentStatus(form: FormData) {
+  const id = str(form, "id");
+  const status = str(form, "status");
+  const back = `/app/consultas/${id}`;
+  if (!isStatus(status)) redirect(`${back}?erro=erro`);
+  const { supabase, active } = await requireClinic();
+  const { error } = await supabase
+    .from("appointments")
+    .update({ status })
+    .eq("id", id)
+    .eq("clinic_id", active.clinicId);
+  if (error) redirect(`${back}?erro=${errorCode(error)}`);
+  revalidatePath("/app", "layout");
+  redirect(`${back}?ok=status`);
+}
