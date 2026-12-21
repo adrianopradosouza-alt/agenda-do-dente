@@ -34,6 +34,16 @@ async function ClinicForm({ searchParams }: { searchParams: PageProps<"/onboardi
         <input type="checkbox" name="is_dentist" defaultChecked className="h-4 w-4" />
         Eu também atendo como dentista
       </label>
+      <label className="flex items-start gap-2 text-sm text-slate-700">
+        <input type="checkbox" name="aceite_dpa" required className="mt-0.5 h-4 w-4" />
+        <span>
+          Como responsável pelo consultório, aceito o{" "}
+          <a href="/contrato-de-dados" target="_blank" className="text-brand underline">
+            contrato de tratamento de dados
+          </a>{" "}
+          dos pacientes.
+        </span>
+      </label>
       <Button type="submit" className="w-full">
         Criar consultório
       </Button>

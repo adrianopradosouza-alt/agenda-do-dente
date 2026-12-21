@@ -1,4 +1,5 @@
-import { LEGAL, LegalPage } from "@/components/legal";
+import Link from "next/link";
+import { LEGAL, LegalPage, SUBPROCESSORS } from "@/components/legal";
 
 export const metadata = { title: "Política de privacidade · Agenda do Dente" };
 
@@ -6,62 +7,125 @@ export default function PrivacidadePage() {
   return (
     <LegalPage title="Política de privacidade">
       <p>
-        Esta política explica como o Agenda do Dente, oferecido por {LEGAL.empresa} (CNPJ{" "}
-        {LEGAL.cnpj}), trata dados pessoais, conforme a Lei Geral de Proteção de Dados (LGPD, Lei
-        13.709/2018).
+        Esta política explica como o Agenda do Dente, oferecido por {LEGAL.empresa} ({LEGAL.documento}),
+        trata dados pessoais, conforme a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018).
       </p>
-      <h2>1. Quem é responsável pelos dados</h2>
+
+      <h2>1. Papéis de cada um</h2>
       <ul>
         <li>
-          <strong>Dados da equipe</strong> (nome, e-mail e senha de quem usa o sistema): {LEGAL.empresa}{" "}
-          é o controlador.
+          <strong>Dados de quem usa o sistema</strong> (dono, dentistas e recepção): {LEGAL.empresa} é o{" "}
+          <strong>controlador</strong>.
         </li>
         <li>
-          <strong>Dados de pacientes</strong> cadastrados por um consultório: o consultório é o
-          controlador, e {LEGAL.empresa} atua como operador, tratando esses dados apenas para prestar o
-          serviço, conforme as instruções do consultório.
+          <strong>Dados de pacientes</strong>: cada consultório é o <strong>controlador</strong> e decide como
+          os dados são usados. {LEGAL.empresa} é <strong>operador</strong>: trata esses dados apenas para
+          prestar o serviço, seguindo as instruções do consultório e o{" "}
+          <Link href="/contrato-de-dados" className="text-brand underline">
+            contrato de tratamento de dados
+          </Link>
+          .
         </li>
       </ul>
+
       <h2>2. Quais dados tratamos</h2>
       <ul>
-        <li>Equipe: nome, e-mail, senha (guardada de forma criptografada), papel no consultório.</li>
+        <li>Equipe: nome, e-mail, senha (guardada criptografada) e papel no consultório.</li>
         <li>
-          Pacientes: nome, telefone, e-mail, data de nascimento, observações e histórico de consultas
-          (data, dentista, procedimento e situação). Algumas dessas informações podem ser dados de
-          saúde, que a LGPD considera sensíveis.
+          Pacientes: nome, telefone, e-mail, data de nascimento, observações e histórico de consultas (data,
+          dentista, procedimento e situação). Procedimentos e observações podem revelar dados de saúde, que a
+          LGPD considera <strong>dados sensíveis</strong> (art. 5º, II).
         </li>
-        <li>Dados técnicos de acesso, como endereço IP e data e hora, para segurança.</li>
+        <li>Registro de atividades: quem acessou, criou, alterou, exportou ou excluiu dados, e quando.</li>
+        <li>Dados técnicos de acesso, como endereço IP, data e hora, para segurança.</li>
       </ul>
-      <h2>3. Para que usamos</h2>
-      <p>
-        Exclusivamente para operar a agenda do consultório, permitir o login da equipe, manter a
-        segurança do sistema e cumprir obrigações legais. Não vendemos dados nem os usamos para
-        publicidade.
-      </p>
+
+      <h2>3. Para que usamos e com qual base legal</h2>
+      <ul>
+        <li>
+          Operar a agenda e o cadastro de pacientes do consultório. Para dados de saúde, a base normalmente é a{" "}
+          <strong>tutela da saúde</strong>, em procedimento realizado por profissionais de saúde (art. 11, II,
+          &quot;f&quot;); para os demais dados, a execução do atendimento contratado pelo paciente (art. 7º, V).
+          A base é definida pelo consultório, como controlador.
+        </li>
+        <li>Permitir o login e a gestão da equipe: execução do contrato com o consultório (art. 7º, V).</li>
+        <li>
+          Manter a segurança e o registro de atividades: cumprimento de obrigação legal e legítimo interesse
+          (art. 7º, II e IX; art. 37).
+        </li>
+      </ul>
+      <p>Não vendemos dados, não usamos dados de pacientes para publicidade e não os compartilhamos para outros fins.</p>
+
       <h2>4. Com quem compartilhamos</h2>
+      <p>Usamos estes fornecedores (suboperadores) para manter o sistema funcionando:</p>
+      <ul>
+        {SUBPROCESSORS.map((s) => (
+          <li key={s.name}>
+            <strong>{s.name}</strong>: {s.what} ({s.where}).
+          </li>
+        ))}
+      </ul>
       <p>
-        Usamos provedores de infraestrutura em nuvem para hospedar o sistema e o banco de dados
-        (Supabase e Vercel), que podem armazenar dados fora do Brasil, com garantias contratuais de
-        proteção. Não compartilhamos dados com outros terceiros, salvo por ordem legal.
+        Alguns ficam fora do Brasil. Nesses casos, a transferência internacional se apoia em cláusulas
+        contratuais de proteção de dados oferecidas por esses fornecedores (art. 33 da LGPD). Fora isso, só
+        compartilhamos dados por ordem judicial ou exigência legal.
       </p>
+
       <h2>5. Segurança</h2>
+      <ul>
+        <li>Os dados de cada consultório ficam isolados no banco; uma clínica não enxerga a outra.</li>
+        <li>Cada pessoa da equipe tem login próprio e um papel com permissões definidas.</li>
+        <li>Toda a comunicação é criptografada (HTTPS) e as senhas são guardadas criptografadas.</li>
+        <li>As cópias de segurança diárias são criptografadas e guardadas por 30 dias.</li>
+        <li>O consultório pode ver no sistema quem acessou ou alterou cada dado.</li>
+      </ul>
+
+      <h2>6. Incidentes de segurança</h2>
       <p>
-        Os dados de cada consultório ficam isolados e só podem ser acessados por sua equipe. O acesso
-        é protegido por senha e a comunicação é criptografada (HTTPS).
+        Se houver um incidente que possa trazer risco ou dano relevante, avisaremos os consultórios afetados
+        sem demora, com as informações necessárias para que eles comuniquem os titulares e a ANPD, quando
+        for o caso (art. 48).
       </p>
-      <h2>6. Por quanto tempo guardamos</h2>
+
+      <h2>7. Por quanto tempo guardamos</h2>
+      <ul>
+        <li>Enquanto o consultório usar o serviço.</li>
+        <li>
+          Quando o dono encerra a conta pelo sistema, os dados são apagados na hora do banco principal e somem
+          das cópias de segurança em até 30 dias.
+        </li>
+        <li>
+          Atenção: prontuários odontológicos têm prazo legal de guarda (Lei 13.787/2018). O Agenda do Dente não
+          é um prontuário, mas o consultório deve avaliar se precisa guardar o histórico de consultas antes de
+          excluí-lo.
+        </li>
+      </ul>
+
+      <h2>8. Direitos dos titulares</h2>
       <p>
-        Enquanto o consultório usar o serviço. Após o encerramento da conta, os dados são excluídos em
-        até 90 dias, exceto quando a lei exigir guarda por mais tempo.
+        Você pode pedir confirmação de tratamento, acesso, correção, anonimização, portabilidade, exclusão e
+        informações sobre compartilhamento, entre outros direitos do art. 18 da LGPD.
       </p>
-      <h2>7. Seus direitos</h2>
+      <ul>
+        <li>
+          <strong>Pacientes</strong> devem fazer o pedido ao próprio consultório. O sistema permite exportar
+          todos os dados de um paciente e excluí-los definitivamente. Se o pedido chegar a nós, encaminhamos ao
+          consultório.
+        </li>
+        <li>
+          <strong>Usuários do sistema</strong> podem corrigir seus dados no próprio sistema ou escrever para{" "}
+          {LEGAL.email}. Respondemos em até 15 dias.
+        </li>
+      </ul>
+
+      <h2>9. Contato e encarregado</h2>
       <p>
-        Você pode pedir confirmação, acesso, correção, portabilidade ou exclusão dos seus dados, entre
-        outros direitos do art. 18 da LGPD. Pacientes devem fazer o pedido ao próprio consultório;
-        nós ajudaremos o consultório a atendê-lo. Contato: {LEGAL.email}.
+        Para assuntos de privacidade e proteção de dados, fale com o encarregado pelo e-mail {LEGAL.email}.
+        Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).
       </p>
-      <h2>8. Alterações</h2>
-      <p>Podemos atualizar esta política e avisaremos sobre mudanças relevantes.</p>
+
+      <h2>10. Alterações</h2>
+      <p>Podemos atualizar esta política. Mudanças relevantes serão avisadas dentro do sistema.</p>
     </LegalPage>
   );
 }

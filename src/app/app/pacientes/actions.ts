@@ -6,6 +6,7 @@ import { normalizePhone } from "@/lib/agenda";
 import { optStr, str } from "@/lib/form";
 import { errorCode } from "@/lib/messages";
 import { safeNext } from "@/lib/redirect";
+import { isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
 import { isDateStr } from "@/lib/time";
 
@@ -64,4 +65,16 @@ export async function setPatientArchived(form: FormData) {
   if (error) redirect(`/app/pacientes/${id}?erro=${errorCode(error)}`);
   revalidatePath("/app/pacientes");
   redirect(`/app/pacientes/${id}?ok=${archive ? "arquivado" : "reativado"}`);
+}
+
+/** Exclusão definitiva (pedido do titular, LGPD art. 18, VI). Apaga também as consultas. */
+export async function deletePatientPermanently(form: FormData) {
+  const id = str(form, "id");
+  const { supabase, active } = await requireClinic();
+  if (!isManager(active.role)) redirect(`/app/pacientes/${id}?erro=not_allowed`);
+  if (str(form, "confirmacao").toUpperCase() !== "EXCLUIR") redirect(`/app/pacientes/${id}?erro=confirmacao_invalida`);
+  const { error } = await supabase.from("patients").delete().eq("id", id).eq("clinic_id", active.clinicId);
+  if (error) redirect(`/app/pacientes/${id}?erro=${errorCode(error)}`);
+  revalidatePath("/app", "layout");
+  redirect("/app/pacientes?ok=excluido");
 }

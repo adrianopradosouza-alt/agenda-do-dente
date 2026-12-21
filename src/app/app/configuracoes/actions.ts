@@ -1,5 +1,6 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { normalizePhone } from "@/lib/agenda";
@@ -7,7 +8,7 @@ import { TIMEZONES, isHexColor } from "@/lib/branding";
 import { optStr, str } from "@/lib/form";
 import { errorCode } from "@/lib/messages";
 import { isManager } from "@/lib/roles";
-import { requireClinic } from "@/lib/session";
+import { ACTIVE_CLINIC_COOKIE, requireClinic } from "@/lib/session";
 
 const BACK = "/app/configuracoes";
 
@@ -68,4 +69,20 @@ export async function removeLogo() {
   if (error) redirect(`${BACK}?erro=${errorCode(error)}`);
   if (active.logoPath) await supabase.storage.from("logos").remove([active.logoPath]);
   done("logo_removido");
+}
+
+/** Encerramento da conta: apaga o consultório e todos os dados (só o dono). */
+export async function deleteClinic(form: FormData) {
+  const { supabase, active } = await requireClinic();
+  if (active.role !== "owner") redirect(`${BACK}?erro=not_allowed`);
+  const confirm = str(form, "confirmacao");
+  if (confirm.trim().toLowerCase() !== active.clinicName.trim().toLowerCase()) {
+    redirect(`${BACK}?erro=confirmacao_invalida`);
+  }
+  if (active.logoPath) await supabase.storage.from("logos").remove([active.logoPath]);
+  const { error } = await supabase.rpc("delete_clinic", { p_clinic: active.clinicId, p_confirm_name: confirm });
+  if (error) redirect(`${BACK}?erro=${errorCode(error)}`);
+  (await cookies()).delete(ACTIVE_CLINIC_COOKIE);
+  revalidatePath("/", "layout");
+  redirect("/app");
 }

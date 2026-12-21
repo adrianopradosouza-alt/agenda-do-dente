@@ -7,7 +7,8 @@ import { sp } from "@/lib/form";
 import { messageFor } from "@/lib/messages";
 import { requireClinic } from "@/lib/session";
 import { dateInTz, formatDateBR, timeInTz } from "@/lib/time";
-import { setPatientArchived, updatePatient } from "../actions";
+import { deletePatientPermanently, setPatientArchived, updatePatient } from "../actions";
+import { isManager } from "@/lib/roles";
 import { PatientFields, type Patient } from "../fields";
 
 const OK_MESSAGES: Record<string, string> = {
@@ -42,6 +43,9 @@ async function Detail({ params, searchParams }: PageProps<"/app/pacientes/[id]">
       .limit(50),
   ]);
   if (!patient) notFound();
+  // Registro de acesso à ficha (LGPD: rastreabilidade).
+  await supabase.rpc("log_event", { p_clinic: active.clinicId, p_action: "view", p_entity: "patients", p_entity_id: id });
+  const manager = isManager(active.role);
   const p = patient as Patient;
   const erro = messageFor(sp(query.erro));
   const ok = OK_MESSAGES[sp(query.ok) ?? ""];
@@ -73,13 +77,48 @@ async function Detail({ params, searchParams }: PageProps<"/app/pacientes/[id]">
             <Button type="submit">Salvar</Button>
           </form>
         </Card>
-        <form action={setPatientArchived}>
-          <input type="hidden" name="id" value={p.id} />
-          <input type="hidden" name="archive" value={p.archived_at ? "0" : "1"} />
-          <Button variant={p.archived_at ? "secondary" : "danger"}>
-            {p.archived_at ? "Reativar paciente" : "Arquivar paciente"}
-          </Button>
-        </form>
+        <Card className="space-y-4">
+          <div>
+            <h2 className="font-semibold">Privacidade (LGPD)</h2>
+            <p className="text-sm text-slate-600">
+              Use quando o paciente pedir uma cópia dos dados dele ou a exclusão.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink href={`/app/pacientes/${p.id}/exportar`} variant="secondary" prefetch={false}>
+              Exportar dados do paciente
+            </ButtonLink>
+            {manager ? (
+              <ButtonLink href={`/app/configuracoes/atividades?registro=${p.id}`} variant="secondary">
+                Ver quem acessou
+              </ButtonLink>
+            ) : null}
+            <form action={setPatientArchived}>
+              <input type="hidden" name="id" value={p.id} />
+              <input type="hidden" name="archive" value={p.archived_at ? "0" : "1"} />
+              <Button variant="secondary">{p.archived_at ? "Reativar paciente" : "Arquivar paciente"}</Button>
+            </form>
+          </div>
+          {manager ? (
+            <details className="rounded-lg border border-red-200 p-3">
+              <summary className="cursor-pointer text-sm font-medium text-red-700">Excluir definitivamente</summary>
+              <form action={deletePatientPermanently} className="mt-3 space-y-3">
+                <input type="hidden" name="id" value={p.id} />
+                <p className="text-sm text-slate-600">
+                  Apaga o cadastro e <strong>todas as consultas</strong> deste paciente. Não dá para desfazer.
+                  Antes, verifique se o consultório não precisa guardar o prontuário por obrigação legal.
+                </p>
+                <label className="block space-y-1 text-sm">
+                  <span>
+                    Digite <strong>EXCLUIR</strong> para confirmar
+                  </span>
+                  <input name="confirmacao" required autoComplete="off" className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+                </label>
+                <Button variant="danger">Excluir paciente e consultas</Button>
+              </form>
+            </details>
+          ) : null}
+        </Card>
       </div>
 
       <Card className="h-fit">

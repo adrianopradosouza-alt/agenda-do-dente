@@ -29,6 +29,7 @@ const MESSAGES: Record<string, string> = {
   logo_grande: "O logo precisa ter no máximo 1 MB.",
   logo_falhou: "Não foi possível enviar o logo. Tente de novo.",
   same_password: "A nova senha precisa ser diferente da anterior.",
+  confirmacao_invalida: "A confirmação não confere. Digite exatamente o texto pedido.",
   erro: "Algo deu errado. Tente novamente.",
 };
 

@@ -3,11 +3,20 @@ import { Logo } from "@/components/ui";
 
 /** Dados da empresa: preencha antes de vender o sistema. */
 export const LEGAL = {
-  empresa: "[NOME DA EMPRESA]",
-  cnpj: "[CNPJ]",
-  email: "[E-MAIL DE CONTATO]",
+  empresa: "[NOME DA EMPRESA - A PREENCHER]",
+  documento: "CNPJ [A PREENCHER]",
+  email: "[E-MAIL - A PREENCHER]",
+  cidade: "[CIDADE/UF - A PREENCHER]",
   atualizado: "21 de dezembro de 2026",
 };
+
+/** Empresas que tratam dados em nome do Agenda do Dente (suboperadores). */
+export const SUBPROCESSORS = [
+  { name: "Supabase Inc.", what: "Banco de dados, login e armazenamento de arquivos", where: "Região do projeto (pode ser fora do Brasil)" },
+  { name: "Vercel Inc.", what: "Hospedagem do site e processamento das páginas", where: "Estados Unidos" },
+  { name: "Brevo (Sendinblue SAS)", what: "Envio de e-mails de confirmação e senha", where: "União Europeia" },
+  { name: "GitHub Inc.", what: "Guarda das cópias de segurança, criptografadas", where: "Estados Unidos" },
+];
 
 export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (

@@ -1,0 +1,36 @@
+import { NextResponse } from "next/server";
+
+/** Resposta de download em JSON (portabilidade, LGPD art. 18, V). */
+export function jsonDownload(filename: string, data: unknown) {
+  return new NextResponse(JSON.stringify(data, null, 2), {
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "content-disposition": `attachment; filename="${filename}"`,
+      "cache-control": "no-store",
+    },
+  });
+}
+
+export function slug(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .toLowerCase()
+    .slice(0, 40) || "dados";
+}
+
+/** Lê todas as linhas, de 1000 em 1000 (o Supabase limita cada consulta a 1000). */
+export async function fetchAll<T>(
+  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+): Promise<T[]> {
+  const size = 1000;
+  const all: T[] = [];
+  for (let from = 0; ; from += size) {
+    const { data, error } = await page(from, from + size - 1);
+    if (error) throw error;
+    all.push(...(data ?? []));
+    if (!data || data.length < size) return all;
+  }
+}

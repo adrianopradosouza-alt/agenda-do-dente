@@ -11,6 +11,7 @@ export async function createClinic(form: FormData) {
   const clinicName = String(form.get("clinic_name") ?? "").trim();
   const fullName = String(form.get("full_name") ?? "").trim();
   if (clinicName.length < 2 || !fullName) redirect("/onboarding?erro=campos_obrigatorios");
+  if (form.get("aceite_dpa") !== "on") redirect("/onboarding?erro=aceite_obrigatorio");
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("create_clinic", {

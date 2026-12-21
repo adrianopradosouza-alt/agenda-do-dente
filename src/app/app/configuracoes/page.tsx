@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Alert, Button, Card, Field, Select, Skeleton } from "@/components/ui";
+import { Alert, Button, ButtonLink, Card, Field, Select, Skeleton } from "@/components/ui";
 import {
   BRAND_PRESETS,
   DEFAULT_BRAND,
@@ -16,7 +16,7 @@ import { messageFor } from "@/lib/messages";
 import { isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
 import { ColorPicker } from "./color-picker";
-import { removeLogo, updateClinic } from "./actions";
+import { deleteClinic, removeLogo, updateClinic } from "./actions";
 import { LogoUploader } from "./logo-uploader";
 
 const OK: Record<string, string> = {
@@ -140,6 +140,48 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
 
         <Button type="submit">Salvar configurações</Button>
       </form>
+
+      <Card className="space-y-4">
+        <div>
+          <h2 className="font-semibold">Privacidade e dados (LGPD)</h2>
+          <p className="text-sm text-slate-600">
+            O consultório é o controlador dos dados dos pacientes. Aqui você acompanha quem acessou os
+            dados, baixa uma cópia completa e pode encerrar a conta.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <ButtonLink href="/app/configuracoes/atividades" variant="secondary">
+            Registro de atividades
+          </ButtonLink>
+          <ButtonLink href="/app/configuracoes/exportar" variant="secondary" prefetch={false}>
+            Baixar todos os dados
+          </ButtonLink>
+          <ButtonLink href="/privacidade" variant="secondary" target="_blank">
+            Política de privacidade
+          </ButtonLink>
+          <ButtonLink href="/contrato-de-dados" variant="secondary" target="_blank">
+            Contrato de tratamento de dados
+          </ButtonLink>
+        </div>
+        {active.role === "owner" ? (
+          <details className="rounded-lg border border-red-200 p-3">
+            <summary className="cursor-pointer text-sm font-medium text-red-700">Encerrar conta e apagar todos os dados</summary>
+            <form action={deleteClinic} className="mt-3 space-y-3">
+              <p className="text-sm text-slate-600">
+                Apaga o consultório, a equipe, os dentistas, <strong>todos os pacientes e consultas</strong> e o
+                registro de atividades. Não dá para desfazer. Baixe os dados antes, se precisar guardá-los.
+              </p>
+              <label className="block space-y-1 text-sm">
+                <span>
+                  Digite o nome do consultório (<strong>{clinic.name}</strong>) para confirmar
+                </span>
+                <input name="confirmacao" required autoComplete="off" className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+              </label>
+              <Button variant="danger">Apagar tudo definitivamente</Button>
+            </form>
+          </details>
+        ) : null}
+      </Card>
     </>
   );
 }

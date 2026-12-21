@@ -1,0 +1,155 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { Card, Skeleton } from "@/components/ui";
+import { sp } from "@/lib/form";
+import { isManager } from "@/lib/roles";
+import { requireClinic } from "@/lib/session";
+import { dateInTz, formatDateBR, timeInTz } from "@/lib/time";
+
+const ACTIONS: Record<string, string> = {
+  insert: "criou",
+  update: "alterou",
+  delete: "excluiu",
+  view: "abriu a ficha de",
+  export: "exportou os dados de",
+};
+const ENTITIES: Record<string, string> = {
+  patients: "paciente",
+  appointments: "consulta",
+  dentists: "dentista",
+  clinic_members: "membro da equipe",
+  clinics: "consultório",
+};
+const FIELDS: Record<string, string> = {
+  full_name: "nome",
+  phone: "telefone",
+  email: "e-mail",
+  birth_date: "nascimento",
+  notes: "observações",
+  archived_at: "arquivamento",
+  starts_at: "horário",
+  ends_at: "término",
+  status: "situação",
+  procedure: "procedimento",
+  dentist_id: "dentista",
+  role: "papel",
+  name: "nome",
+  logo_path: "logo",
+  brand_color: "cor",
+  reminder_template: "lembrete",
+  procedures: "procedimentos",
+  address: "endereço",
+  timezone: "fuso",
+  color: "cor",
+  slot_minutes: "duração padrão",
+  active: "ativo",
+  user_id: "login",
+};
+
+type Entry = {
+  id: number;
+  user_email: string | null;
+  action: string;
+  entity: string;
+  entity_id: string | null;
+  details: { campos?: string[] };
+  created_at: string;
+};
+
+export default function AtividadesPage({ searchParams }: PageProps<"/app/configuracoes/atividades">) {
+  return (
+    <div className="max-w-4xl space-y-6">
+      <div>
+        <Link href="/app/configuracoes" className="text-sm text-brand hover:underline">
+          ‹ Configurações
+        </Link>
+        <h1 className="text-2xl font-bold">Registro de atividades</h1>
+        <p className="text-sm text-slate-600">
+          Quem criou, alterou, excluiu, abriu ou exportou dados. Mostra só os nomes dos campos
+          alterados, nunca o conteúdo.
+        </p>
+      </div>
+      <Suspense fallback={<Skeleton className="h-96" />}>
+        <Log searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function Log({ searchParams }: { searchParams: PageProps<"/app/configuracoes/atividades">["searchParams"] }) {
+  const params = await searchParams;
+  const { supabase, active } = await requireClinic();
+  if (!isManager(active.role)) redirect("/app");
+  const registro = sp(params.registro);
+  const uuid = /^[0-9a-f-]{36}$/i;
+
+  let q = supabase
+    .from("audit_log")
+    .select("id, user_email, action, entity, entity_id, details, created_at")
+    .eq("clinic_id", active.clinicId)
+    .order("created_at", { ascending: false })
+    .limit(300);
+  if (registro && uuid.test(registro)) q = q.eq("entity_id", registro);
+  const { data } = await q;
+  const entries = (data ?? []) as Entry[];
+
+  // Nomes dos pacientes citados (os excluídos aparecem sem nome).
+  const patientIds = [...new Set(entries.filter((e) => e.entity === "patients" && e.entity_id).map((e) => e.entity_id!))];
+  const { data: names } = patientIds.length
+    ? await supabase.from("patients").select("id, full_name").in("id", patientIds.slice(0, 300))
+    : { data: [] };
+  const nameOf = new Map((names ?? []).map((n) => [n.id, n.full_name]));
+  const tz = active.timezone;
+
+  return (
+    <Card className="p-0">
+      {registro ? (
+        <div className="border-b border-slate-100 px-6 py-3 text-sm">
+          Filtrando por um registro.{" "}
+          <Link href="/app/configuracoes/atividades" className="text-brand hover:underline">
+            Ver tudo
+          </Link>
+        </div>
+      ) : null}
+      {entries.length === 0 ? (
+        <p className="px-6 py-8 text-center text-sm text-slate-500">Nenhuma atividade registrada ainda.</p>
+      ) : (
+        <ul className="divide-y divide-slate-100 text-sm">
+          {entries.map((e) => {
+            const d = new Date(e.created_at);
+            const patientName = e.entity === "patients" && e.entity_id ? nameOf.get(e.entity_id) : null;
+            const fields = (e.details?.campos ?? []).map((f) => FIELDS[f] ?? f);
+            return (
+              <li key={e.id} className="flex flex-wrap gap-x-3 px-6 py-2.5">
+                <span className="w-32 shrink-0 text-slate-500">
+                  {formatDateBR(dateInTz(d, tz))} {timeInTz(d, tz)}
+                </span>
+                <span className="flex-1">
+                  <strong>{e.user_email ?? "sistema"}</strong> {ACTIONS[e.action] ?? e.action} {ENTITIES[e.entity] ?? e.entity}
+                  {patientName ? (
+                    <>
+                      {" "}
+                      <Link href={`/app/pacientes/${e.entity_id}`} className="text-brand hover:underline">
+                        {patientName}
+                      </Link>
+                    </>
+                  ) : null}
+                  {e.entity === "appointments" && e.action !== "delete" ? (
+                    <>
+                      {" "}
+                      <Link href={`/app/consultas/${e.entity_id}`} className="text-brand hover:underline">
+                        (ver)
+                      </Link>
+                    </>
+                  ) : null}
+                  {fields.length ? <span className="text-slate-500"> · {fields.join(", ")}</span> : null}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Card>
+  );
+}

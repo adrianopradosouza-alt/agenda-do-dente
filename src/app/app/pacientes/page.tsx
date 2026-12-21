@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Button, ButtonLink, Card, Skeleton } from "@/components/ui";
+import { Alert, Button, ButtonLink, Card, Skeleton } from "@/components/ui";
 import { formatPhone } from "@/lib/agenda";
 import { searchTerm, sp } from "@/lib/form";
 import { requireClinic } from "@/lib/session";
@@ -44,6 +44,9 @@ async function List({ searchParams }: { searchParams: PageProps<"/app/pacientes"
 
   return (
     <>
+      {sp(params.ok) === "excluido" ? (
+        <Alert kind="success">Paciente e todas as suas consultas foram excluídos definitivamente.</Alert>
+      ) : null}
       <form className="flex flex-wrap gap-2">
         <input
           name="busca"

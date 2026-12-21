@@ -8,7 +8,7 @@ export default function TermosPage() {
     <LegalPage title="Termos de uso">
       <p>
         Estes termos regulam o uso do Agenda do Dente, sistema de agenda para consultórios
-        odontológicos oferecido por {LEGAL.empresa} (CNPJ {LEGAL.cnpj}). Ao criar uma conta, você
+        odontológicos oferecido por {LEGAL.empresa} ({LEGAL.documento}). Ao criar uma conta, você
         concorda com eles.
       </p>
       <h2>1. O serviço</h2>
@@ -47,17 +47,23 @@ export default function TermosPage() {
         <Link href="/privacidade" className="text-brand underline">
           Política de privacidade
         </Link>
-        .
+        . O tratamento dos dados de pacientes, em que o consultório é controlador e nós somos operador,
+        segue o{" "}
+        <Link href="/contrato-de-dados" className="text-brand underline">
+          contrato de tratamento de dados
+        </Link>
+        , que faz parte destes termos.
       </p>
       <h2>6. Encerramento</h2>
       <p>
-        Você pode encerrar sua conta a qualquer momento pedindo pelo e-mail {LEGAL.email}. Podemos
-        suspender contas que violem estes termos.
+        O dono pode baixar todos os dados e encerrar a conta a qualquer momento em Configurações, ou
+        pedir pelo e-mail {LEGAL.email}. Podemos suspender contas que violem estes termos ou estejam com
+        pagamento em atraso.
       </p>
       <h2>7. Alterações e foro</h2>
       <p>
         Podemos atualizar estes termos e avisaremos sobre mudanças relevantes. Fica eleito o foro da
-        comarca da sede de {LEGAL.empresa}.
+        comarca de {LEGAL.cidade}.
       </p>
     </LegalPage>
   );
