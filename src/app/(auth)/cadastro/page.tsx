@@ -40,6 +40,20 @@ async function SignUpForm({ searchParams }: { searchParams: PageProps<"/cadastro
         required
       />
       <Field label="Confirmar senha" name="confirm" type="password" autoComplete="new-password" required />
+      <label className="flex items-start gap-2 text-sm text-slate-600">
+        <input type="checkbox" name="aceite" required className="mt-0.5 h-4 w-4" />
+        <span>
+          Li e aceito os{" "}
+          <Link href="/termos" target="_blank" className="text-teal-700 underline">
+            termos de uso
+          </Link>{" "}
+          e a{" "}
+          <Link href="/privacidade" target="_blank" className="text-teal-700 underline">
+            política de privacidade
+          </Link>
+          .
+        </span>
+      </label>
       <Button type="submit" className="w-full">
         Criar conta
       </Button>

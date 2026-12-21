@@ -22,6 +22,8 @@ const MESSAGES: Record<string, string> = {
   paciente_obrigatorio: "Escolha ou cadastre um paciente.",
   horario_invalido: "Horário inválido: o fim precisa ser depois do início.",
   nao_encontrado: "Registro não encontrado.",
+  aceite_obrigatorio: "Para criar a conta, aceite os termos de uso e a política de privacidade.",
+  signup_disabled: "Novos cadastros estão fechados no momento.",
   erro: "Algo deu errado. Tente novamente.",
 };
 

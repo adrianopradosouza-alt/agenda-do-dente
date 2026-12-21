@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ButtonLink, Logo } from "@/components/ui";
 
 export default function Home() {
@@ -24,6 +25,10 @@ export default function Home() {
           </ButtonLink>
         </div>
       </section>
+      <footer className="flex gap-4 border-t border-slate-200 py-6 text-sm text-slate-500">
+        <Link href="/termos" className="hover:underline">Termos de uso</Link>
+        <Link href="/privacidade" className="hover:underline">Privacidade</Link>
+      </footer>
     </main>
   );
 }

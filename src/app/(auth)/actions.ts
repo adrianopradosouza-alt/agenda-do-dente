@@ -38,6 +38,7 @@ export async function signUp(form: FormData) {
   const back = (erro: string) => withParams("/cadastro", { erro, next, email });
 
   if (!email || typeof password !== "string" || !password) redirect(back("campos_obrigatorios"));
+  if (form.get("aceite") !== "on") redirect(back("aceite_obrigatorio"));
   if (password.length < 8) redirect(back("weak_password"));
   if (password !== confirm) redirect(back("senhas_diferentes"));
 
