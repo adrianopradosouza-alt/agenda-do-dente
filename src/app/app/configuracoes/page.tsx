@@ -16,7 +16,8 @@ import { messageFor } from "@/lib/messages";
 import { isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
 import { ColorPicker } from "./color-picker";
-import { removeLogo, updateClinic, uploadLogo } from "./actions";
+import { removeLogo, updateClinic } from "./actions";
+import { LogoUploader } from "./logo-uploader";
 
 const OK: Record<string, string> = {
   salvo: "Configurações salvas.",
@@ -68,7 +69,7 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
 
       <Card>
         <h2 className="mb-1 font-semibold">Logo</h2>
-        <p className="mb-4 text-sm text-slate-600">Aparece no topo do sistema. PNG, JPG ou WEBP, até 1 MB.</p>
+        <p className="mb-4 text-sm text-slate-600">Aparece no topo do sistema. Pode ser PNG, JPG, WEBP ou SVG; imagens grandes são reduzidas automaticamente. Prefira fundo transparente ou branco.</p>
         <div className="flex flex-wrap items-center gap-6">
           <div className="grid h-20 w-40 place-items-center rounded-lg border border-dashed border-slate-300 bg-slate-50">
             {logo ? (
@@ -78,16 +79,7 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
               <span className="text-xs text-slate-400">Sem logo</span>
             )}
           </div>
-          <form action={uploadLogo} className="flex flex-wrap items-center gap-3">
-            <input
-              type="file"
-              name="logo"
-              accept="image/png,image/jpeg,image/webp"
-              required
-              className="text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:font-medium"
-            />
-            <Button type="submit">Enviar logo</Button>
-          </form>
+          <LogoUploader clinicId={active.clinicId} />
           {logo ? (
             <form action={removeLogo}>
               <Button variant="danger">Remover</Button>

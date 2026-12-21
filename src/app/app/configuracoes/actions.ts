@@ -10,8 +10,6 @@ import { isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
 
 const BACK = "/app/configuracoes";
-const LOGO_TYPES: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
-const MAX_LOGO_BYTES = 1024 * 1024;
 
 async function requireManager() {
   const ctx = await requireClinic();
@@ -52,25 +50,15 @@ export async function updateClinic(form: FormData) {
   done("salvo");
 }
 
-export async function uploadLogo(form: FormData) {
+/** Salva o caminho do logo já enviado pelo navegador para logos/<clinic_id>/. */
+export async function setLogo(path: string) {
   const { supabase, active } = await requireManager();
-  const file = form.get("logo");
-  if (!(file instanceof File) || file.size === 0) redirect(`${BACK}?erro=logo_vazio`);
-  const ext = LOGO_TYPES[file.type];
-  if (!ext) redirect(`${BACK}?erro=logo_formato`);
-  if (file.size > MAX_LOGO_BYTES) redirect(`${BACK}?erro=logo_grande`);
+  const valid = new RegExp(`^${active.clinicId}/logo-\\d+\\.(png|webp)$`);
+  if (!valid.test(path)) redirect(`${BACK}?erro=logo_falhou`);
 
-  const path = `${active.clinicId}/logo-${Date.now()}.${ext}`;
-  const { error } = await supabase.storage.from("logos").upload(path, file, {
-    contentType: file.type,
-    cacheControl: "31536000",
-    upsert: false,
-  });
-  if (error) redirect(`${BACK}?erro=logo_falhou`);
-
-  const { error: updError } = await supabase.from("clinics").update({ logo_path: path }).eq("id", active.clinicId);
-  if (updError) redirect(`${BACK}?erro=${errorCode(updError)}`);
-  if (active.logoPath) await supabase.storage.from("logos").remove([active.logoPath]);
+  const { error } = await supabase.from("clinics").update({ logo_path: path }).eq("id", active.clinicId);
+  if (error) redirect(`${BACK}?erro=${errorCode(error)}`);
+  if (active.logoPath && active.logoPath !== path) await supabase.storage.from("logos").remove([active.logoPath]);
   done("logo");
 }
 
