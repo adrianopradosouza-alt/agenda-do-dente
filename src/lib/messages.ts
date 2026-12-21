@@ -1,0 +1,34 @@
+/** Traduz códigos de erro (do Supabase ou nossos) para mensagens ao usuário. */
+const MESSAGES: Record<string, string> = {
+  invalid_credentials: "E-mail ou senha incorretos.",
+  email_not_confirmed: "Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada.",
+  user_already_exists: "Já existe uma conta com este e-mail. Tente entrar.",
+  weak_password: "Senha fraca. Use pelo menos 8 caracteres.",
+  over_email_send_rate_limit: "Muitos e-mails enviados. Aguarde alguns minutos e tente de novo.",
+  campos_obrigatorios: "Preencha todos os campos.",
+  senhas_diferentes: "As senhas não conferem.",
+  link_invalido: "Link inválido ou expirado. Tente novamente.",
+  invite_not_found: "Convite não encontrado.",
+  invite_already_used: "Este convite já foi usado.",
+  invite_expired: "Este convite expirou. Peça um novo ao consultório.",
+  invite_email_mismatch: "Este convite foi enviado para outro e-mail. Entre com o e-mail convidado.",
+  cannot_remove_owner: "O dono do consultório não pode ser removido.",
+  cannot_change_owner_role: "O papel do dono não pode ser alterado.",
+  not_allowed: "Você não tem permissão para isso.",
+  convite_duplicado: "Já existe um convite pendente para este e-mail.",
+  ja_membro: "Esta pessoa já faz parte da equipe.",
+  erro: "Algo deu errado. Tente novamente.",
+};
+
+export function messageFor(code: string | undefined | null): string | null {
+  if (!code) return null;
+  return MESSAGES[code] ?? MESSAGES.erro;
+}
+
+/** Extrai um código conhecido de um erro do Supabase/Postgres. */
+export function errorCode(error: { code?: string; message?: string } | null | undefined): string {
+  if (!error) return "erro";
+  if (error.code && MESSAGES[error.code]) return error.code;
+  const fromMessage = Object.keys(MESSAGES).find((k) => error.message?.includes(k));
+  return fromMessage ?? "erro";
+}
