@@ -1,14 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { jsonDownload, slug } from "@/lib/export";
+import { ANAMNESIS_COLUMNS, DOCUMENT_COLUMNS, ENTRY_COLUMNS, fetchAll, jsonDownload, slug } from "@/lib/export";
+import { canViewClinical } from "@/lib/clinical-access";
 import { requireClinic } from "@/lib/session";
 
 /** Exporta todos os dados de um paciente (pedido de acesso/portabilidade). */
-export async function GET(_req: NextRequest, ctx: RouteContext<"/app/pacientes/[id]/exportar">) {
-  const { id } = await ctx.params;
-  const { supabase, active } = await requireClinic();
+export async function GET(_req: NextRequest, route: RouteContext<"/app/pacientes/[id]/exportar">) {
+  const { id } = await route.params;
+  const ctx = await requireClinic();
+  const { supabase, active } = ctx;
   const { data: patient } = await supabase
     .from("patients")
-    .select("full_name, phone, email, birth_date, notes, archived_at, created_at")
+    .select("full_name, phone, email, birth_date, cpf, sex, address, guardian_name, notes, archived_at, created_at")
     .eq("id", id)
     .eq("clinic_id", active.clinicId)
     .maybeSingle();
@@ -20,6 +22,27 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/app/pacientes/[
     .eq("patient_id", id)
     .eq("clinic_id", active.clinicId)
     .order("starts_at");
+
+  // Prontuário só sai para quem pode vê-lo; para os demais, o arquivo avisa que ficou de fora.
+  const clinical = await canViewClinical(ctx);
+  const read = (table: string, columns: string) =>
+    fetchAll((from, to) =>
+      supabase
+        .from(table)
+        .select(columns)
+        .eq("patient_id", id)
+        .eq("clinic_id", active.clinicId)
+        .order("created_at")
+        .order("id")
+        .range(from, to),
+    );
+  const [anamneses, entries, documents] = clinical
+    ? await Promise.all([
+        read("clinical_anamneses", ANAMNESIS_COLUMNS),
+        read("clinical_entries", ENTRY_COLUMNS),
+        read("clinical_documents", DOCUMENT_COLUMNS),
+      ])
+    : [[], [], []];
 
   await supabase.rpc("log_event", { p_clinic: active.clinicId, p_action: "export", p_entity: "patients", p_entity_id: id });
 
@@ -36,5 +59,8 @@ export async function GET(_req: NextRequest, ctx: RouteContext<"/app/pacientes/[
       dentista: (a.dentists as unknown as { full_name: string } | null)?.full_name ?? null,
       registrada_em: a.created_at,
     })),
+    prontuario: clinical
+      ? { anamneses, registros: entries, receitas_e_atestados: documents }
+      : "Não incluído: quem exportou não tem acesso ao prontuário. Peça a um dentista ou ao dono(a) do consultório.",
   });
 }

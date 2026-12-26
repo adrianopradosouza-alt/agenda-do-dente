@@ -38,6 +38,23 @@ const MESSAGES: Record<string, string> = {
   pedido_ja_decidido: "Este pedido já foi aprovado ou recusado.",
   link_invalido_slug: "O endereço precisa ter de 3 a 40 letras minúsculas, números ou hífens.",
   slug_em_uso: "Esse endereço já está em uso por outro consultório. Escolha outro.",
+  sem_acesso_clinico: "Só dentistas e o dono(a) do consultório podem ver o prontuário.",
+  cro_obrigatorio: "Falta o número do CRO no cadastro do dentista.",
+  data_futura: "A data do registro não pode ser no futuro.",
+  alergias_obrigatorio: "Preencha o campo de alergias. Se o paciente não tem, escreva “nega alergias”.",
+  consultorio_incompleto: "Preencha o endereço e o telefone do consultório em Configurações. Eles são obrigatórios no documento.",
+  paciente_incompleto: "Receita de antimicrobiano exige a data de nascimento e o sexo do paciente. Preencha no cadastro dele.",
+  receita_vazia: "Inclua pelo menos um medicamento (máximo de 15).",
+  item_incompleto: "Preencha nome, quantidade e modo de usar de todos os medicamentos.",
+  dias_invalidos: "Informe a quantidade de dias de afastamento, de 1 a 365.",
+  cid_invalido: "CID inválido. Use o formato K04.0.",
+  cid_sem_autorizacao: "O CID só pode aparecer com autorização do paciente. Marque a autorização ou deixe o CID em branco.",
+  acompanhante_obrigatorio: "Informe o nome do acompanhante.",
+  documento_ja_cancelado: "Este documento já estava cancelado.",
+  prontuario_guarda_legal:
+    "Este paciente tem prontuário, que a lei manda guardar por 20 anos a partir do último registro. Ele não pode ser excluído, mas você pode arquivá-lo.",
+  cpf_invalido: "CPF inválido. Confira os números.",
+  cro_invalido: "CRO inválido. Informe o número e o estado.",
   erro: "Algo deu errado. Tente novamente.",
 };
 

@@ -18,14 +18,15 @@ export default function ContratoDadosPage() {
 
       <h2>1. Objeto e instruções</h2>
       <p>
-        O Operador trata os dados apenas para prestar o serviço de agenda, conforme as funções do sistema e as
+        O Operador trata os dados apenas para prestar o serviço de agenda, prontuário e emissão de receitas e atestados, conforme as funções do sistema e as
         instruções do Consultório, e não os usa para nenhuma outra finalidade.
       </p>
 
       <h2>2. Dados e titulares</h2>
       <p>
-        Titulares: pacientes e equipe do Consultório. Dados: identificação e contato, data de nascimento,
-        observações e histórico de consultas, que podem incluir dados de saúde (dados sensíveis).
+        Titulares: pacientes e equipe do Consultório. Dados: identificação (inclusive CPF, sexo e
+        responsável legal) e contato, data de nascimento, observações, histórico de consultas e, quando o Consultório usa
+        essas funções, prontuário odontológico, receitas e atestados, que são dados de saúde (dados sensíveis).
       </p>
 
       <h2>3. Obrigações do Consultório</h2>
@@ -34,6 +35,10 @@ export default function ContratoDadosPage() {
         <li>Cadastrar apenas os dados necessários e mantê-los corretos.</li>
         <li>Controlar quem da equipe tem acesso e remover quem não trabalha mais no consultório.</li>
         <li>Responder aos pedidos dos pacientes, usando as ferramentas de exportação e exclusão do sistema.</li>
+        <li>
+          Guardar o prontuário pelo prazo legal, de no mínimo 20 anos a partir do último registro (Lei 13.787/2018),
+          inclusive depois de deixar o sistema, baixando os dados antes de encerrar a conta.
+        </li>
       </ul>
 
       <h2>4. Obrigações do Operador</h2>

@@ -11,15 +11,19 @@ const ACTIONS: Record<string, string> = {
   insert: "criou",
   update: "alterou",
   delete: "excluiu",
-  view: "abriu a ficha de",
+  view: "abriu",
   export: "exportou os dados de",
 };
 const ENTITIES: Record<string, string> = {
-  patients: "paciente",
+  patients: "ficha de paciente",
   appointments: "consulta",
   dentists: "dentista",
   clinic_members: "membro da equipe",
   clinics: "consultório",
+  medical_record: "prontuário",
+  clinical_anamneses: "anamnese",
+  clinical_entries: "registro no prontuário",
+  clinical_documents: "receita ou atestado",
 };
 const FIELDS: Record<string, string> = {
   full_name: "nome",
@@ -45,7 +49,19 @@ const FIELDS: Record<string, string> = {
   slot_minutes: "duração padrão",
   active: "ativo",
   user_id: "login",
+  cpf: "CPF",
+  sex: "sexo",
+  guardian_name: "responsável",
+  cro: "CRO",
+  cro_uf: "estado do CRO",
+  cancelled_at: "cancelamento",
+  cancel_reason: "motivo do cancelamento",
 };
+
+/** Ficha e prontuário são registrados com o id do paciente. */
+function isPatientRef(e: Entry): boolean {
+  return e.entity === "patients" || e.entity === "medical_record";
+}
 
 type Entry = {
   id: number;
@@ -95,7 +111,7 @@ async function Log({ searchParams }: { searchParams: PageProps<"/app/configuraco
   const entries = (data ?? []) as Entry[];
 
   // Nomes dos pacientes citados (os excluídos aparecem sem nome).
-  const patientIds = [...new Set(entries.filter((e) => e.entity === "patients" && e.entity_id).map((e) => e.entity_id!))];
+  const patientIds = [...new Set(entries.filter((e) => isPatientRef(e) && e.entity_id).map((e) => e.entity_id!))];
   const { data: names } = patientIds.length
     ? await supabase.from("patients").select("id, full_name").in("id", patientIds.slice(0, 300))
     : { data: [] };
@@ -118,7 +134,7 @@ async function Log({ searchParams }: { searchParams: PageProps<"/app/configuraco
         <ul className="divide-y divide-slate-100 text-sm">
           {entries.map((e) => {
             const d = new Date(e.created_at);
-            const patientName = e.entity === "patients" && e.entity_id ? nameOf.get(e.entity_id) : null;
+            const patientName = isPatientRef(e) && e.entity_id ? nameOf.get(e.entity_id) : null;
             const fields = (e.details?.campos ?? []).map((f) => FIELDS[f] ?? f);
             return (
               <li key={e.id} className="flex flex-wrap gap-x-3 px-6 py-2.5">

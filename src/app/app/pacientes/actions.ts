@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { normalizePhone } from "@/lib/agenda";
+import { isCpf } from "@/lib/clinical";
 import { optStr, str } from "@/lib/form";
 import { errorCode } from "@/lib/messages";
 import { safeNext } from "@/lib/redirect";
@@ -12,12 +13,17 @@ import { isDateStr } from "@/lib/time";
 
 function parsePatient(form: FormData) {
   const birth = str(form, "birth_date");
+  const sex = str(form, "sex");
   return {
     full_name: str(form, "full_name"),
     phone: normalizePhone(optStr(form, "phone")),
     email: optStr(form, "email")?.toLowerCase() ?? null,
     birth_date: isDateStr(birth) ? birth : null,
     notes: optStr(form, "notes"),
+    cpf: str(form, "cpf").replace(/\D/g, "") || null,
+    sex: sex === "F" || sex === "M" ? sex : null,
+    address: optStr(form, "address"),
+    guardian_name: optStr(form, "guardian_name"),
   };
 }
 
@@ -29,6 +35,7 @@ export async function createPatient(form: FormData) {
   const errBack = next ?? "/app/pacientes/novo";
   const sep = errBack.includes("?") ? "&" : "?";
   if (!data.full_name) redirect(`${errBack}${sep}erro=campos_obrigatorios`);
+  if (data.cpf && !isCpf(data.cpf)) redirect(`${errBack}${sep}erro=cpf_invalido`);
 
   const { data: patient, error } = await supabase
     .from("patients")
@@ -47,6 +54,7 @@ export async function updatePatient(form: FormData) {
   const { supabase, active } = await requireClinic();
   const data = parsePatient(form);
   if (!data.full_name) redirect(`${back}?erro=campos_obrigatorios`);
+  if (data.cpf && !isCpf(data.cpf)) redirect(`${back}?erro=cpf_invalido`);
   const { error } = await supabase.from("patients").update(data).eq("id", id).eq("clinic_id", active.clinicId);
   if (error) redirect(`${back}?erro=${errorCode(error)}`);
   revalidatePath("/app", "layout");

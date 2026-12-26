@@ -8,6 +8,7 @@ import { messageFor } from "@/lib/messages";
 import { requireClinic } from "@/lib/session";
 import { dateInTz, formatDateBR, timeInTz } from "@/lib/time";
 import { deletePatientPermanently, setPatientArchived, updatePatient } from "../actions";
+import { canViewClinical } from "@/lib/clinical-access";
 import { isManager } from "@/lib/roles";
 import { PatientFields, type Patient } from "../fields";
 
@@ -29,10 +30,11 @@ export default function PacientePage(props: PageProps<"/app/pacientes/[id]">) {
 async function Detail({ params, searchParams }: PageProps<"/app/pacientes/[id]">) {
   const { id } = await params;
   const query = await searchParams;
-  const { supabase, active } = await requireClinic();
+  const ctx = await requireClinic();
+  const { supabase, active } = ctx;
   const tz = active.timezone;
 
-  const [{ data: patient }, { data: appointments }] = await Promise.all([
+  const [{ data: patient }, { data: appointments }, clinical] = await Promise.all([
     supabase.from("patients").select("*").eq("id", id).eq("clinic_id", active.clinicId).maybeSingle(),
     supabase
       .from("appointments")
@@ -41,6 +43,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/pacientes/[id]">
       .eq("clinic_id", active.clinicId)
       .order("starts_at", { ascending: false })
       .limit(50),
+    canViewClinical(ctx),
   ]);
   if (!patient) notFound();
   // Registro de acesso à ficha (LGPD: rastreabilidade).
@@ -59,7 +62,12 @@ async function Detail({ params, searchParams }: PageProps<"/app/pacientes/[id]">
             {p.full_name}
             {p.archived_at ? <span className="ml-2 text-sm font-normal text-slate-500">(arquivado)</span> : null}
           </h1>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            {clinical ? (
+              <ButtonLink href={`/app/pacientes/${p.id}/prontuario`} variant="secondary">
+                Prontuário
+              </ButtonLink>
+            ) : null}
             {wa ? (
               <ButtonLink href={wa} target="_blank" rel="noopener noreferrer" variant="secondary">
                 WhatsApp
@@ -106,7 +114,8 @@ async function Detail({ params, searchParams }: PageProps<"/app/pacientes/[id]">
                 <input type="hidden" name="id" value={p.id} />
                 <p className="text-sm text-slate-600">
                   Apaga o cadastro e <strong>todas as consultas</strong> deste paciente. Não dá para desfazer.
-                  Antes, verifique se o consultório não precisa guardar o prontuário por obrigação legal.
+                  Se o paciente tiver prontuário, receita ou atestado no sistema, a exclusão é bloqueada por 20 anos a
+                  partir do último registro, como manda a lei. Nesse caso, use <strong>Arquivar paciente</strong>.
                 </p>
                 <label className="block space-y-1 text-sm">
                   <span>

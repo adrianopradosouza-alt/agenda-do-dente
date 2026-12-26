@@ -230,7 +230,9 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
             <form action={deleteClinic} className="mt-3 space-y-3">
               <p className="text-sm text-slate-600">
                 Apaga o consultório, a equipe, os dentistas, <strong>todos os pacientes e consultas</strong> e o
-                registro de atividades. Não dá para desfazer. Baixe os dados antes, se precisar guardá-los.
+                registro de atividades. Não dá para desfazer. Isso inclui
+                prontuários, receitas e atestados. <strong>Baixe e guarde os dados antes:</strong> a lei exige guardar o
+                prontuário por 20 anos a partir do último registro.
               </p>
               <label className="block space-y-1 text-sm">
                 <span>

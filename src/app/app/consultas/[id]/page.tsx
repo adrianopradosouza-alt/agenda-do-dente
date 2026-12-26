@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Alert, Button, Card, Skeleton } from "@/components/ui";
+import { Alert, Button, ButtonLink, Card, Skeleton } from "@/components/ui";
 import {
   STATUS_BADGE,
   STATUS_LABELS,
@@ -12,6 +12,7 @@ import {
 import { REMINDER_BADGE, REMINDER_LABELS, type ReminderStatus } from "@/lib/reminders";
 import { sp } from "@/lib/form";
 import { messageFor } from "@/lib/messages";
+import { canViewClinical } from "@/lib/clinical-access";
 import { requireClinic } from "@/lib/session";
 import { dateInTz, formatDateLong, timeInTz } from "@/lib/time";
 import { setAppointmentStatus, updateAppointment } from "../actions";
@@ -36,10 +37,11 @@ export default function ConsultaPage(props: PageProps<"/app/consultas/[id]">) {
 async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">) {
   const { id } = await params;
   const query = await searchParams;
-  const { supabase, active } = await requireClinic();
+  const ctx = await requireClinic();
+  const { supabase, active } = ctx;
   const tz = active.timezone;
 
-  const [{ data: appt }, { data: dentistsData }, { data: clinic }] = await Promise.all([
+  const [{ data: appt }, { data: dentistsData }, { data: clinic }, clinical] = await Promise.all([
     supabase
       .from("appointments")
       .select("*, patients(id, full_name, phone), dentists(full_name)")
@@ -48,6 +50,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
       .maybeSingle(),
     supabase.from("dentists").select("*").eq("clinic_id", active.clinicId).order("full_name"),
     supabase.from("clinics").select("procedures").eq("id", active.clinicId).single(),
+    canViewClinical(ctx),
   ]);
   if (!appt) notFound();
 
@@ -116,6 +119,15 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
             <div className="text-sm text-slate-500">Dentista</div>
             <div className="font-medium">{dentist?.full_name}</div>
           </div>
+          {clinical && patient ? (
+            <ButtonLink
+              href={`/app/pacientes/${patient.id}/prontuario?consulta=${appt.id}`}
+              variant="secondary"
+              className="w-full"
+            >
+              Abrir prontuário
+            </ButtonLink>
+          ) : null}
           {wa ? (
             <div className="space-y-2">
               {reminderStatus ? (
