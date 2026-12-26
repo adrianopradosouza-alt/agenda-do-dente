@@ -7,7 +7,7 @@ export const LEGAL = {
   documento: "CNPJ [A PREENCHER]",
   email: "[E-MAIL - A PREENCHER]",
   cidade: "[CIDADE/UF - A PREENCHER]",
-  atualizado: "21 de dezembro de 2026",
+  atualizado: "26 de dezembro de 2026",
 };
 
 /** Empresas que tratam dados em nome do Agenda do Dente (suboperadores). */

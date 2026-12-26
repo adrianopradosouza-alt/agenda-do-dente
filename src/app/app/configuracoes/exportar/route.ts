@@ -1,23 +1,25 @@
 import { NextResponse } from "next/server";
-import { fetchAll, jsonDownload, slug } from "@/lib/export";
+import { canViewClinical } from "@/lib/clinical-access";
+import { ANAMNESIS_COLUMNS, DOCUMENT_COLUMNS, ENTRY_COLUMNS, fetchAll, jsonDownload, slug } from "@/lib/export";
 import { isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
 
 /** Exporta todos os dados do consultório (portabilidade ao encerrar ou trocar de sistema). */
 export async function GET() {
-  const { supabase, active } = await requireClinic();
+  const ctx = await requireClinic();
+  const { supabase, active } = ctx;
   if (!isManager(active.role)) return new NextResponse("Sem permissão", { status: 403 });
   const c = active.clinicId;
 
   const [clinic, members, dentists, hours, patients, appointments] = await Promise.all([
     supabase.from("clinics").select("name, phone, address, timezone, procedures, reminder_template, created_at").eq("id", c).single(),
     supabase.from("clinic_members").select("full_name, email, role, created_at").eq("clinic_id", c),
-    supabase.from("dentists").select("id, full_name, color, slot_minutes, active").eq("clinic_id", c),
+    supabase.from("dentists").select("id, full_name, color, slot_minutes, active, cro, cro_uf").eq("clinic_id", c),
     supabase.from("working_hours").select("dentist_id, weekday, start_time, end_time").eq("clinic_id", c),
     fetchAll((from, to) =>
       supabase
         .from("patients")
-        .select("id, full_name, phone, email, birth_date, notes, archived_at, created_at")
+        .select("id, full_name, phone, email, birth_date, cpf, sex, address, guardian_name, notes, archived_at, created_at")
         .eq("clinic_id", c)
         .order("created_at")
         .range(from, to),
@@ -32,6 +34,19 @@ export async function GET() {
     ),
   ]);
 
+  const clinical = await canViewClinical(ctx);
+  const read = (table: string, columns: string) =>
+    fetchAll((from, to) =>
+      supabase.from(table).select(columns).eq("clinic_id", c).order("created_at").order("id").range(from, to),
+    );
+  const [anamneses, entries, documents] = clinical
+    ? await Promise.all([
+        read("clinical_anamneses", ANAMNESIS_COLUMNS),
+        read("clinical_entries", ENTRY_COLUMNS),
+        read("clinical_documents", DOCUMENT_COLUMNS),
+      ])
+    : [[], [], []];
+
   await supabase.rpc("log_event", { p_clinic: c, p_action: "export", p_entity: "clinics", p_entity_id: c });
 
   return jsonDownload(`agenda-do-dente-${slug(active.clinicName)}.json`, {
@@ -42,5 +57,8 @@ export async function GET() {
     horarios: hours.data ?? [],
     pacientes: patients,
     consultas: appointments,
+    prontuarios: clinical
+      ? { anamneses, registros: entries, receitas_e_atestados: documents }
+      : "Não incluídos: quem exportou não tem acesso aos prontuários. Peça a um dentista ou ao dono(a) do consultório.",
   });
 }

@@ -28,6 +28,8 @@ export type Dentist = {
   active: boolean;
   online_booking?: boolean;
   user_id: string | null;
+  cro?: string | null;
+  cro_uf?: string | null;
 };
 
 export type WorkingHour = {

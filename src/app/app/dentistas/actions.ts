@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { DEFAULT_HOURS, DENTIST_COLORS } from "@/lib/agenda";
+import { UFS } from "@/lib/clinical";
 import { optStr, str } from "@/lib/form";
 import { errorCode } from "@/lib/messages";
 import { isManager } from "@/lib/roles";
@@ -25,7 +26,15 @@ function parseDentist(form: FormData) {
     color: /^#[0-9a-fA-F]{6}$/.test(color) ? color : DENTIST_COLORS[0],
     slot_minutes: SLOTS.includes(slot) ? slot : 30,
     user_id: optStr(form, "user_id"),
+    cro: str(form, "cro").replace(/\D/g, "") || null,
+    cro_uf: optStr(form, "cro_uf"),
   };
+}
+
+/** Número e estado andam juntos: os dois preenchidos ou os dois vazios. */
+function validCro(d: { cro: string | null; cro_uf: string | null }): boolean {
+  if (!d.cro && !d.cro_uf) return true;
+  return Boolean(d.cro && d.cro.length <= 8 && d.cro_uf && UFS.includes(d.cro_uf));
 }
 
 /** Lê o formulário de horários: wd{dia}_{turno}_start / _end. */
@@ -49,6 +58,7 @@ export async function createDentist(form: FormData) {
   const { supabase, active } = await requireManager("/app/dentistas/novo");
   const data = parseDentist(form);
   if (!data.full_name) redirect("/app/dentistas/novo?erro=campos_obrigatorios");
+  if (!validCro(data)) redirect("/app/dentistas/novo?erro=cro_invalido");
 
   const { data: dentist, error } = await supabase
     .from("dentists")
@@ -70,6 +80,7 @@ export async function updateDentist(form: FormData) {
   const { supabase, active } = await requireManager(back);
   const data = parseDentist(form);
   if (!data.full_name) redirect(`${back}?erro=campos_obrigatorios`);
+  if (!validCro(data)) redirect(`${back}?erro=cro_invalido`);
   const hours = parseHours(form);
   if (!hours) redirect(`${back}?erro=horario_invalido`);
 
