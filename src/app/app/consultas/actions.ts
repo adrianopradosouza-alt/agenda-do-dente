@@ -77,7 +77,31 @@ export async function setAppointmentStatus(form: FormData) {
   const status = str(form, "status");
   const back = `/app/consultas/${id}`;
   if (!isStatus(status)) redirect(`${back}?erro=erro`);
-  const { supabase, active } = await requireClinic();
+  const { supabase, user, active } = await requireClinic();
+
+  // Ao concluir, o dentista da consulta responde se o paciente deseja atestado.
+  // Os demais (ex.: recepção) concluem sem a pergunta, porque não podem emitir.
+  let certificateFor: string | null = null;
+  if (status === "done") {
+    const { data: appt } = await supabase
+      .from("appointments")
+      .select("patient_id, dentist_id")
+      .eq("id", id)
+      .eq("clinic_id", active.clinicId)
+      .maybeSingle();
+    if (!appt) redirect(`${back}?erro=nao_encontrado`);
+    const { data: dentist } = await supabase
+      .from("dentists")
+      .select("user_id, active")
+      .eq("id", appt.dentist_id)
+      .maybeSingle();
+    if (dentist?.active && dentist.user_id === user.id) {
+      const answer = str(form, "atestado");
+      if (answer !== "sim" && answer !== "nao") redirect(`${back}?erro=atestado_sem_resposta`);
+      if (answer === "sim") certificateFor = appt.patient_id;
+    }
+  }
+
   const { error } = await supabase
     .from("appointments")
     .update({ status })
@@ -85,5 +109,6 @@ export async function setAppointmentStatus(form: FormData) {
     .eq("clinic_id", active.clinicId);
   if (error) redirect(`${back}?erro=${errorCode(error)}`);
   revalidatePath("/app", "layout");
+  if (certificateFor) redirect(`/app/pacientes/${certificateFor}/atestado${qs({ consulta: id })}`);
   redirect(`${back}?ok=status`);
 }

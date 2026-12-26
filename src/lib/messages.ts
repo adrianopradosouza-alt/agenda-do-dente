@@ -49,6 +49,7 @@ const MESSAGES: Record<string, string> = {
   dias_invalidos: "Informe a quantidade de dias de afastamento, de 1 a 365.",
   cid_invalido: "CID inválido. Use o formato K04.0.",
   cid_sem_autorizacao: "O CID só pode aparecer com autorização do paciente. Marque a autorização ou deixe o CID em branco.",
+  atestado_sem_resposta: "Antes de concluir, marque se o paciente deseja atestado.",
   acompanhante_obrigatorio: "Informe o nome do acompanhante.",
   documento_ja_cancelado: "Este documento já estava cancelado.",
   prontuario_guarda_legal:
