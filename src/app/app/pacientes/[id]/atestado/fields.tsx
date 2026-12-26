@@ -6,7 +6,17 @@ import { MAX_LEAVE_DAYS } from "@/lib/clinical";
 
 type Kind = "leave" | "attendance" | "companion";
 
-export function CertificateFields({ today }: { today: string }) {
+export function CertificateFields({
+  today,
+  date,
+  start,
+  end,
+}: {
+  today: string;
+  date: string;
+  start?: string;
+  end?: string;
+}) {
   const [kind, setKind] = useState<Kind>("leave");
   const [cid, setCid] = useState("");
   return (
@@ -17,13 +27,13 @@ export function CertificateFields({ today }: { today: string }) {
         <option value="companion">Declaração de acompanhante</option>
       </Select>
       <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="Data do atendimento" name="date" type="date" max={today} defaultValue={today} required />
+        <Field label="Data do atendimento" name="date" type="date" max={today} defaultValue={date} required />
         {kind === "leave" ? (
           <Field label="Dias de afastamento" name="days" type="number" min={1} max={MAX_LEAVE_DAYS} defaultValue={1} required />
         ) : (
           <>
-            <Field label="Chegada" name="start" type="time" required />
-            <Field label="Saída" name="end" type="time" required />
+            <Field label="Chegada" name="start" type="time" defaultValue={start} required />
+            <Field label="Saída" name="end" type="time" defaultValue={end} required />
           </>
         )}
       </div>

@@ -38,7 +38,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
   const { id } = await params;
   const query = await searchParams;
   const ctx = await requireClinic();
-  const { supabase, active } = ctx;
+  const { supabase, user, active } = ctx;
   const tz = active.timezone;
 
   const [{ data: appt }, { data: dentistsData }, { data: clinic }, clinical] = await Promise.all([
@@ -62,6 +62,9 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
   const patient = appt.patients as { id: string; full_name: string; phone: string | null } | null;
   const dentist = appt.dentists as { full_name: string } | null;
   const dentists = ((dentistsData ?? []) as Dentist[]).filter((d) => d.active || d.id === appt.dentist_id);
+  // Só o próprio dentista da consulta pode emitir o atestado, então só ele responde à pergunta.
+  const own = dentists.some((d) => d.id === appt.dentist_id && d.active && d.user_id === user.id);
+  const canFinish = status === "scheduled" || status === "confirmed";
   const erro = messageFor(sp(query.erro));
   const ok = sp(query.ok);
   const wa = patient?.phone ? `/app/lembretes/enviar/${appt.id}` : null;
@@ -146,8 +149,45 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
             </div>
           ) : null}
         </Card>
+        {own && canFinish ? (
+          <Card>
+            <form action={setAppointmentStatus} className="space-y-4">
+              <input type="hidden" name="id" value={appt.id} />
+              <input type="hidden" name="status" value="done" />
+              <h2 className="font-semibold">Concluir atendimento</h2>
+              <fieldset className="space-y-2 text-sm">
+                <legend className="mb-2 font-medium text-slate-700">O paciente deseja atestado?</legend>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    ["sim", "Sim"],
+                    ["nao", "Não"],
+                  ].map(([value, label]) => (
+                    <label
+                      key={value}
+                      className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-3 py-2.5 font-medium has-checked:border-brand has-checked:bg-brand-soft"
+                    >
+                      <input type="radio" name="atestado" value={value} required className="h-4 w-4" />
+                      {label}
+                    </label>
+                  ))}
+                </div>
+                <p className="text-xs text-slate-500">Com “Sim”, o formulário do atestado abre em seguida.</p>
+              </fieldset>
+              <Button className="w-full">Concluir atendimento</Button>
+            </form>
+          </Card>
+        ) : null}
         <Card className="space-y-2">
-          {ACTIONS.filter((a) => a.from.includes(status)).map((a) => (
+          {own && status === "done" && patient ? (
+            <ButtonLink
+              href={`/app/pacientes/${patient.id}/atestado?consulta=${appt.id}`}
+              variant="secondary"
+              className="w-full"
+            >
+              Emitir atestado
+            </ButtonLink>
+          ) : null}
+          {ACTIONS.filter((a) => a.from.includes(status) && !(own && a.status === "done")).map((a) => (
             <form key={a.status} action={setAppointmentStatus}>
               <input type="hidden" name="id" value={appt.id} />
               <input type="hidden" name="status" value={a.status} />
@@ -156,6 +196,11 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
               </Button>
             </form>
           ))}
+          {!own && canFinish ? (
+            <p className="text-xs text-slate-500">
+              A pergunta sobre atestado aparece só para o dentista desta consulta, quando ele conclui com o próprio login.
+            </p>
+          ) : null}
         </Card>
       </div>
     </div>

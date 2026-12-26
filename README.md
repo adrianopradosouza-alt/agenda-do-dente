@@ -24,7 +24,7 @@ Agenda de pacientes para pequenos consultórios odontológicos. Vários consult�
 
 - **Prontuário:** anamnese com versões e registros de atendimento por data, dente e procedimento. Nada é editado nem apagado: correção é um novo registro ligado ao original. Tem versão para impressão com espaço para as assinaturas do dentista e do paciente.
 - **Receitas:** comum (uma via) e de antimicrobiano (duas vias, validade de 10 dias). Não emite receita de medicamento controlado.
-- **Atestados:** afastamento, comparecimento e acompanhante. CID só com autorização do paciente.
+- **Atestados:** afastamento, comparecimento e acompanhante. CID só com autorização do paciente. Ao concluir a consulta, o dentista responde se o paciente deseja atestado; com "Sim", o formulário abre já preenchido.
 - **Quem vê:** dono(a), dentistas e quem tem o login ligado a um dentista. **Quem escreve:** só o dentista com login ligado ao cadastro e CRO preenchido.
 - **Guarda:** paciente com prontuário não pode ser excluído antes de 20 anos do último registro (Lei 13.787/2018).
 - O sistema não assina documentos: imprima e assine à mão, ou assine o PDF com certificado ICP-Brasil.
