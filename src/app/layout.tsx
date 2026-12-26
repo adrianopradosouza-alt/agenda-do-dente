@@ -5,6 +5,7 @@ import "./globals.css";
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://agenda-do-dente.vercel.app"),
   title: "Agenda do Dente",
   description: "Agenda de pacientes para consultórios odontológicos.",
 };

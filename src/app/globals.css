@@ -2,6 +2,13 @@
 
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Página de vendas */
+  --font-display: var(--font-gabarito), var(--font-geist-sans), ui-sans-serif, sans-serif;
+  --color-tinta: #12312e;
+  --color-porcelana: #edf4f2;
+  --color-jaleco: #0a4a45;
+  --color-cera: #f8c8c2;
+  --color-cera-claro: #fdeeec;
   /* Cor do consultório (definida em --brand pelo layout da área logada). */
   --color-brand: var(--brand, #0f766e);
   --color-brand-dark: color-mix(in srgb, var(--brand, #0f766e) 80%, black);
