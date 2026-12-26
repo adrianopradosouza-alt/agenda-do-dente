@@ -1,5 +1,6 @@
 import { Field, Select } from "@/components/ui";
 import { DENTIST_COLORS, type Dentist } from "@/lib/agenda";
+import { UFS } from "@/lib/clinical";
 
 type Member = { user_id: string; full_name: string };
 
@@ -12,6 +13,21 @@ export function DentistFields({ dentist, members }: { dentist?: Dentist; members
           {[10, 15, 20, 30, 45, 60].map((m) => (
             <option key={m} value={m}>
               {m} minutos
+            </option>
+          ))}
+        </Select>
+        <Field
+          label="Número do CRO"
+          name="cro"
+          inputMode="numeric"
+          defaultValue={dentist?.cro ?? ""}
+          hint="Obrigatório para usar o prontuário e emitir receitas e atestados."
+        />
+        <Select label="Estado do CRO" name="cro_uf" defaultValue={dentist?.cro_uf ?? ""}>
+          <option value="">Escolha</option>
+          {UFS.map((uf) => (
+            <option key={uf} value={uf}>
+              {uf}
             </option>
           ))}
         </Select>

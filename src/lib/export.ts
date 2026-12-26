@@ -1,5 +1,13 @@
 import { NextResponse } from "next/server";
 
+/** Colunas do prontuário nas exportações. */
+export const ANAMNESIS_COLUMNS =
+  "patient_id, dentist_name, dentist_cro, chief_complaint, allergies, medications, conditions, notes, created_at";
+export const ENTRY_COLUMNS =
+  "id, patient_id, dentist_name, dentist_cro, kind, entry_date, tooth, procedure, description, amends_id, amend_reason, created_at";
+export const DOCUMENT_COLUMNS =
+  "patient_id, dentist_name, dentist_cro, kind, content, snapshot, cancelled_at, cancel_reason, created_at";
+
 /** Resposta de download em JSON (portabilidade, LGPD art. 18, V). */
 export function jsonDownload(filename: string, data: unknown) {
   return new NextResponse(JSON.stringify(data, null, 2), {

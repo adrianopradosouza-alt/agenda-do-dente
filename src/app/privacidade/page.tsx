@@ -37,6 +37,11 @@ export default function PrivacidadePage() {
           LGPD considera <strong>dados sensíveis</strong> (art. 5º, II).
         </li>
         <li>
+          Prontuário, quando o consultório usa essa função: anamnese (alergias, medicamentos e condições de saúde),
+          registros de atendimento, receitas e atestados, além de CPF, sexo, endereço e responsável legal do paciente.
+          São <strong>dados sensíveis</strong> e só os dentistas e o dono(a) do consultório os veem.
+        </li>
+        <li>
           Pedidos de agendamento online: nome, celular, e-mail (opcional), motivo da consulta (opcional) e horário
           pedido, enviados pelo próprio paciente na página do consultório e vistos apenas pela equipe dele.
         </li>
@@ -103,9 +108,9 @@ export default function PrivacidadePage() {
           das cópias de segurança em até 30 dias.
         </li>
         <li>
-          Atenção: prontuários odontológicos têm prazo legal de guarda (Lei 13.787/2018). O Agenda do Dente não
-          é um prontuário, mas o consultório deve avaliar se precisa guardar o histórico de consultas antes de
-          excluí-lo.
+          Prontuários têm prazo legal de guarda de no mínimo 20 anos a partir do último registro (Lei 13.787/2018).
+          Por isso, o sistema não deixa excluir um paciente com prontuário antes desse prazo. Quem encerra a conta
+          deve baixar os dados antes e continuar guardando os prontuários.
         </li>
       </ul>
 
@@ -117,7 +122,7 @@ export default function PrivacidadePage() {
       <ul>
         <li>
           <strong>Pacientes</strong> devem fazer o pedido ao próprio consultório. O sistema permite exportar
-          todos os dados de um paciente e excluí-los definitivamente. Se o pedido chegar a nós, encaminhamos ao
+          todos os dados de um paciente e excluí-los definitivamente, exceto o prontuário dentro do prazo legal de guarda. Se o pedido chegar a nós, encaminhamos ao
           consultório.
         </li>
         <li>

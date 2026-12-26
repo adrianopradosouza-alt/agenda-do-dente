@@ -20,10 +20,19 @@ Agenda de pacientes para pequenos consultórios odontológicos. Vários consult�
 - Consultas: marcar, remarcar, confirmar, atendida, falta, cancelar. O banco impede duas consultas no mesmo horário para o mesmo dentista.
 - Botão que abre o WhatsApp com a mensagem de lembrete pronta.
 
+## Prontuário, receitas e atestados
+
+- **Prontuário:** anamnese com versões e registros de atendimento por data, dente e procedimento. Nada é editado nem apagado: correção é um novo registro ligado ao original. Tem versão para impressão com espaço para as assinaturas do dentista e do paciente.
+- **Receitas:** comum (uma via) e de antimicrobiano (duas vias, validade de 10 dias). Não emite receita de medicamento controlado.
+- **Atestados:** afastamento, comparecimento e acompanhante. CID só com autorização do paciente.
+- **Quem vê:** dono(a), dentistas e quem tem o login ligado a um dentista. **Quem escreve:** só o dentista com login ligado ao cadastro e CRO preenchido.
+- **Guarda:** paciente com prontuário não pode ser excluído antes de 20 anos do último registro (Lei 13.787/2018).
+- O sistema não assina documentos: imprima e assine à mão, ou assine o PDF com certificado ICP-Brasil.
+
 ## Configurar o Supabase
 
 1. Crie um projeto em <https://supabase.com/dashboard>.
-2. Em **SQL Editor**, rode, nesta ordem, os arquivos de `supabase/migrations/` (`...0001_base_multiconsultorio.sql`, depois `...0002_agenda.sql`).
+2. Em **SQL Editor**, rode todos os arquivos de `supabase/migrations/`, na ordem dos números. Em atualizações, rode o SQL novo **antes** de publicar o código.
 3. Em **Authentication > URL Configuration**:
    - **Site URL:** a URL do app (em desenvolvimento, `http://localhost:3000`).
    - **Redirect URLs:** adicione `http://localhost:3000/**` e a URL de produção com `/**`.
@@ -42,7 +51,7 @@ Abra <http://localhost:3000>.
 
 ## Testes do banco
 
-`supabase/tests/rls_base.sql` e `supabase/tests/rls_agenda.sql` verificam o isolamento entre consultórios e as regras de papéis. Rode num banco de teste com a migração aplicada.
+Os arquivos de `supabase/tests/` verificam o isolamento entre consultórios e as regras de papéis. Rode num banco de teste com a migração aplicada.
 
 ## Estrutura
 

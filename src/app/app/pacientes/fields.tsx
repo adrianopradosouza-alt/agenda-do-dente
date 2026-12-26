@@ -1,5 +1,6 @@
-import { Field } from "@/components/ui";
+import { Field, Select } from "@/components/ui";
 import { formatPhone } from "@/lib/agenda";
+import { formatCpf } from "@/lib/clinical";
 
 export type Patient = {
   id: string;
@@ -8,6 +9,10 @@ export type Patient = {
   email: string | null;
   birth_date: string | null;
   notes: string | null;
+  cpf: string | null;
+  sex: "F" | "M" | null;
+  address: string | null;
+  guardian_name: string | null;
   archived_at: string | null;
 };
 
@@ -29,7 +34,22 @@ export function PatientFields({ patient, compact = false }: { patient?: Patient;
       </div>
       {compact ? null : (
         <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="CPF" name="cpf" inputMode="numeric" placeholder="000.000.000-00" defaultValue={formatCpf(patient?.cpf)} />
+            <Select label="Sexo" name="sex" defaultValue={patient?.sex ?? ""}>
+              <option value="">Não informado</option>
+              <option value="F">Feminino</option>
+              <option value="M">Masculino</option>
+            </Select>
+          </div>
           <Field label="E-mail" name="email" type="email" defaultValue={patient?.email ?? ""} />
+          <Field label="Endereço" name="address" defaultValue={patient?.address ?? ""} hint="Aparece nas receitas." />
+          <Field
+            label="Responsável legal"
+            name="guardian_name"
+            defaultValue={patient?.guardian_name ?? ""}
+            hint="Só para menores de idade ou quem precisa de representante."
+          />
           <label className="block space-y-1">
             <span className="text-sm font-medium text-slate-700">Observações</span>
             <textarea
