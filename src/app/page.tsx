@@ -202,7 +202,7 @@ export default function Home() {
       <footer className={`${wrap} flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-8 pb-24 text-sm md:pb-8`}>
         <div>
           <Logo />
-          <p className="mt-3">{LEGAL.empresa}</p>
+          <p className="mt-3">{LEGAL.empresa}, {LEGAL.documento}, {LEGAL.cidade}</p>
           <a href={`mailto:${LEGAL.email}`} className={`inline-flex min-h-11 items-center underline underline-offset-4 ${focus}`}>
             {LEGAL.email}
           </a>

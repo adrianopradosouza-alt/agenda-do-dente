@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { Logo } from "@/components/ui";
 
-/** Dados da empresa: preencha antes de vender o sistema. */
+/** Dados da empresa, usados nos termos e no rodapé da página de vendas. */
 export const LEGAL = {
   empresa: "Adriano Prado Consultoria LTDA",
-  documento: "CNPJ [A PREENCHER]",
+  documento: "CNPJ 52.968.433/0001-39",
   email: "adriano.prado.souza@gmail.com",
   cidade: "Curitiba/PR",
   atualizado: "26 de dezembro de 2026",
