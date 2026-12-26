@@ -11,8 +11,8 @@ import { OFFER, YEARLY_SAVINGS } from "@/lib/offer";
 
 const gabarito = Gabarito({ variable: "--font-gabarito", subsets: ["latin"] });
 
-const title = "Agenda do Dente: agenda online para consultório odontológico";
-const description = `O paciente marca pelo celular e você só aprova. Agenda, lembretes pelo WhatsApp em 1 clique e agendamento online por R$ ${OFFER.monthlyPrice} por mês. Teste ${OFFER.trialDays} dias grátis.`;
+const title = "Agenda do Dente: agenda e prontuário para consultório odontológico";
+const description = `O paciente marca pelo celular e você só aprova. Agenda, prontuário, receitas, atestados e lembretes pelo WhatsApp em 1 clique por R$ ${OFFER.monthlyPrice} por mês. Teste ${OFFER.trialDays} dias grátis.`;
 
 export const metadata: Metadata = {
   title,
@@ -49,8 +49,8 @@ export default function Home() {
                 <span className="block">Seu paciente marca pelo celular.</span> <span className="block">Você só aprova.</span>
               </h1>
               <p className="mt-5 max-w-lg text-lg leading-relaxed">
-                Agenda online para consultórios odontológicos pequenos: pedidos de consulta pelo seu link, lembretes no
-                WhatsApp em 1 clique e nenhum horário marcado em dobro.
+                Agenda, prontuário, receitas e atestados num só sistema para consultórios odontológicos pequenos, com
+                pedidos de consulta pelo seu link e lembretes no WhatsApp em 1 clique.
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <TryButton />
@@ -80,6 +80,13 @@ export default function Home() {
                 dentista ter duas consultas no mesmo horário e avisa na hora.
               </p>
               <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-800">{messageFor("23P01")}</div>
+            </Moment>
+            <Moment time="14:00" title="Prontuário, receita e atestado na ficha do paciente">
+              <p>
+                O dentista abre a ficha, vê as alergias em destaque e registra o atendimento. Receitas e atestados saem
+                dali prontos para imprimir ou salvar em PDF. A recepção não vê o prontuário.
+              </p>
+              <PatientRecord />
             </Moment>
             <Moment time="17:00" title="Os lembretes de amanhã já estão escritos">
               <p>
@@ -127,9 +134,11 @@ export default function Home() {
               <Included name="Agendamento online">Link próprio do consultório, e cada pedido passa pela sua aprovação.</Included>
               <Included name="Lembretes no WhatsApp">Mensagem pronta com o seu texto, enviada do número do consultório.</Included>
               <Included name="Pacientes e histórico">Busca por nome ou telefone e todas as consultas na ficha.</Included>
+              <Included name="Prontuário">Anamnese, alergias em destaque e registros por data que não mudam depois de salvos.</Included>
+              <Included name="Receitas e atestados">Receita comum e de antibiótico, atestado e declaração de comparecimento.</Included>
               <Included name="Equipe com permissões">Convide dentistas e recepção por link, cada um com seu acesso.</Included>
               <Included name="A cara do seu consultório">Seu logo e sua cor na agenda e na página do paciente.</Included>
-              <Included name="Ferramentas para a LGPD">Registro de quem acessou cada ficha, exportação e exclusão de dados.</Included>
+              <Included name="Ferramentas para a LGPD">Registro de quem acessou cada ficha e exportação dos dados do paciente.</Included>
             </dl>
           </div>
         </section>
@@ -137,9 +146,17 @@ export default function Home() {
         <section id="duvidas" className={`${wrap} grid gap-8 py-16 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]`}>
           <h2 className={h2}>Perguntas antes de testar</h2>
           <div className="border-b border-slate-300">
-            <Question q="Tem prontuário, odontograma ou financeiro?">
-              Não. O Agenda do Dente cuida da agenda, dos pacientes e dos lembretes. Se você precisa de prontuário
-              eletrônico ou controle de caixa no mesmo sistema, ele ainda não é a melhor escolha.
+            <Question q="A receita e o atestado já saem assinados?">
+              Não. Você imprime e assina à mão, ou salva em PDF e assina com o seu certificado digital ICP-Brasil. A
+              receita serve para medicamentos comuns e antibióticos, não para medicamentos controlados.
+            </Question>
+            <Question q="Quem consegue ver o prontuário?">
+              Só os dentistas e o dono do consultório. A recepção cuida da agenda e do cadastro, sem acesso às informações
+              clínicas.
+            </Question>
+            <Question q="Tem odontograma, radiografias ou financeiro?">
+              Não. No prontuário, o dente ou a região é anotado em texto. Se você precisa de odontograma, de anexar
+              radiografias ou de controle de caixa, ele ainda não é a melhor escolha.
             </Question>
             <Question q="O lembrete é enviado sozinho?">
               Não. Alguém da equipe clica em Enviar para cada paciente e o WhatsApp abre com a mensagem pronta. A mensagem
@@ -270,6 +287,21 @@ function DayView() {
           ))}
         </div>
       ))}
+    </div>
+  );
+}
+
+function PatientRecord() {
+  return (
+    <div role="img" aria-label="Exemplo da ficha de um paciente, com alergia em destaque e o último registro do prontuário" className="rounded-xl border border-slate-300 p-4 text-sm">
+      <p className="font-display text-lg font-bold">Júlia Reis</p>
+      <p className="mt-2 rounded-md bg-cera px-3 py-2 font-semibold">Alergias: penicilina</p>
+      <p className="mt-4 font-semibold">Dente 36, restauração</p>
+      <p className="text-slate-600">Dra. Ana, 12/01/2027</p>
+      <div className="mt-4 flex flex-wrap gap-2 font-semibold">
+        <span className="rounded-lg border border-slate-400 px-3 py-1.5">Nova receita</span>
+        <span className="rounded-lg border border-slate-400 px-3 py-1.5">Novo atestado</span>
+      </div>
     </div>
   );
 }
