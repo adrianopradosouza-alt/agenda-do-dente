@@ -1,8 +1,8 @@
 /** Oferta da página de vendas. Mude aqui e a página inteira acompanha. */
 export const OFFER = {
   /** Preços por consultório, em reais. */
-  monthlyPrice: 97,
-  yearlyPrice: 970,
+  monthlyPrice: 47,
+  yearlyPrice: 470,
   /** Igual ao padrão de `trial_ends_on` no banco (migração 0004). */
   trialDays: 14,
   /**
