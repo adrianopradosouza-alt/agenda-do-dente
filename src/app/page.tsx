@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BookingDemo } from "@/components/landing/booking-demo";
 import { StickyCta } from "@/components/landing/sticky-cta";
+import { LEGAL } from "@/components/legal";
 import { Logo } from "@/components/ui";
 import { whatsappLink } from "@/lib/agenda";
 import { messageFor } from "@/lib/messages";
@@ -199,7 +200,13 @@ export default function Home() {
       </main>
 
       <footer className={`${wrap} flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-8 pb-24 text-sm md:pb-8`}>
-        <Logo />
+        <div>
+          <Logo />
+          <p className="mt-3">{LEGAL.empresa}</p>
+          <a href={`mailto:${LEGAL.email}`} className={`inline-flex min-h-11 items-center underline underline-offset-4 ${focus}`}>
+            {LEGAL.email}
+          </a>
+        </div>
         <div className="flex flex-wrap gap-x-6">
           <Link href="/termos" className={`inline-flex min-h-11 items-center hover:underline ${focus}`}>Termos de uso</Link>
           <Link href="/privacidade" className={`inline-flex min-h-11 items-center hover:underline ${focus}`}>Privacidade</Link>

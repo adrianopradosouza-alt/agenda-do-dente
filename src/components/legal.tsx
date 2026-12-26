@@ -3,10 +3,10 @@ import { Logo } from "@/components/ui";
 
 /** Dados da empresa: preencha antes de vender o sistema. */
 export const LEGAL = {
-  empresa: "[NOME DA EMPRESA - A PREENCHER]",
+  empresa: "Adriano Prado Consultoria LTDA",
   documento: "CNPJ [A PREENCHER]",
-  email: "[E-MAIL - A PREENCHER]",
-  cidade: "[CIDADE/UF - A PREENCHER]",
+  email: "adriano.prado.souza@gmail.com",
+  cidade: "Curitiba/PR",
   atualizado: "26 de dezembro de 2026",
 };
 
