@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ConfirmForm } from "@/components/confirm";
 import { Alert, Button, Card, Field } from "@/components/ui";
 import { holidayDateLabel, holidayInYear, type Holiday } from "@/lib/holidays";
 import { createHoliday, deleteHoliday, updateHoliday } from "./actions";
@@ -61,7 +62,7 @@ export function HolidaysCard({
         year={year}
       />
 
-      <form key={`novo-${year}-${holidays.length}`} action={createHoliday} className="space-y-4 rounded-lg bg-slate-50 p-4">
+      <ConfirmForm key={`novo-${year}-${holidays.length}`} action={createHoliday} confirm={{ title: "Adicionar este feriado?", message: "A data fica bloqueada para todos os dentistas e no agendamento online.", details: [{ label: "Nome", name: "nome" }, { label: "Data", name: "data" }, { label: "Todo ano", name: "todo_ano" }] }} className="space-y-4 rounded-lg bg-slate-50 p-4">
         <h3 className="text-sm font-semibold">Adicionar feriado local</h3>
         <input type="hidden" name="ano" value={year} />
         <HolidayFields name="" date="" yearly />
@@ -70,7 +71,7 @@ export function HolidaysCard({
           marcar “Repete todo ano”, porque a data muda.
         </p>
         <Button type="submit">Adicionar feriado</Button>
-      </form>
+      </ConfirmForm>
     </Card>
   );
 }
@@ -106,17 +107,17 @@ function HolidayList({
                   <span className="hidden font-medium text-slate-500 group-open:inline">Fechar</span>
                 </summary>
                 <div className="space-y-3 bg-slate-50 px-4 py-4">
-                  <form action={updateHoliday} className="space-y-4">
+                  <ConfirmForm action={updateHoliday} confirm={{ title: "Salvar as alterações do feriado?", details: [{ label: "Nome", name: "nome" }, { label: "Data", name: "data" }, { label: "Todo ano", name: "todo_ano" }] }} className="space-y-4">
                     <input type="hidden" name="id" value={h.id} />
                     <input type="hidden" name="ano" value={year} />
                     <HolidayFields name={h.name} date={date} yearly={h.yearly} />
                     <Button type="submit">Salvar feriado</Button>
-                  </form>
-                  <form action={deleteHoliday}>
+                  </ConfirmForm>
+                  <ConfirmForm action={deleteHoliday} confirm={{ title: `Excluir o feriado ${h.name}?`, message: h.yearly ? "Ele sai de todos os anos e a data volta a ficar livre na agenda." : "A data volta a ficar livre na agenda.", danger: true }}>
                     <input type="hidden" name="id" value={h.id} />
                     <input type="hidden" name="ano" value={year} />
                     <Button variant="danger">{h.yearly ? "Excluir de todos os anos" : "Excluir"}</Button>
-                  </form>
+                  </ConfirmForm>
                 </div>
               </details>
             </li>

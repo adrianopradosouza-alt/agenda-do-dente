@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ConfirmForm } from "@/components/confirm";
 import { Alert, Button, ButtonLink, Card, Skeleton } from "@/components/ui";
 import {
   STATUS_BADGE,
@@ -18,12 +19,34 @@ import { dateInTz, formatDateLong, timeInTz } from "@/lib/time";
 import { setAppointmentStatus, updateAppointment } from "../actions";
 import { AppointmentFields } from "../fields";
 
-const ACTIONS: { status: AppointmentStatus; label: string; from: AppointmentStatus[]; variant?: "secondary" | "danger" }[] = [
-  { status: "confirmed", label: "Confirmar", from: ["scheduled"] },
-  { status: "done", label: "Marcar como atendida", from: ["scheduled", "confirmed"] },
-  { status: "no_show", label: "Paciente faltou", from: ["scheduled", "confirmed"], variant: "secondary" },
-  { status: "scheduled", label: "Reabrir", from: ["done", "no_show", "cancelled", "confirmed"], variant: "secondary" },
-  { status: "cancelled", label: "Cancelar consulta", from: ["scheduled", "confirmed"], variant: "danger" },
+const ACTIONS: {
+  status: AppointmentStatus;
+  label: string;
+  from: AppointmentStatus[];
+  variant?: "secondary" | "danger";
+  /** Pergunta da janela de confirmação. "of" é " de Fulano" ou vazio. */
+  question: (of: string) => string;
+  message?: string;
+}[] = [
+  { status: "confirmed", label: "Confirmar", from: ["scheduled"], question: (of) => `Marcar a consulta${of} como confirmada?` },
+  { status: "done", label: "Marcar como atendida", from: ["scheduled", "confirmed"], question: (of) => `Marcar a consulta${of} como atendida?` },
+  { status: "no_show", label: "Paciente faltou", from: ["scheduled", "confirmed"], variant: "secondary", question: (of) => `Registrar falta na consulta${of}?` },
+  {
+    status: "scheduled",
+    label: "Reabrir",
+    from: ["done", "no_show", "cancelled", "confirmed"],
+    variant: "secondary",
+    question: (of) => `Reabrir a consulta${of}?`,
+    message: "A situação volta para Agendada.",
+  },
+  {
+    status: "cancelled",
+    label: "Cancelar consulta",
+    from: ["scheduled", "confirmed"],
+    variant: "danger",
+    question: (of) => `Cancelar a consulta${of}?`,
+    message: "O horário volta a ficar livre na agenda. O paciente não é avisado automaticamente.",
+  },
 ];
 
 export default function ConsultaPage(props: PageProps<"/app/consultas/[id]">) {
@@ -60,6 +83,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
   const date = dateInTz(start, tz);
   const duration = Math.round((end.getTime() - start.getTime()) / 60_000);
   const patient = appt.patients as { id: string; full_name: string; phone: string | null } | null;
+  const of = patient ? ` de ${patient.full_name}` : "";
   const dentist = appt.dentists as { full_name: string } | null;
   const dentists = ((dentistsData ?? []) as Dentist[]).filter((d) => d.active || d.id === appt.dentist_id);
   // Só o próprio dentista da consulta pode emitir o atestado, então só ele responde à pergunta.
@@ -86,7 +110,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
 
         <Card>
           <h2 className="mb-4 font-semibold">Remarcar ou editar</h2>
-          <form action={updateAppointment} className="space-y-4">
+          <ConfirmForm action={updateAppointment} confirm={{ title: `Salvar as alterações da consulta${of}?`, details: [{ label: "Dentista", name: "dentista" }, { label: "Data", name: "data" }, { label: "Horário", name: "hora" }, { label: "Duração", name: "duracao" }, { label: "Procedimento", name: "procedimento" }] }} className="space-y-4">
             <input type="hidden" name="id" value={appt.id} />
             <AppointmentFields
               dentists={dentists}
@@ -99,7 +123,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
               procedures={clinic?.procedures ?? []}
             />
             <Button type="submit">Salvar alterações</Button>
-          </form>
+          </ConfirmForm>
         </Card>
       </div>
 
@@ -151,7 +175,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
         </Card>
         {own && canFinish ? (
           <Card>
-            <form action={setAppointmentStatus} className="space-y-4">
+            <ConfirmForm action={setAppointmentStatus} confirm={{ title: `Concluir o atendimento${of}?`, details: [{ label: "Atestado", name: "atestado" }] }} className="space-y-4">
               <input type="hidden" name="id" value={appt.id} />
               <input type="hidden" name="status" value="done" />
               <h2 className="font-semibold">Concluir atendimento</h2>
@@ -174,7 +198,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
                 <p className="text-xs text-slate-500">Com “Sim”, o formulário do atestado abre em seguida.</p>
               </fieldset>
               <Button className="w-full">Concluir atendimento</Button>
-            </form>
+            </ConfirmForm>
           </Card>
         ) : null}
         <Card className="space-y-2">
@@ -188,13 +212,13 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
             </ButtonLink>
           ) : null}
           {ACTIONS.filter((a) => a.from.includes(status) && !(own && a.status === "done")).map((a) => (
-            <form key={a.status} action={setAppointmentStatus}>
+            <ConfirmForm key={a.status} action={setAppointmentStatus} confirm={{ title: a.question(of), message: a.message, danger: a.variant === "danger" }}>
               <input type="hidden" name="id" value={appt.id} />
               <input type="hidden" name="status" value={a.status} />
               <Button variant={a.variant} className="w-full">
                 {a.label}
               </Button>
-            </form>
+            </ConfirmForm>
           ))}
           {!own && canFinish ? (
             <p className="text-xs text-slate-500">

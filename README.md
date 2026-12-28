@@ -19,6 +19,7 @@ Agenda de pacientes para pequenos consultórios odontológicos. Vários consult�
 - Agenda por dia (uma coluna por dentista) e por semana (um dentista), clicando num horário livre para marcar.
 - Feriados: os nacionais já vêm prontos e os locais são cadastrados em Configurações, todos editáveis. A data fica bloqueada para todos os dentistas e no agendamento online; cada dentista pode desbloquear a própria agenda em Dentistas > Desbloquear feriado (dono e administrador, a de qualquer um).
 - Consultas: marcar, remarcar, confirmar, atendida, falta, cancelar. O banco impede duas consultas no mesmo horário para o mesmo dentista.
+- Toda alteração feita no sistema abre uma janela de confirmação antes de gravar (`src/components/confirm.tsx`). Formulários novos da área logada devem usar `ConfirmForm` ou `ActionForm`.
 - Botão que abre o WhatsApp com a mensagem de lembrete pronta.
 
 ## Prontuário, receitas e atestados

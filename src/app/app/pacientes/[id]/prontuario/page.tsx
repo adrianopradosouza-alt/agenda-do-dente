@@ -134,7 +134,7 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
           {!blocked ? (
             <Card>
               <h2 className="mb-4 font-semibold">Novo registro</h2>
-              <ActionForm action={saveEntry} submitLabel="Salvar no prontuário" key={entries.length}>
+              <ActionForm action={saveEntry} confirm={{ title: `Salvar este registro no prontuário de ${p.full_name}?`, message: "Depois de salvo, não pode ser editado nem apagado, só corrigido com um novo registro.", details: [{ label: "Tipo", name: "kind" }, { label: "Data", name: "entry_date" }, { label: "Dente", name: "tooth" }, { label: "Procedimento", name: "procedure" }] }} submitLabel="Salvar no prontuário" key={entries.length}>
                 <input type="hidden" name="patient_id" value={id} />
                 {appt ? <input type="hidden" name="appointment_id" value={appt.id} /> : null}
                 <DentistPicker dentists={dentists} />
@@ -212,7 +212,7 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
                         <details>
                           <summary className="cursor-pointer text-xs font-medium text-brand">Corrigir</summary>
                           <div className="mt-3">
-                            <ActionForm action={saveEntry} submitLabel="Salvar correção">
+                            <ActionForm action={saveEntry} confirm={{ title: `Salvar a correção no prontuário de ${p.full_name}?`, message: "O registro original continua guardado. A correção não pode ser editada nem apagada.", details: [{ label: "Motivo", name: "amend_reason" }] }} submitLabel="Salvar correção">
                               <input type="hidden" name="patient_id" value={id} />
                               <input type="hidden" name="amends_id" value={e.id} />
                               <input type="hidden" name="kind" value={e.kind} />
@@ -246,7 +246,7 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
                   {current ? "Atualizar anamnese" : "Preencher anamnese"}
                 </summary>
                 <div className="mt-3">
-                  <ActionForm action={saveAnamnesis} submitLabel="Salvar anamnese" key={current?.id ?? "nova"}>
+                  <ActionForm action={saveAnamnesis} confirm={{ title: `Salvar a anamnese de ${p.full_name}?`, message: "Ela vira a versão atual. As anteriores continuam guardadas.", details: [{ label: "Alergias", name: "allergies" }] }} submitLabel="Salvar anamnese" key={current?.id ?? "nova"}>
                     <input type="hidden" name="patient_id" value={id} />
                     {appt ? <input type="hidden" name="appointment_id" value={appt.id} /> : null}
                     <DentistPicker dentists={dentists} />

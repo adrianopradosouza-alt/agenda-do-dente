@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { ConfirmForm } from "@/components/confirm";
 import { Alert, Button, ButtonLink, Card, Field, Select, Skeleton } from "@/components/ui";
 import {
   BRAND_PRESETS,
@@ -105,14 +106,14 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
           </div>
           <LogoUploader clinicId={active.clinicId} />
           {logo ? (
-            <form action={removeLogo}>
+            <ConfirmForm action={removeLogo} confirm={{ title: "Remover o logo?", message: "O sistema volta a mostrar as iniciais do consultório.", danger: true }}>
               <Button variant="danger">Remover</Button>
-            </form>
+            </ConfirmForm>
           ) : null}
         </div>
       </Card>
 
-      <form action={updateClinic} className="space-y-6">
+      <ConfirmForm action={updateClinic} confirm={{ title: "Salvar as configurações do consultório?", message: "Vale para toda a equipe.", details: [{ label: "Nome", name: "name" }, { label: "Telefone", name: "phone" }, { label: "Endereço", name: "address" }, { label: "Fuso horário", name: "timezone" }] }} className="space-y-6">
         <Card className="space-y-4">
           <h2 className="font-semibold">Identidade</h2>
           <Field label="Nome do consultório" name="name" defaultValue={clinic.name} minLength={2} required />
@@ -163,7 +164,7 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
         </Card>
 
         <Button type="submit">Salvar configurações</Button>
-      </form>
+      </ConfirmForm>
 
       <HolidaysCard
         holidays={(holidays ?? []) as Holiday[]}
@@ -189,7 +190,7 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
             </a>
           </div>
         ) : null}
-        <form action={updateBooking} className="space-y-4">
+        <ConfirmForm action={updateBooking} confirm={{ title: "Salvar o agendamento online?", message: "Vale na hora para os pacientes que abrirem o link.", details: [{ label: "Ligado", name: "booking_enabled" }, { label: "Link", name: "booking_slug" }, { label: "Antecedência", name: "booking_min_notice_hours" }, { label: "Horários até", name: "booking_max_days" }] }} className="space-y-4">
           <label className="flex items-center gap-2 text-sm font-medium">
             <input type="checkbox" name="booking_enabled" defaultChecked={clinic.booking_enabled} className="h-4 w-4" />
             Ligar agendamento online
@@ -226,7 +227,7 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
             Para tirar um dentista do agendamento online, desmarque a opção na página dele em Dentistas.
           </p>
           <Button type="submit">Salvar agendamento online</Button>
-        </form>
+        </ConfirmForm>
       </Card>
 
       <Card className="space-y-4">
@@ -254,7 +255,7 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
         {active.role === "owner" ? (
           <details className="rounded-lg border border-red-200 p-3">
             <summary className="cursor-pointer text-sm font-medium text-red-700">Encerrar conta e apagar todos os dados</summary>
-            <form action={deleteClinic} className="mt-3 space-y-3">
+            <ConfirmForm action={deleteClinic} confirm={{ title: `Apagar ${clinic.name} e todos os dados?`, message: "Pacientes, consultas, prontuários, equipe e configurações serão apagados. Não dá para desfazer.", danger: true }} className="mt-3 space-y-3">
               <p className="text-sm text-slate-600">
                 Apaga o consultório, a equipe, os dentistas, <strong>todos os pacientes e consultas</strong> e o
                 registro de atividades. Não dá para desfazer. Isso inclui
@@ -268,7 +269,7 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
                 <input name="confirmacao" required autoComplete="off" className="w-full rounded-lg border border-slate-300 px-3 py-2" />
               </label>
               <Button variant="danger">Apagar tudo definitivamente</Button>
-            </form>
+            </ConfirmForm>
           </details>
         ) : null}
       </Card>

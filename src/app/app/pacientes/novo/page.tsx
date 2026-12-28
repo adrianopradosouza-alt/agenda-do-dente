@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ConfirmForm } from "@/components/confirm";
 import { Alert, Button, Card } from "@/components/ui";
 import { sp } from "@/lib/form";
 import { messageFor } from "@/lib/messages";
@@ -10,13 +11,13 @@ export default function NovoPacientePage({ searchParams }: PageProps<"/app/pacie
     <div className="max-w-xl space-y-6">
       <h1 className="text-2xl font-bold">Novo paciente</h1>
       <Card>
-        <form action={createPatient} className="space-y-4">
+        <ConfirmForm action={createPatient} confirm={{ title: "Cadastrar este paciente?", details: [{ label: "Nome", name: "full_name" }, { label: "Celular", name: "phone" }] }} className="space-y-4">
           <Suspense fallback={null}>
             <Error searchParams={searchParams} />
           </Suspense>
           <PatientFields />
           <Button type="submit">Cadastrar</Button>
-        </form>
+        </ConfirmForm>
       </Card>
     </div>
   );

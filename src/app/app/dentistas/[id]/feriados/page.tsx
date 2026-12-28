@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { ConfirmForm } from "@/components/confirm";
 import { Alert, Button, Card, Select, Skeleton } from "@/components/ui";
 import { sp } from "@/lib/form";
 import { HOLIDAY_COLUMNS, holidayDateLabel, holidaysBetween, type Holiday } from "@/lib/holidays";
@@ -75,7 +76,7 @@ async function DentistHolidays({ params, searchParams }: PageProps<"/app/dentist
         {blocked.length === 0 ? (
           <p className="text-sm text-slate-600">Nenhum feriado bloqueado nos próximos 12 meses.</p>
         ) : (
-          <form key={blocked.map((h) => h.date).join()} action={unlockHoliday} className="space-y-4">
+          <ConfirmForm key={blocked.map((h) => h.date).join()} action={unlockHoliday} confirm={{ title: `Desbloquear a agenda de ${dentist.full_name}?`, message: "Os horários desse dia ficam livres para marcar, inclusive no agendamento online.", details: [{ label: "Feriado", name: "data" }] }} className="space-y-4">
             <input type="hidden" name="id" value={dentist.id} />
             <Select label="Data que será atendida" name="data" defaultValue={blocked.find((h) => h.date === chosen)?.date ?? ""} required>
               <option value="" disabled>
@@ -92,7 +93,7 @@ async function DentistHolidays({ params, searchParams }: PageProps<"/app/dentist
               A agenda abre no horário normal daquele dia da semana, inclusive no agendamento online.
             </p>
             <Button type="submit">Desbloquear feriado</Button>
-          </form>
+          </ConfirmForm>
         )}
       </Card>
 
@@ -114,11 +115,11 @@ async function DentistHolidays({ params, searchParams }: PageProps<"/app/dentist
                     </div>
                   ) : null}
                 </div>
-                <form action={relockHoliday}>
+                <ConfirmForm action={relockHoliday} confirm={{ title: `Bloquear de novo ${holidayDateLabel(h.date)} (${h.name})?`, message: "Consultas já marcadas nesse dia continuam na agenda." }}>
                   <input type="hidden" name="id" value={dentist.id} />
                   <input type="hidden" name="data" value={h.date} />
                   <Button variant="secondary">Bloquear de novo</Button>
-                </form>
+                </ConfirmForm>
               </li>
             ))}
           </ul>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { ConfirmForm, ConfirmProvider } from "@/components/confirm";
 import { Alert, Button, Card, Logo, Skeleton } from "@/components/ui";
 import { PLAN_LABELS, accessFor, type PlanStatus } from "@/lib/billing";
 import { sp } from "@/lib/form";
@@ -37,7 +38,9 @@ export default function AdminPage({ searchParams }: PageProps<"/admin">) {
       </div>
       <h1 className="text-2xl font-bold">Consultórios clientes</h1>
       <Suspense fallback={<Skeleton className="h-64" />}>
-        <Clinics searchParams={searchParams} />
+        <ConfirmProvider>
+          <Clinics searchParams={searchParams} />
+        </ConfirmProvider>
       </Suspense>
     </main>
   );
@@ -92,7 +95,7 @@ async function Clinics({ searchParams }: { searchParams: PageProps<"/admin">["se
                   {PLAN_LABELS[r.plan_status]} · {!a.ok ? "sem acesso" : a.warning ? "aviso" : "em dia"}
                 </span>
               </div>
-              <form action={saveBilling} className="flex flex-wrap items-end gap-3">
+              <ConfirmForm action={saveBilling} confirm={{ title: `Alterar a cobrança de ${r.name}?`, message: "O acesso do consultório muda na hora." }} className="flex flex-wrap items-end gap-3">
                 <input type="hidden" name="clinic_id" value={r.id} />
                 <label className="space-y-1 text-xs text-slate-600">
                   <span className="block">Situação</span>
@@ -118,7 +121,7 @@ async function Clinics({ searchParams }: { searchParams: PageProps<"/admin">["se
                 <Button name="extend" value="30">
                   Recebi: +30 dias
                 </Button>
-              </form>
+              </ConfirmForm>
             </Card>
           );
         })}

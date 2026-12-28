@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { ConfirmForm } from "@/components/confirm";
 import { Alert, Button, Card, Skeleton } from "@/components/ui";
 import { sp } from "@/lib/form";
 import { messageFor } from "@/lib/messages";
@@ -31,7 +32,7 @@ async function Form({ searchParams }: { searchParams: PageProps<"/app/dentistas/
   const erro = messageFor(sp(params.erro));
   return (
     <Card>
-      <form action={createDentist} className="space-y-4">
+      <ConfirmForm action={createDentist} confirm={{ title: "Cadastrar este dentista?", details: [{ label: "Nome", name: "full_name" }] }} className="space-y-4">
         {erro ? <Alert>{erro}</Alert> : null}
         <DentistFields members={members ?? []} />
         <p className="text-xs text-slate-500">
@@ -39,7 +40,7 @@ async function Form({ searchParams }: { searchParams: PageProps<"/app/dentistas/
           próxima tela.
         </p>
         <Button type="submit">Cadastrar</Button>
-      </form>
+      </ConfirmForm>
     </Card>
   );
 }

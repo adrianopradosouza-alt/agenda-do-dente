@@ -51,6 +51,7 @@ export function Select({
 const buttonStyles = {
   primary: "bg-brand text-white hover:bg-brand-dark",
   secondary: "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50",
+  dangerSolid: "bg-red-700 text-white hover:bg-red-800",
   danger: "border border-red-200 bg-white text-red-700 hover:bg-red-50",
 };
 
