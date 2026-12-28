@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ButtonLink, Card, Skeleton } from "@/components/ui";
+import { Alert, ButtonLink, Card, Skeleton } from "@/components/ui";
 import type { Dentist, WorkingHour } from "@/lib/agenda";
 import { isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
@@ -15,7 +15,7 @@ export default function DentistasPage() {
 }
 
 async function DentistList() {
-  const { supabase, active } = await requireClinic();
+  const { supabase, user, active } = await requireClinic();
   const manager = isManager(active.role);
   const [{ data: dentists }, { data: hours }] = await Promise.all([
     supabase.from("dentists").select("*").eq("clinic_id", active.clinicId).order("full_name"),
@@ -30,6 +30,12 @@ async function DentistList() {
         <h1 className="text-2xl font-bold">Dentistas</h1>
         {manager ? <ButtonLink href="/app/dentistas/novo">Novo dentista</ButtonLink> : null}
       </div>
+      {active.role === "dentist" && !list.some((d) => d.user_id === user.id) ? (
+        <Alert>
+          Seu login ainda não está ligado a um dentista. Para definir seus horários, peça ao dono ou administrador para
+          abrir o seu cadastro nesta tela e escolher você em “Login no sistema”.
+        </Alert>
+      ) : null}
       {list.length === 0 ? (
         <Card>
           <p className="text-sm text-slate-600">
@@ -40,6 +46,7 @@ async function DentistList() {
         <div className="grid gap-4 sm:grid-cols-2">
           {list.map((d) => {
             const days = [...new Set(wh.filter((h) => h.dentist_id === d.id).map((h) => h.weekday))].sort();
+            const own = d.user_id === user.id;
             const body = (
               <Card className={`h-full ${d.active ? "" : "opacity-60"}`}>
                 <div className="flex items-center gap-3">
@@ -51,9 +58,12 @@ async function DentistList() {
                   {days.length ? `Atende: ${days.map((x) => WEEKDAYS_SHORT[x]).join(", ")}` : "Sem horário definido"}
                   {` · consultas de ${d.slot_minutes} min`}
                 </p>
+                {own && !manager ? (
+                  <p className="mt-3 text-sm font-medium text-brand">Definir meus horários</p>
+                ) : null}
               </Card>
             );
-            return manager ? (
+            return manager || own ? (
               <Link key={d.id} href={`/app/dentistas/${d.id}`} className="block hover:opacity-90">
                 {body}
               </Link>

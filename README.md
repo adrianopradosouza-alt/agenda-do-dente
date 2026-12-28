@@ -15,7 +15,7 @@ Agenda de pacientes para pequenos consultórios odontológicos. Vários consult�
 ## Agenda (passo 2)
 
 - Pacientes: cadastro, busca por nome ou telefone, histórico de consultas, arquivamento.
-- Dentistas: cor, duração padrão da consulta e horário de atendimento semanal (até 2 turnos por dia).
+- Dentistas: cor, duração padrão da consulta e horário de atendimento semanal (até 2 turnos por dia). O dentista com login ligado ao cadastro define o próprio horário; dono e administrador alteram o de todos.
 - Agenda por dia (uma coluna por dentista) e por semana (um dentista), clicando num horário livre para marcar.
 - Consultas: marcar, remarcar, confirmar, atendida, falta, cancelar. O banco impede duas consultas no mesmo horário para o mesmo dentista.
 - Botão que abre o WhatsApp com a mensagem de lembrete pronta.

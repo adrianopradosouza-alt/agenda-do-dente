@@ -6,11 +6,9 @@ import { sp } from "@/lib/form";
 import { messageFor } from "@/lib/messages";
 import { isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
-import { WEEKDAYS } from "@/lib/time";
-import { updateDentist } from "../actions";
+import { updateDentist, updateOwnHours } from "../actions";
 import { DentistFields } from "../fields";
-
-const ORDER = [1, 2, 3, 4, 5, 6, 0];
+import { HoursFields } from "../hours-fields";
 
 export default function DentistaPage(props: PageProps<"/app/dentistas/[id]">) {
   return (
@@ -25,8 +23,8 @@ export default function DentistaPage(props: PageProps<"/app/dentistas/[id]">) {
 async function Edit({ params, searchParams }: PageProps<"/app/dentistas/[id]">) {
   const { id } = await params;
   const query = await searchParams;
-  const { supabase, active } = await requireClinic();
-  if (!isManager(active.role)) redirect("/app/dentistas");
+  const { supabase, user, active } = await requireClinic();
+  const manager = isManager(active.role);
 
   const [{ data: dentist }, { data: hours }, { data: members }] = await Promise.all([
     supabase.from("dentists").select("*").eq("id", id).eq("clinic_id", active.clinicId).maybeSingle(),
@@ -35,9 +33,31 @@ async function Edit({ params, searchParams }: PageProps<"/app/dentistas/[id]">) 
   ]);
   if (!dentist) notFound();
   const d = dentist as Dentist;
+  if (!manager && d.user_id !== user.id) redirect("/app/dentistas");
   const wh = (hours ?? []) as WorkingHour[];
   const erro = messageFor(sp(query.erro));
   const ok = sp(query.ok);
+
+  if (!manager) {
+    return (
+      <>
+        <h1 className="text-2xl font-bold">Meus horários</h1>
+        <form action={updateOwnHours} className="space-y-6">
+          <input type="hidden" name="id" value={d.id} />
+          {erro ? <Alert>{erro}</Alert> : null}
+          {ok ? <Alert kind="success">Horários salvos.</Alert> : null}
+          <Card>
+            <h2 className="mb-1 font-semibold">{d.full_name}</h2>
+            <p className="mb-4 text-sm text-slate-600">
+              Até dois turnos por dia. Deixe em branco os dias em que não atende. Consultas já marcadas não mudam.
+            </p>
+            <HoursFields hours={wh} />
+          </Card>
+          <Button type="submit">Salvar horários</Button>
+        </form>
+      </>
+    );
+  }
 
   return (
     <>
@@ -63,38 +83,7 @@ async function Edit({ params, searchParams }: PageProps<"/app/dentistas/[id]">) 
           <p className="mb-4 text-sm text-slate-600">
             Até dois turnos por dia. Deixe em branco os dias em que não atende.
           </p>
-          <div className="space-y-3">
-            {ORDER.map((wd) => {
-              const day = wh.filter((h) => h.weekday === wd);
-              return (
-                <div key={wd} className="grid grid-cols-[90px_1fr] items-center gap-3 sm:grid-cols-[110px_1fr_1fr]">
-                  <span className="text-sm font-medium">{WEEKDAYS[wd]}</span>
-                  {[1, 2].map((shift) => {
-                    const h = day[shift - 1];
-                    return (
-                      <div key={shift} className="col-start-2 flex items-center gap-2 sm:col-start-auto">
-                        <input
-                          type="time"
-                          name={`wd${wd}_${shift}_start`}
-                          defaultValue={h?.start_time.slice(0, 5) ?? ""}
-                          aria-label={`${WEEKDAYS[wd]} turno ${shift} início`}
-                          className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
-                        />
-                        <span className="text-slate-400">às</span>
-                        <input
-                          type="time"
-                          name={`wd${wd}_${shift}_end`}
-                          defaultValue={h?.end_time.slice(0, 5) ?? ""}
-                          aria-label={`${WEEKDAYS[wd]} turno ${shift} fim`}
-                          className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              );
-            })}
-          </div>
+          <HoursFields hours={wh} />
         </Card>
         <Button type="submit">Salvar</Button>
       </form>
