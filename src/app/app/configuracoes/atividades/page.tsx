@@ -20,6 +20,8 @@ const ENTITIES: Record<string, string> = {
   dentists: "dentista",
   clinic_members: "membro da equipe",
   clinics: "consultório",
+  holidays: "feriado",
+  holiday_unlocks: "desbloqueio de feriado",
   medical_record: "prontuário",
   clinical_anamneses: "anamnese",
   clinical_entries: "registro no prontuário",
@@ -54,6 +56,8 @@ const FIELDS: Record<string, string> = {
   guardian_name: "responsável",
   cro: "CRO",
   cro_uf: "estado do CRO",
+  day: "data",
+  yearly: "repetição",
   cancelled_at: "cancelamento",
   cancel_reason: "motivo do cancelamento",
 };

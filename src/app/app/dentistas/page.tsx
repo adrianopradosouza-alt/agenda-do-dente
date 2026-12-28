@@ -48,7 +48,7 @@ async function DentistList() {
             const days = [...new Set(wh.filter((h) => h.dentist_id === d.id).map((h) => h.weekday))].sort();
             const own = d.user_id === user.id;
             const body = (
-              <Card className={`h-full ${d.active ? "" : "opacity-60"}`}>
+              <>
                 <div className="flex items-center gap-3">
                   <span className="h-4 w-4 rounded-full" style={{ background: d.color }} />
                   <span className="font-semibold">{d.full_name}</span>
@@ -61,14 +61,23 @@ async function DentistList() {
                 {own && !manager ? (
                   <p className="mt-3 text-sm font-medium text-brand">Definir meus horários</p>
                 ) : null}
-              </Card>
+              </>
             );
-            return manager || own ? (
-              <Link key={d.id} href={`/app/dentistas/${d.id}`} className="block hover:opacity-90">
-                {body}
-              </Link>
-            ) : (
-              <div key={d.id}>{body}</div>
+            return (
+              <Card key={d.id} className={`flex h-full flex-col gap-4 ${d.active ? "" : "opacity-60"}`}>
+                {manager || own ? (
+                  <Link href={`/app/dentistas/${d.id}`} className="block flex-1 hover:opacity-80">
+                    {body}
+                  </Link>
+                ) : (
+                  <div className="flex-1">{body}</div>
+                )}
+                {d.active && (manager || own) ? (
+                  <ButtonLink href={`/app/dentistas/${d.id}/feriados`} variant="secondary" className="self-start">
+                    Desbloquear feriado
+                  </ButtonLink>
+                ) : null}
+              </Card>
             );
           })}
         </div>

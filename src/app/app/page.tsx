@@ -4,6 +4,7 @@ import { AgendaGrid, type GridColumn } from "@/components/agenda/grid";
 import { Button, ButtonLink, Card, Skeleton } from "@/components/ui";
 import { STATUS_LABELS, type AppointmentRow, type Dentist, type WorkingHour } from "@/lib/agenda";
 import { qs, sp } from "@/lib/form";
+import { HOLIDAY_COLUMNS, holidayName, type Holiday, type HolidayUnlock } from "@/lib/holidays";
 import { isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
 import {
@@ -80,7 +81,18 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/app">["searc
     .lt("starts_at", toUtc)
     .order("starts_at");
   if (view === "semana") apptQuery = apptQuery.eq("dentist_id", weekDentist.id);
-  const { data: apptData } = await apptQuery;
+  const [{ data: apptData }, { data: holidayData }, { data: unlockData }] = await Promise.all([
+    apptQuery,
+    supabase.from("holidays").select(HOLIDAY_COLUMNS).eq("clinic_id", active.clinicId).limit(1000),
+    supabase
+      .from("holiday_unlocks")
+      .select("dentist_id, day")
+      .eq("clinic_id", active.clinicId)
+      .gte("day", days[0])
+      .lte("day", days[days.length - 1]),
+  ]);
+  const holidays = (holidayData ?? []) as Holiday[];
+  const unlocks = (unlockData ?? []) as HolidayUnlock[];
   const all = (apptData ?? []) as unknown as AppointmentRow[];
   const visible = all.filter((a) => a.status !== "cancelled");
   const cancelled = all.filter((a) => a.status === "cancelled");
@@ -107,6 +119,17 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/app">["searc
       .filter((h) => h.dentist_id === dentistId && h.weekday === weekdayOf(d))
       .map((h) => [timeToMinutes(h.start_time), timeToMinutes(h.end_time)]);
 
+  const holidayFor = (dentist: Dentist, d: string): GridColumn["holiday"] => {
+    const name = holidayName(holidays, d);
+    if (!name) return undefined;
+    const canUnlock = d >= today && (isManager(active.role) || dentist.user_id === user.id);
+    return {
+      name,
+      unlocked: unlocks.some((u) => u.dentist_id === dentist.id && u.day === d),
+      unlockHref: canUnlock ? `/app/dentistas/${dentist.id}/feriados?data=${d}` : undefined,
+    };
+  };
+
   let columns: GridColumn[];
   if (view === "dia") {
     columns = dentists.map((d) => ({
@@ -117,6 +140,7 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/app">["searc
       color: d.color,
       slotMinutes: d.slot_minutes,
       shifts: shiftsFor(d.id, date),
+      holiday: holidayFor(d, date),
       appointments: gridAppts.filter((a) => a.dentistId === d.id),
     }));
   } else {
@@ -131,6 +155,7 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/app">["searc
         color: weekDentist.color,
         slotMinutes: weekDentist.slot_minutes,
         shifts: shiftsFor(weekDentist.id, d),
+        holiday: holidayFor(weekDentist, d),
         appointments: gridAppts.filter((a) => a.date === d),
       }));
   }
@@ -201,7 +226,8 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/app">["searc
 
       <AgendaGrid columns={columns} startMin={startMin} endMin={endMin} nowMin={{ date: today, min: minutesInTz(now, tz) }} />
       <p className="text-xs text-slate-500">
-        Clique num horário livre para marcar. Áreas em cinza estão fora do horário de atendimento.
+        Clique num horário livre para marcar. Áreas em cinza estão fora do horário de atendimento, e as listradas são
+        feriados bloqueados.
       </p>
 
       {cancelled.length > 0 ? (

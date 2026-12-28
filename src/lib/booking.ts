@@ -26,7 +26,7 @@ export function slugify(name: string): string {
     .replace(/-+$/g, "");
 }
 
-export type BookingDentist = { id: string; full_name: string; slot_minutes: number; weekdays: number[] };
+export type BookingDentist = { id: string; full_name: string; slot_minutes: number; weekdays: number[]; blocked_days?: string[] };
 
 export type BookingPage = {
   name: string;

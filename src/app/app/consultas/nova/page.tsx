@@ -3,9 +3,10 @@ import { Suspense } from "react";
 import { Alert, Button, ButtonLink, Card, Skeleton } from "@/components/ui";
 import { formatPhone, type Dentist } from "@/lib/agenda";
 import { qs, searchTerm, sp } from "@/lib/form";
+import { HOLIDAY_COLUMNS, holidayName, type Holiday } from "@/lib/holidays";
 import { messageFor } from "@/lib/messages";
 import { requireClinic } from "@/lib/session";
-import { isDateStr, isTimeStr, todayInTz } from "@/lib/time";
+import { formatDateBR, isDateStr, isTimeStr, todayInTz } from "@/lib/time";
 import { createPatient } from "../../pacientes/actions";
 import { PatientFields } from "../../pacientes/fields";
 import { createAppointment } from "../actions";
@@ -50,6 +51,20 @@ async function NewAppointment({ searchParams }: { searchParams: PageProps<"/app/
   }
   const dentist = dentists.find((d) => d.id === dentistParam) ?? dentists[0];
 
+  // Avisa do feriado antes de a pessoa preencher tudo. Quem bloqueia de fato é o banco.
+  const [{ data: holidays }, { data: unlock }] = await Promise.all([
+    supabase.from("holidays").select(HOLIDAY_COLUMNS).eq("clinic_id", active.clinicId).limit(1000),
+    supabase.from("holiday_unlocks").select("day").eq("dentist_id", dentist.id).eq("day", date).maybeSingle(),
+  ]);
+  const holiday = date >= todayInTz(active.timezone) && !unlock ? holidayName((holidays ?? []) as Holiday[], date) : null;
+  const holidayAlert =
+    holiday && !erro ? (
+      <Alert>
+        {formatDateBR(date)} é feriado ({holiday}) e está bloqueado para {dentist.full_name}. Escolha outra data ou use
+        “Desbloquear feriado” em <Link href="/app/dentistas" className="font-semibold underline">Dentistas</Link>.
+      </Alert>
+    ) : null;
+
   const patient =
     patientParam && UUID.test(patientParam)
       ? (
@@ -67,6 +82,7 @@ async function NewAppointment({ searchParams }: { searchParams: PageProps<"/app/
       <Card>
         <form action={createAppointment} className="space-y-4">
           {erro ? <Alert>{erro}</Alert> : null}
+          {holidayAlert}
           <input type="hidden" name="paciente" value={patient.id} />
           <div className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-4 py-3">
             <div>
@@ -105,6 +121,7 @@ async function NewAppointment({ searchParams }: { searchParams: PageProps<"/app/
   return (
     <div className="space-y-6">
       {erro ? <Alert>{erro}</Alert> : null}
+      {holidayAlert}
       <Card>
         <h2 className="mb-3 font-semibold">1. Quem é o paciente?</h2>
         <form className="flex gap-2">
