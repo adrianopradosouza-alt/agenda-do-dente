@@ -22,6 +22,11 @@ const MESSAGES: Record<string, string> = {
   paciente_obrigatorio: "Escolha ou cadastre um paciente.",
   horario_invalido: "Horário inválido: o fim precisa ser depois do início.",
   turnos_sobrepostos: "Os dois turnos do mesmo dia não podem se sobrepor.",
+  feriado_bloqueado:
+    "Essa data é feriado e está bloqueada para este dentista. Para atender, use “Desbloquear feriado” em Dentistas.",
+  nao_e_feriado: "Essa data não é feriado, então já está liberada na agenda.",
+  feriado_invalido: "Preencha o nome e a data do feriado.",
+  feriado_repetido: "Já existe um feriado cadastrado nessa data.",
   nao_encontrado: "Registro não encontrado.",
   aceite_obrigatorio: "Para criar a conta, aceite os termos de uso e a política de privacidade.",
   signup_disabled: "Novos cadastros estão fechados no momento.",

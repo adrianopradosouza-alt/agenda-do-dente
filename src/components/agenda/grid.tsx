@@ -21,10 +21,17 @@ export type GridColumn = {
   color: string;
   slotMinutes: number;
   shifts: [number, number][];
+  /** Feriado na data. Bloqueia a coluna, a menos que o dentista tenha desbloqueado. */
+  holiday?: { name: string; unlocked: boolean; unlockHref?: string };
   appointments: GridAppointment[];
 };
 
 const PX_PER_MIN = 1.6;
+const HOLIDAY_STRIPES = "repeating-linear-gradient(45deg, #fef3c7 0 8px, #f1f5f9 8px 16px)";
+
+function isBlocked(c: GridColumn): boolean {
+  return Boolean(c.holiday && !c.holiday.unlocked);
+}
 
 /** Grade da agenda: colunas (dentistas ou dias) x horários. */
 export function AgendaGrid({
@@ -57,6 +64,17 @@ export function AgendaGrid({
               <span className="truncate">{c.title}</span>
             </div>
             {c.subtitle ? <div className="text-xs text-slate-500">{c.subtitle}</div> : null}
+            {c.holiday ? (
+              <div className="mt-1 text-xs text-amber-800">
+                <span className="font-medium">Feriado:</span> {c.holiday.name}
+                {c.holiday.unlocked ? " (desbloqueado)" : null}
+                {!c.holiday.unlocked && c.holiday.unlockHref ? (
+                  <Link href={c.holiday.unlockHref} className="mt-0.5 block font-semibold text-brand underline">
+                    Desbloquear
+                  </Link>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         ))}
 
@@ -72,9 +90,13 @@ export function AgendaGrid({
 
         {columns.map((c) => (
           <div key={c.key} className="relative border-l border-slate-200 bg-slate-100" style={{ height }}>
-            {c.shifts.map(([s, e]) => (
-              <div key={s} className="absolute inset-x-0 bg-white" style={{ top: top(s), height: (e - s) * PX_PER_MIN }} />
-            ))}
+            {isBlocked(c) ? (
+              <div className="absolute inset-0" style={{ background: HOLIDAY_STRIPES }} />
+            ) : (
+              c.shifts.map(([s, e]) => (
+                <div key={s} className="absolute inset-x-0 bg-white" style={{ top: top(s), height: (e - s) * PX_PER_MIN }} />
+              ))
+            )}
             {hours.map((m) => (
               <div key={m} className="pointer-events-none absolute inset-x-0 border-t border-slate-200" style={{ top: top(m) }} />
             ))}
@@ -124,6 +146,7 @@ export function AgendaGrid({
 
 /** Horários livres dentro do expediente, no tamanho padrão de consulta do dentista. */
 function freeSlots(c: GridColumn): number[] {
+  if (isBlocked(c)) return [];
   const slots: number[] = [];
   for (const [s, e] of c.shifts) {
     for (let m = s; m + c.slotMinutes <= e; m += c.slotMinutes) {

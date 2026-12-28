@@ -6,10 +6,11 @@ import { redirect } from "next/navigation";
 import { normalizePhone } from "@/lib/agenda";
 import { MAX_DAYS_OPTIONS, NOTICE_OPTIONS, SLUG_RE, slugify } from "@/lib/booking";
 import { TIMEZONES, isHexColor } from "@/lib/branding";
-import { optStr, str } from "@/lib/form";
+import { optStr, qs, str } from "@/lib/form";
 import { errorCode } from "@/lib/messages";
 import { isManager } from "@/lib/roles";
 import { ACTIVE_CLINIC_COOKIE, requireClinic } from "@/lib/session";
+import { isDateStr } from "@/lib/time";
 
 const BACK = "/app/configuracoes";
 
@@ -71,6 +72,56 @@ export async function updateBooking(form: FormData) {
   if (error) redirect(`${BACK}?erro=${error.code === "23505" ? "slug_em_uso" : errorCode(error)}#agendamento-online`);
   revalidatePath("/app", "layout");
   redirect(`${BACK}?ok=agendamento#agendamento-online`);
+}
+
+function backToHolidays(form: FormData, result: { ok: string } | { erro: string }, day?: string): never {
+  const year = day?.slice(0, 4) ?? str(form, "ano");
+  redirect(`${BACK}${qs({ ano: /^\d{4}$/.test(year) ? year : null, ...result })}#feriados`);
+}
+
+function parseHoliday(form: FormData) {
+  const name = str(form, "nome").slice(0, 80);
+  const day = str(form, "data");
+  if (!name || !isDateStr(day)) return null;
+  return { name, day, yearly: form.get("todo_ano") === "on" };
+}
+
+function holidayError(error: { code?: string; message?: string }): string {
+  return error.code === "23505" ? "feriado_repetido" : errorCode(error);
+}
+
+export async function createHoliday(form: FormData) {
+  const { supabase, active } = await requireManager();
+  const data = parseHoliday(form);
+  if (!data) backToHolidays(form, { erro: "feriado_invalido" });
+  const { error } = await supabase.from("holidays").insert({ ...data, clinic_id: active.clinicId, scope: "local" });
+  if (error) backToHolidays(form, { erro: holidayError(error) });
+  revalidatePath("/app", "layout");
+  backToHolidays(form, { ok: "feriado_salvo" }, data.day);
+}
+
+export async function updateHoliday(form: FormData) {
+  const { supabase, active } = await requireManager();
+  const data = parseHoliday(form);
+  if (!data) backToHolidays(form, { erro: "feriado_invalido" });
+  const { data: saved, error } = await supabase
+    .from("holidays")
+    .update(data)
+    .eq("id", str(form, "id"))
+    .eq("clinic_id", active.clinicId)
+    .select("id");
+  if (error) backToHolidays(form, { erro: holidayError(error) });
+  if (!saved?.length) backToHolidays(form, { erro: "nao_encontrado" });
+  revalidatePath("/app", "layout");
+  backToHolidays(form, { ok: "feriado_salvo" }, data.day);
+}
+
+export async function deleteHoliday(form: FormData) {
+  const { supabase, active } = await requireManager();
+  const { error } = await supabase.from("holidays").delete().eq("id", str(form, "id")).eq("clinic_id", active.clinicId);
+  if (error) backToHolidays(form, { erro: errorCode(error) });
+  revalidatePath("/app", "layout");
+  backToHolidays(form, { ok: "feriado_excluido" });
 }
 
 /** Salva o caminho do logo já enviado pelo navegador para logos/<clinic_id>/. */

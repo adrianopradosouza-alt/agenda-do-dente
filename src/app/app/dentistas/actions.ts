@@ -4,11 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { DEFAULT_HOURS, DENTIST_COLORS } from "@/lib/agenda";
 import { UFS } from "@/lib/clinical";
-import { optStr, str } from "@/lib/form";
+import { optStr, qs, str } from "@/lib/form";
+import { HOLIDAY_COLUMNS, holidayName, type Holiday } from "@/lib/holidays";
 import { errorCode } from "@/lib/messages";
 import { isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
-import { isTimeStr, timeToMinutes } from "@/lib/time";
+import { isDateStr, isTimeStr, timeToMinutes, todayInTz } from "@/lib/time";
 
 const SLOTS = [10, 15, 20, 30, 45, 60];
 
@@ -138,4 +139,53 @@ export async function updateOwnHours(form: FormData) {
   if (error) redirect(`${back}?erro=${errorCode(error)}`);
   revalidatePath("/app", "layout");
   redirect(`${back}?ok=salvo`);
+}
+
+/** Dono e administrador mexem no feriado de qualquer dentista; o dentista, só no próprio. */
+async function requireHolidayAccess(form: FormData) {
+  const ctx = await requireClinic();
+  let query = ctx.supabase
+    .from("dentists")
+    .select("id")
+    .eq("id", str(form, "id"))
+    .eq("clinic_id", ctx.active.clinicId);
+  if (!isManager(ctx.active.role)) query = query.eq("user_id", ctx.user.id);
+  const { data: dentist } = await query.maybeSingle();
+  if (!dentist) redirect("/app/dentistas");
+  return { ...ctx, dentistId: dentist.id as string, back: `/app/dentistas/${dentist.id}/feriados` };
+}
+
+export async function unlockHoliday(form: FormData) {
+  const { supabase, active, dentistId, back } = await requireHolidayAccess(form);
+  const day = str(form, "data");
+  if (!isDateStr(day) || day < todayInTz(active.timezone)) redirect(`${back}?erro=data_invalida`);
+  const { data: holidays } = await supabase
+    .from("holidays")
+    .select(HOLIDAY_COLUMNS)
+    .eq("clinic_id", active.clinicId)
+    .limit(1000);
+  if (!holidayName((holidays ?? []) as Holiday[], day)) redirect(`${back}?erro=nao_e_feriado`);
+
+  const { error } = await supabase
+    .from("holiday_unlocks")
+    .insert({ clinic_id: active.clinicId, dentist_id: dentistId, day });
+  // 23505: já estava desbloqueado (clique duplo).
+  if (error && error.code !== "23505") redirect(`${back}?erro=${errorCode(error)}`);
+  revalidatePath("/app", "layout");
+  redirect(`${back}${qs({ ok: "desbloqueado", dia: day })}`);
+}
+
+export async function relockHoliday(form: FormData) {
+  const { supabase, active, dentistId, back } = await requireHolidayAccess(form);
+  const day = str(form, "data");
+  if (!isDateStr(day)) redirect(`${back}?erro=data_invalida`);
+  const { error } = await supabase
+    .from("holiday_unlocks")
+    .delete()
+    .eq("clinic_id", active.clinicId)
+    .eq("dentist_id", dentistId)
+    .eq("day", day);
+  if (error) redirect(`${back}?erro=${errorCode(error)}`);
+  revalidatePath("/app", "layout");
+  redirect(`${back}${qs({ ok: "bloqueado", dia: day })}`);
 }

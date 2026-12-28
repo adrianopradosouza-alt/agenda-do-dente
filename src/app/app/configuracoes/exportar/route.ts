@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { canViewClinical } from "@/lib/clinical-access";
 import { ANAMNESIS_COLUMNS, DOCUMENT_COLUMNS, ENTRY_COLUMNS, fetchAll, jsonDownload, slug } from "@/lib/export";
+import { HOLIDAY_COLUMNS } from "@/lib/holidays";
 import { isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
 
@@ -11,11 +12,13 @@ export async function GET() {
   if (!isManager(active.role)) return new NextResponse("Sem permissão", { status: 403 });
   const c = active.clinicId;
 
-  const [clinic, members, dentists, hours, patients, appointments] = await Promise.all([
+  const [clinic, members, dentists, hours, holidays, unlocks, patients, appointments] = await Promise.all([
     supabase.from("clinics").select("name, phone, address, timezone, procedures, reminder_template, created_at").eq("id", c).single(),
     supabase.from("clinic_members").select("full_name, email, role, created_at").eq("clinic_id", c),
     supabase.from("dentists").select("id, full_name, color, slot_minutes, active, cro, cro_uf").eq("clinic_id", c),
     supabase.from("working_hours").select("dentist_id, weekday, start_time, end_time").eq("clinic_id", c),
+    supabase.from("holidays").select(HOLIDAY_COLUMNS).eq("clinic_id", c).order("day"),
+    supabase.from("holiday_unlocks").select("dentist_id, day").eq("clinic_id", c).order("day"),
     fetchAll((from, to) =>
       supabase
         .from("patients")
@@ -55,6 +58,8 @@ export async function GET() {
     equipe: members.data ?? [],
     dentistas: dentists.data ?? [],
     horarios: hours.data ?? [],
+    feriados: holidays.data ?? [],
+    feriados_desbloqueados: unlocks.data ?? [],
     pacientes: patients,
     consultas: appointments,
     prontuarios: clinical

@@ -150,6 +150,7 @@ async function Booking({ params, searchParams }: PageProps<"/agendar/[slug]">) {
           base={base}
           dentistId={dentist.id}
           weekdays={dentist.weekdays}
+          blockedDays={dentist.blocked_days ?? []}
           today={page.today}
           lastDay={lastDay}
           selected={dia}
@@ -216,6 +217,7 @@ function Days(props: {
   base: string;
   dentistId: string;
   weekdays: number[];
+  blockedDays: string[];
   today: string;
   lastDay: string;
   selected: string | null;
@@ -227,7 +229,7 @@ function Days(props: {
   for (let i = 0; i < DAYS_PER_PAGE; i++) {
     const d = addDays(start, i);
     if (d > props.lastDay) break;
-    if (props.weekdays.includes(weekdayOf(d))) days.push(d);
+    if (props.weekdays.includes(weekdayOf(d)) && !props.blockedDays.includes(d)) days.push(d);
   }
   const prev = start > props.today ? addDays(start, -DAYS_PER_PAGE) : null;
   const next = addDays(start, DAYS_PER_PAGE) <= props.lastDay ? addDays(start, DAYS_PER_PAGE) : null;
