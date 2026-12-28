@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { useConfirm } from "@/components/confirm";
 import { createClient } from "@/lib/supabase/client";
 import { setLogo } from "./actions";
 
@@ -13,6 +14,7 @@ const MAX_INPUT_BYTES = 15 * 1024 * 1024;
  * Assim aceita fotos grandes e qualquer formato que o navegador consiga abrir.
  */
 export function LogoUploader({ clinicId }: { clinicId: string }) {
+  const ask = useConfirm();
   const input = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -22,6 +24,14 @@ export function LogoUploader({ clinicId }: { clinicId: string }) {
     setError(null);
     if (!file.type.startsWith("image/")) return setError("Escolha um arquivo de imagem (PNG, JPG, WEBP ou SVG).");
     if (file.size > MAX_INPUT_BYTES) return setError("Imagem muito grande. Use uma de até 15 MB.");
+
+    const ok = await ask({
+      title: "Usar esta imagem como logo?",
+      message: "Ela substitui o logo atual no topo do sistema.",
+      rows: [{ label: "Arquivo", value: file.name }],
+      confirmLabel: "Usar imagem",
+    });
+    if (!ok) return;
 
     try {
       setStatus("Preparando a imagem...");

@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { Suspense } from "react";
+import { ConfirmForm } from "@/components/confirm";
 import { Alert, Button, Card, Field, Select, Skeleton } from "@/components/ui";
 import { messageFor } from "@/lib/messages";
 import { ASSIGNABLE_ROLES, ROLE_LABELS, isManager, type MemberRole } from "@/lib/roles";
@@ -58,7 +59,7 @@ async function Team({ searchParams }: { searchParams: PageProps<"/app/equipe">["
                   <td className="px-6 py-3 text-slate-600">{m.email}</td>
                   <td className="px-6 py-3">
                     {editable ? (
-                      <form action={changeRole} className="flex gap-2">
+                      <ConfirmForm action={changeRole} confirm={{ title: `Mudar o papel de ${m.full_name}?`, message: "O acesso da pessoa muda na hora.", details: [{ label: "Novo papel", name: "role" }] }} className="flex gap-2">
                         <input type="hidden" name="user_id" value={m.user_id} />
                         <Select name="role" defaultValue={memberRole} aria-label="Papel">
                           {ASSIGNABLE_ROLES.map((r) => (
@@ -68,7 +69,7 @@ async function Team({ searchParams }: { searchParams: PageProps<"/app/equipe">["
                           ))}
                         </Select>
                         <Button variant="secondary">Salvar</Button>
-                      </form>
+                      </ConfirmForm>
                     ) : (
                       ROLE_LABELS[memberRole]
                     )}
@@ -76,10 +77,10 @@ async function Team({ searchParams }: { searchParams: PageProps<"/app/equipe">["
                   {manager ? (
                     <td className="px-6 py-3 text-right">
                       {editable ? (
-                        <form action={removeMember}>
+                        <ConfirmForm action={removeMember} confirm={{ title: `Remover ${m.full_name} da equipe?`, message: "A pessoa perde o acesso ao consultório.", danger: true }}>
                           <input type="hidden" name="user_id" value={m.user_id} />
                           <Button variant="danger">Remover</Button>
-                        </form>
+                        </ConfirmForm>
                       ) : null}
                     </td>
                   ) : null}
@@ -112,7 +113,7 @@ async function Invites({ clinicId }: { clinicId: string }) {
   return (
     <Card>
       <h2 className="mb-4 font-semibold">Convidar pessoa</h2>
-      <form action={inviteMember} className="grid gap-4 sm:grid-cols-[1fr_200px_auto] sm:items-end">
+      <ConfirmForm action={inviteMember} confirm={{ title: "Gerar este convite?", details: [{ label: "E-mail", name: "email" }, { label: "Papel", name: "role" }] }} className="grid gap-4 sm:grid-cols-[1fr_200px_auto] sm:items-end">
         <Field label="E-mail" name="email" type="email" required />
         <Select label="Papel" name="role" defaultValue="reception">
           {ASSIGNABLE_ROLES.map((r) => (
@@ -122,7 +123,7 @@ async function Invites({ clinicId }: { clinicId: string }) {
           ))}
         </Select>
         <Button type="submit">Gerar convite</Button>
-      </form>
+      </ConfirmForm>
 
       {invites && invites.length > 0 ? (
         <div className="mt-6 space-y-3">
@@ -136,10 +137,10 @@ async function Invites({ clinicId }: { clinicId: string }) {
                     <strong>{inv.email}</strong> · {ROLE_LABELS[inv.role as MemberRole]}
                     {expired ? <span className="ml-2 text-red-700">(expirado)</span> : null}
                   </span>
-                  <form action={revokeInvite}>
+                  <ConfirmForm action={revokeInvite} confirm={{ title: `Cancelar o convite de ${inv.email}?`, message: "O link enviado deixa de funcionar.", danger: true }}>
                     <input type="hidden" name="invite_id" value={inv.id} />
-                    <Button variant="danger">Cancelar</Button>
-                  </form>
+                    <Button variant="danger">Cancelar convite</Button>
+                  </ConfirmForm>
                 </div>
                 {!expired ? (
                   <input

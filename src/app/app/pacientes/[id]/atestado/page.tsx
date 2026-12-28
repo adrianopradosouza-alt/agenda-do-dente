@@ -83,7 +83,7 @@ async function NewCertificate({ params, searchParams }: PageProps<"/app/paciente
         </Notice>
       ) : (
         <Card>
-          <ActionForm action={issueCertificate} submitLabel="Emitir" pendingLabel="Emitindo...">
+          <ActionForm action={issueCertificate} confirm={{ title: `Emitir este documento para ${patient.full_name}?`, message: "Depois de emitido, não pode ser editado, só cancelado.", details: [{ label: "Tipo", name: "kind" }, { label: "Data", name: "date" }, { label: "Dias", name: "days" }, { label: "Chegada", name: "start" }, { label: "Saída", name: "end" }] }} submitLabel="Emitir" pendingLabel="Emitindo...">
             <input type="hidden" name="patient_id" value={id} />
             <DentistPicker dentists={ordered} />
             <CertificateFields

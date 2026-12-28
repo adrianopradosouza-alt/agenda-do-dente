@@ -149,7 +149,7 @@ async function Document({ params, searchParams }: PageProps<"/app/documentos/[id
           <details>
             <summary className="cursor-pointer text-sm font-medium text-red-700">Cancelar este documento</summary>
             <div className="mt-3">
-              <ActionForm action={cancelDocument} submitLabel="Cancelar documento" pendingLabel="Cancelando...">
+              <ActionForm action={cancelDocument} confirm={{ title: "Cancelar este documento?", message: "Ele continua no prontuário, marcado como cancelado. Não dá para desfazer.", danger: true, details: [{ label: "Motivo", name: "reason" }] }} submitLabel="Cancelar documento" pendingLabel="Cancelando...">
                 <input type="hidden" name="id" value={doc.id} />
                 <input type="hidden" name="patient_id" value={doc.patient_id} />
                 <p className="text-sm text-slate-600">

@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { ConfirmForm } from "@/components/confirm";
 import { Alert, Button, Card, Skeleton } from "@/components/ui";
 import type { Dentist, WorkingHour } from "@/lib/agenda";
 import { sp } from "@/lib/form";
@@ -42,7 +43,7 @@ async function Edit({ params, searchParams }: PageProps<"/app/dentistas/[id]">) 
     return (
       <>
         <h1 className="text-2xl font-bold">Meus horários</h1>
-        <form action={updateOwnHours} className="space-y-6">
+        <ConfirmForm action={updateOwnHours} confirm={{ title: "Salvar os seus horários?", message: "A agenda e o agendamento online passam a usar os novos horários. Consultas já marcadas não mudam." }} className="space-y-6">
           <input type="hidden" name="id" value={d.id} />
           {erro ? <Alert>{erro}</Alert> : null}
           {ok ? <Alert kind="success">Horários salvos.</Alert> : null}
@@ -54,7 +55,7 @@ async function Edit({ params, searchParams }: PageProps<"/app/dentistas/[id]">) 
             <HoursFields hours={wh} />
           </Card>
           <Button type="submit">Salvar horários</Button>
-        </form>
+        </ConfirmForm>
       </>
     );
   }
@@ -62,7 +63,7 @@ async function Edit({ params, searchParams }: PageProps<"/app/dentistas/[id]">) 
   return (
     <>
       <h1 className="text-2xl font-bold">{d.full_name}</h1>
-      <form action={updateDentist} className="space-y-6">
+      <ConfirmForm action={updateDentist} confirm={{ title: `Salvar as alterações de ${d.full_name}?`, message: "Inclui os dados e o horário de atendimento. Consultas já marcadas não mudam.", details: [{ label: "Nome", name: "full_name" }, { label: "Ativo", name: "active" }, { label: "Online", name: "online_booking" }] }} className="space-y-6">
         <input type="hidden" name="id" value={d.id} />
         {erro ? <Alert>{erro}</Alert> : null}
         {ok ? <Alert kind="success">{ok === "criado" ? "Dentista cadastrado. Confira o horário de atendimento." : "Alterações salvas."}</Alert> : null}
@@ -86,7 +87,7 @@ async function Edit({ params, searchParams }: PageProps<"/app/dentistas/[id]">) 
           <HoursFields hours={wh} />
         </Card>
         <Button type="submit">Salvar</Button>
-      </form>
+      </ConfirmForm>
     </>
   );
 }

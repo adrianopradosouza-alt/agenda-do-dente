@@ -87,7 +87,7 @@ async function NewPrescription({ params, searchParams }: PageProps<"/app/pacient
         </Notice>
       ) : (
         <Card>
-          <ActionForm action={issuePrescription} submitLabel="Emitir receita" pendingLabel="Emitindo...">
+          <ActionForm action={issuePrescription} confirm={{ title: `Emitir esta receita para ${patient.full_name}?`, message: "Depois de emitida, não pode ser editada, só cancelada." }} submitLabel="Emitir receita" pendingLabel="Emitindo...">
             <input type="hidden" name="patient_id" value={id} />
             <DentistPicker dentists={dentists} />
             <fieldset className="space-y-2 text-sm">

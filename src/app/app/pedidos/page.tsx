@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { ConfirmForm } from "@/components/confirm";
 import { Alert, Button, ButtonLink, Card, Skeleton } from "@/components/ui";
 import { formatPhone, whatsappLink } from "@/lib/agenda";
 import type { BookingRequestRow } from "@/lib/booking";
@@ -141,14 +142,14 @@ async function List({ searchParams }: { searchParams: PageProps<"/app/pedidos">[
                   {r.notes ? <div className="mt-1 text-xs text-slate-600">“{r.notes}”</div> : null}
                 </div>
                 <div className="flex gap-2">
-                  <form action={approveRequest}>
+                  <ConfirmForm action={approveRequest} confirm={{ title: `Aprovar o pedido de ${r.full_name}?`, message: `A consulta entra na agenda: ${when(r)}, com ${r.dentists?.full_name}.` }}>
                     <input type="hidden" name="id" value={r.id} />
                     <Button>Aprovar</Button>
-                  </form>
-                  <form action={rejectRequest}>
+                  </ConfirmForm>
+                  <ConfirmForm action={rejectRequest} confirm={{ title: `Recusar o pedido de ${r.full_name}?`, message: `O horário (${when(r)}) volta a ficar livre.`, danger: true }}>
                     <input type="hidden" name="id" value={r.id} />
                     <Button variant="danger">Recusar</Button>
-                  </form>
+                  </ConfirmForm>
                 </div>
               </li>
             ))}

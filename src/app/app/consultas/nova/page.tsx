@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { ConfirmForm } from "@/components/confirm";
 import { Alert, Button, ButtonLink, Card, Skeleton } from "@/components/ui";
 import { formatPhone, type Dentist } from "@/lib/agenda";
 import { qs, searchTerm, sp } from "@/lib/form";
@@ -80,7 +81,7 @@ async function NewAppointment({ searchParams }: { searchParams: PageProps<"/app/
   if (patient) {
     return (
       <Card>
-        <form action={createAppointment} className="space-y-4">
+        <ConfirmForm action={createAppointment} confirm={{ title: `Marcar consulta de ${patient.full_name}?`, details: [{ label: "Dentista", name: "dentista" }, { label: "Data", name: "data" }, { label: "Horário", name: "hora" }, { label: "Duração", name: "duracao" }, { label: "Procedimento", name: "procedimento" }] }} className="space-y-4">
           {erro ? <Alert>{erro}</Alert> : null}
           {holidayAlert}
           <input type="hidden" name="paciente" value={patient.id} />
@@ -96,7 +97,7 @@ async function NewAppointment({ searchParams }: { searchParams: PageProps<"/app/
           </div>
           <AppointmentFields dentists={dentists} dentistId={dentist.id} date={date} time={time} duration={dentist.slot_minutes} procedures={clinic?.procedures ?? []} />
           <Button type="submit">Marcar consulta</Button>
-        </form>
+        </ConfirmForm>
       </Card>
     );
   }
@@ -157,11 +158,11 @@ async function NewAppointment({ searchParams }: { searchParams: PageProps<"/app/
       </Card>
       <Card>
         <h2 className="mb-3 font-semibold">Ou cadastre um paciente novo</h2>
-        <form action={createPatient} className="space-y-4">
+        <ConfirmForm action={createPatient} confirm={{ title: "Cadastrar este paciente?", details: [{ label: "Nome", name: "full_name" }, { label: "Celular", name: "phone" }] }} className="space-y-4">
           <input type="hidden" name="next" value={here} />
           <PatientFields compact />
           <Button type="submit">Cadastrar e continuar</Button>
-        </form>
+        </ConfirmForm>
       </Card>
     </div>
   );

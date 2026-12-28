@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ConfirmForm } from "@/components/confirm";
 import { Alert, Button, ButtonLink, Card, Skeleton } from "@/components/ui";
 import { STATUS_BADGE, STATUS_LABELS, whatsappLink, type AppointmentStatus } from "@/lib/agenda";
 import { sp } from "@/lib/form";
@@ -79,11 +80,11 @@ async function Detail({ params, searchParams }: PageProps<"/app/pacientes/[id]">
         {erro ? <Alert>{erro}</Alert> : null}
         {ok ? <Alert kind="success">{ok}</Alert> : null}
         <Card>
-          <form action={updatePatient} className="space-y-4">
+          <ConfirmForm action={updatePatient} confirm={{ title: `Salvar as alterações no cadastro de ${p.full_name}?`, details: [{ label: "Nome", name: "full_name" }, { label: "Celular", name: "phone" }] }} className="space-y-4">
             <input type="hidden" name="id" value={p.id} />
             <PatientFields patient={p} />
             <Button type="submit">Salvar</Button>
-          </form>
+          </ConfirmForm>
         </Card>
         <Card className="space-y-4">
           <div>
@@ -101,16 +102,16 @@ async function Detail({ params, searchParams }: PageProps<"/app/pacientes/[id]">
                 Ver quem acessou
               </ButtonLink>
             ) : null}
-            <form action={setPatientArchived}>
+            <ConfirmForm action={setPatientArchived} confirm={{ title: p.archived_at ? `Reativar ${p.full_name}?` : `Arquivar ${p.full_name}?`, message: p.archived_at ? "O paciente volta a aparecer na busca." : "O paciente deixa de aparecer na busca. Dá para reativar depois." }}>
               <input type="hidden" name="id" value={p.id} />
               <input type="hidden" name="archive" value={p.archived_at ? "0" : "1"} />
               <Button variant="secondary">{p.archived_at ? "Reativar paciente" : "Arquivar paciente"}</Button>
-            </form>
+            </ConfirmForm>
           </div>
           {manager ? (
             <details className="rounded-lg border border-red-200 p-3">
               <summary className="cursor-pointer text-sm font-medium text-red-700">Excluir definitivamente</summary>
-              <form action={deletePatientPermanently} className="mt-3 space-y-3">
+              <ConfirmForm action={deletePatientPermanently} confirm={{ title: `Excluir ${p.full_name} e todas as consultas?`, message: "Não dá para desfazer.", danger: true }} className="mt-3 space-y-3">
                 <input type="hidden" name="id" value={p.id} />
                 <p className="text-sm text-slate-600">
                   Apaga o cadastro e <strong>todas as consultas</strong> deste paciente. Não dá para desfazer.
@@ -124,7 +125,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/pacientes/[id]">
                   <input name="confirmacao" required autoComplete="off" className="w-full rounded-lg border border-slate-300 px-3 py-2" />
                 </label>
                 <Button variant="danger">Excluir paciente e consultas</Button>
-              </form>
+              </ConfirmForm>
             </details>
           ) : null}
         </Card>

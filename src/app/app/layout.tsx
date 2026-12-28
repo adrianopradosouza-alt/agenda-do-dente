@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { Icon } from "@/components/app-shell/icons";
 import { MobileMenu, NavLinks, type NavItem } from "@/components/app-shell/nav";
+import { ConfirmProvider } from "@/components/confirm";
 import { Skeleton } from "@/components/ui";
 import { isHexColor, logoUrl } from "@/lib/branding";
 import { ROLE_LABELS, isManager } from "@/lib/roles";
@@ -20,7 +21,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <Menu />
       </Suspense>
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-8 print:max-w-none print:p-0">
-        <Suspense fallback={<Skeleton className="h-64" />}>{children}</Suspense>
+        <ConfirmProvider>
+          <Suspense fallback={<Skeleton className="h-64" />}>{children}</Suspense>
+        </ConfirmProvider>
       </div>
     </div>
   );
