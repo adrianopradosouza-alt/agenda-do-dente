@@ -2,34 +2,76 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import {
+  ADMIN_TZ,
+  PAYMENT_METHOD_LABELS,
+  parseCents,
+  requirePlatformAdmin,
+  type PaymentMethod,
+} from "@/lib/admin";
 import { optStr, str } from "@/lib/form";
 import { errorCode } from "@/lib/messages";
-import { requireUser } from "@/lib/session";
-import { addDays, isDateStr, todayInTz } from "@/lib/time";
+import { isDateStr, todayInTz } from "@/lib/time";
 
 const STATUSES = ["trial", "active", "blocked"];
+const UUID = /^[0-9a-f-]{36}$/i;
 
-export async function saveBilling(form: FormData) {
-  const { supabase } = await requireUser();
+function clinicPage(form: FormData): string {
+  const id = str(form, "clinic_id");
+  return UUID.test(id) ? `/admin/consultorios/${id}` : "/admin/consultorios";
+}
+
+export async function registerPayment(form: FormData) {
+  const { supabase } = await requirePlatformAdmin();
+  const back = clinicPage(form);
+  const cents = parseCents(str(form, "amount"));
+  const paidOn = str(form, "paid_on");
+  const covers = str(form, "covers_until");
+  const method = str(form, "method");
+  if (!cents) redirect(`${back}?erro=valor_invalido`);
+  if (!isDateStr(paidOn) || !isDateStr(covers) || paidOn > todayInTz(ADMIN_TZ)) redirect(`${back}?erro=data_invalida`);
+
+  const { error } = await supabase.rpc("admin_register_payment", {
+    p_clinic: str(form, "clinic_id"),
+    p_plan: str(form, "plan") === "yearly" ? "yearly" : "monthly",
+    p_amount_cents: cents,
+    p_method: method in PAYMENT_METHOD_LABELS ? (method as PaymentMethod) : "other",
+    p_paid_on: paidOn,
+    p_covers_until: covers,
+    p_notes: optStr(form, "notes")?.slice(0, 500) ?? null,
+  });
+  if (error) redirect(`${back}?erro=${errorCode(error)}`);
+  revalidatePath("/admin", "layout");
+  redirect(`${back}?ok=pagamento`);
+}
+
+export async function voidPayment(form: FormData) {
+  const { supabase } = await requirePlatformAdmin();
+  // Só volta para páginas do painel.
+  const raw = str(form, "back");
+  const back = /^\/admin\/(consultorios\/[0-9a-f-]{36}|pagamentos\?mes=\d{4}-\d{2})$/i.test(raw) ? raw : "/admin/pagamentos";
+  const sep = back.includes("?") ? "&" : "?";
+  const { data: restored, error } = await supabase.rpc("admin_void_payment", { p_payment: str(form, "payment_id") });
+  if (error) redirect(`${back}${sep}erro=${errorCode(error)}`);
+  revalidatePath("/admin", "layout");
+  redirect(`${back}${sep}ok=${restored ? "cancelado" : "cancelado_sem_mudar"}`);
+}
+
+export async function saveAccess(form: FormData) {
+  const { supabase } = await requirePlatformAdmin();
+  const back = clinicPage(form);
   const status = str(form, "plan_status");
   const trial = str(form, "trial_ends_on");
-  let paid = str(form, "paid_until");
-  const extend = Number(str(form, "extend"));
-
-  // Atalho "pago +30 dias": soma a partir do vencimento atual (ou de hoje, se já venceu).
-  if (extend > 0) {
-    const today = todayInTz("America/Sao_Paulo");
-    const base = isDateStr(paid) && paid > today ? paid : today;
-    paid = addDays(base, extend);
-  }
+  const paid = str(form, "paid_until");
+  if (!STATUSES.includes(status) || !isDateStr(trial) || (paid && !isDateStr(paid))) redirect(`${back}?erro=data_invalida`);
   const { error } = await supabase.rpc("admin_set_billing", {
     p_clinic: str(form, "clinic_id"),
-    p_status: extend > 0 ? "active" : STATUSES.includes(status) ? status : "trial",
-    p_trial_ends_on: isDateStr(trial) ? trial : todayInTz("America/Sao_Paulo"),
-    p_paid_until: isDateStr(paid) ? paid : null,
-    p_notes: optStr(form, "billing_notes"),
+    p_status: status,
+    p_trial_ends_on: trial,
+    p_paid_until: paid || null,
+    p_notes: optStr(form, "notes"),
   });
-  if (error) redirect(`/admin?erro=${errorCode(error)}`);
-  revalidatePath("/admin");
-  redirect("/admin?ok=1");
+  if (error) redirect(`${back}?erro=${errorCode(error)}`);
+  revalidatePath("/admin", "layout");
+  redirect(`${back}?ok=acesso`);
 }

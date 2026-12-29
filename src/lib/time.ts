@@ -74,6 +74,13 @@ export function addDays(dateStr: string, n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** Soma meses; 31/01 + 1 mês vira o último dia de fevereiro. */
+export function addMonths(dateStr: string, n: number): string {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(y, m - 1 + n + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + n, Math.min(d, lastDay))).toISOString().slice(0, 10);
+}
+
 /** 0 = domingo ... 6 = sábado. */
 export function weekdayOf(dateStr: string): number {
   return new Date(`${dateStr}T12:00:00Z`).getUTCDay();

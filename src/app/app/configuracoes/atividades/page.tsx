@@ -59,6 +59,9 @@ const FIELDS: Record<string, string> = {
   day: "data",
   yearly: "repetição",
   cancelled_at: "cancelamento",
+  plan_status: "situação do plano",
+  trial_ends_on: "fim do teste",
+  paid_until: "vencimento",
   cancel_reason: "motivo do cancelamento",
 };
 

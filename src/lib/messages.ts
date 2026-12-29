@@ -62,6 +62,8 @@ const MESSAGES: Record<string, string> = {
     "Este paciente tem prontuário, que a lei manda guardar por 20 anos a partir do último registro. Ele não pode ser excluído, mas você pode arquivá-lo.",
   cpf_invalido: "CPF inválido. Confira os números.",
   cro_invalido: "CRO inválido. Informe o número e o estado.",
+  valor_invalido: "Informe um valor válido, como 47,00.",
+  vencimento_invalido: "A data “Pago até” precisa ser depois do pagamento.",
   erro: "Algo deu errado. Tente novamente.",
 };
 

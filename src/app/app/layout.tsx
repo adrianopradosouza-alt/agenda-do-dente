@@ -2,17 +2,13 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { Icon } from "@/components/app-shell/icons";
 import { MobileMenu, NavLinks, type NavItem } from "@/components/app-shell/nav";
+import { MenuFallback, mobileBar, sidebar } from "@/components/app-shell/frame";
 import { ConfirmProvider } from "@/components/confirm";
 import { Skeleton } from "@/components/ui";
 import { isHexColor, logoUrl } from "@/lib/branding";
 import { ROLE_LABELS, isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
 import { switchClinic } from "./actions";
-
-const sidebar =
-  "fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-slate-200 bg-white lg:flex print:hidden";
-const mobileBar =
-  "sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-slate-200 bg-white px-4 sm:px-6 lg:hidden print:hidden";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
@@ -26,22 +22,6 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         </ConfirmProvider>
       </div>
     </div>
-  );
-}
-
-function MenuFallback() {
-  return (
-    <>
-      <div className={`${sidebar} gap-3 p-4`}>
-        <Skeleton className="mb-4 h-9" />
-        {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton key={i} className="h-9" />
-        ))}
-      </div>
-      <div className={mobileBar}>
-        <Skeleton className="h-9 w-48" />
-      </div>
-    </>
   );
 }
 
