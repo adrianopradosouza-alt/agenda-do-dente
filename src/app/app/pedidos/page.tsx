@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { ConfirmForm } from "@/components/confirm";
-import { Alert, Button, ButtonLink, Card, Skeleton } from "@/components/ui";
+import { Alert, Button, ButtonLink, Card, Select, Skeleton } from "@/components/ui";
 import { formatPhone, whatsappLink } from "@/lib/agenda";
 import type { BookingRequestRow } from "@/lib/booking";
 import { sp } from "@/lib/form";
 import { messageFor } from "@/lib/messages";
 import { isManager } from "@/lib/roles";
+import { getRooms, roomUses } from "@/lib/rooms";
 import { requireClinic } from "@/lib/session";
 import { dateInTz, formatDateLong, timeInTz } from "@/lib/time";
 import { siteOrigin } from "@/lib/url";
@@ -37,7 +38,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/app/pedidos">[
   const tz = active.timezone;
   const nowIso = new Date().toISOString();
 
-  const [{ data: pendingData }, { data: recentData }, { data: clinic }] = await Promise.all([
+  const [{ data: pendingData }, { data: recentData }, { data: clinic }, allRooms] = await Promise.all([
     supabase
       .from("booking_requests")
       .select(SELECT)
@@ -53,9 +54,27 @@ async function List({ searchParams }: { searchParams: PageProps<"/app/pedidos">[
       .order("decided_at", { ascending: false })
       .limit(15),
     supabase.from("clinics").select("booking_enabled, booking_slug").eq("id", active.clinicId).single(),
+    getRooms(supabase, active.clinicId),
   ]);
   const pending = (pendingData ?? []) as unknown as BookingRequestRow[];
   const recent = (recentData ?? []) as unknown as BookingRequestRow[];
+  const rooms = (allRooms ?? []).filter((r) => r.active);
+  const uses =
+    rooms.length && pending.length
+      ? await roomUses(
+          supabase,
+          active.clinicId,
+          pending[0].starts_at,
+          new Date(Math.max(...pending.map((r) => Date.parse(r.ends_at)))).toISOString(),
+        )
+      : [];
+  const roomBusy = (roomId: string, r: BookingRequestRow) =>
+    uses.some(
+      (u) =>
+        u.room_id === roomId &&
+        Date.parse(u.starts_at) < Date.parse(r.ends_at) &&
+        Date.parse(u.ends_at) > Date.parse(r.starts_at),
+    );
   const origin = await siteOrigin();
   const link = clinic?.booking_slug ? `${origin}/agendar/${clinic.booking_slug}` : null;
 
@@ -141,9 +160,20 @@ async function List({ searchParams }: { searchParams: PageProps<"/app/pedidos">[
                   </div>
                   {r.notes ? <div className="mt-1 text-xs text-slate-600">“{r.notes}”</div> : null}
                 </div>
-                <div className="flex gap-2">
-                  <ConfirmForm action={approveRequest} confirm={{ title: `Aprovar o pedido de ${r.full_name}?`, message: `A consulta entra na agenda: ${when(r)}, com ${r.dentists?.full_name}.` }}>
+                <div className="flex flex-wrap items-end gap-2">
+                  <ConfirmForm action={approveRequest} confirm={{ title: `Aprovar o pedido de ${r.full_name}?`, message: `A consulta entra na agenda: ${when(r)}, com ${r.dentists?.full_name}.`, details: rooms.length ? [{ label: "Sala", name: "sala" }] : undefined }} className="flex flex-wrap items-end gap-2">
                     <input type="hidden" name="id" value={r.id} />
+                    {rooms.length > 0 ? (
+                      <Select label="Sala (opcional)" name="sala" defaultValue="">
+                        <option value="">Sem sala definida</option>
+                        {rooms.map((room) => (
+                          <option key={room.id} value={room.id} disabled={roomBusy(room.id, r)}>
+                            {room.name}
+                            {roomBusy(room.id, r) ? " (ocupada)" : ""}
+                          </option>
+                        ))}
+                      </Select>
+                    ) : null}
                     <Button>Aprovar</Button>
                   </ConfirmForm>
                   <ConfirmForm action={rejectRequest} confirm={{ title: `Recusar o pedido de ${r.full_name}?`, message: `O horário (${when(r)}) volta a ficar livre.`, danger: true }}>

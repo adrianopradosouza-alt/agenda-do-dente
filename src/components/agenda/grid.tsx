@@ -12,6 +12,7 @@ export type GridAppointment = {
   /** Cor e nome do dentista, quando a coluna junta vários. */
   color?: string;
   dentist?: string;
+  room?: string;
 };
 
 export type GridColumn = {
@@ -131,13 +132,13 @@ export function AgendaGrid({
                   borderLeftColor: a.color ?? c.color ?? DEFAULT_COLOR,
                   background: a.status === "done" ? undefined : `${a.color ?? c.color ?? DEFAULT_COLOR}14`,
                 }}
-                title={`${minutesToTime(a.startMin)}–${minutesToTime(a.endMin)} ${a.patient} (${STATUS_LABELS[a.status]})${a.dentist ? ` · ${a.dentist}` : ""}`}
+                title={`${minutesToTime(a.startMin)}–${minutesToTime(a.endMin)} ${a.patient} (${STATUS_LABELS[a.status]})${a.dentist ? ` · ${a.dentist}` : ""}${a.room ? ` · ${a.room}` : ""}`}
               >
                 <div className={`font-semibold text-slate-800 ${lanes > 1 ? "leading-tight" : "truncate"}`}>
                   {minutesToTime(a.startMin)} {a.patient}
                 </div>
                 <div className="truncate text-slate-600">
-                  {[a.procedure, a.status !== "scheduled" ? STATUS_LABELS[a.status] : null].filter(Boolean).join(" · ")}
+                  {[a.room, a.procedure, a.status !== "scheduled" ? STATUS_LABELS[a.status] : null].filter(Boolean).join(" · ")}
                 </div>
               </Link>
             ))}
