@@ -19,7 +19,7 @@ import { requireClinic } from "@/lib/session";
 import { addDays, todayInTz } from "@/lib/time";
 import { HOLIDAY_COLUMNS, type Holiday } from "@/lib/holidays";
 import { ColorPicker } from "./color-picker";
-import { deleteClinic, removeLogo, updateBooking, updateClinic } from "./actions";
+import { deleteClinic, removeLogo, updateBooking, updateClinic, updateClinicName } from "./actions";
 import { MAX_DAYS_OPTIONS, NOTICE_OPTIONS, slugify } from "@/lib/booking";
 import { siteOrigin } from "@/lib/url";
 import { HolidaysCard } from "./holidays-card";
@@ -27,6 +27,7 @@ import { LogoUploader } from "./logo-uploader";
 
 const OK: Record<string, string> = {
   salvo: "Configurações salvas.",
+  nome: "Nome do consultório salvo.",
   logo: "Logo atualizado.",
   logo_removido: "Logo removido.",
   agendamento: "Agendamento online salvo.",
@@ -93,7 +94,21 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
       {ok ? <Alert kind="success">{ok}</Alert> : null}
 
       <Card>
-        <h2 className="mb-1 font-semibold">Logo</h2>
+        <h2 className="mb-1 font-semibold">Nome e logo do consultório</h2>
+        <p className="mb-4 text-sm text-slate-600">
+          O nome aparece no menu, nos lembretes, no agendamento online e nos documentos dos pacientes.
+        </p>
+        <ConfirmForm
+          action={updateClinicName}
+          confirm={{ title: "Salvar o nome do consultório?", message: "Vale para toda a equipe e para os pacientes.", details: [{ label: "Nome", name: "name" }] }}
+          className="mb-6 flex flex-wrap items-end gap-3"
+        >
+          <div className="min-w-60 flex-1">
+            <Field label="Nome do consultório" name="name" defaultValue={clinic.name} minLength={2} required />
+          </div>
+          <Button type="submit">Salvar nome</Button>
+        </ConfirmForm>
+        <h3 className="mb-1 text-sm font-medium text-slate-700">Logo</h3>
         <p className="mb-4 text-sm text-slate-600">Aparece no topo do sistema. Pode ser PNG, JPG, WEBP ou SVG; imagens grandes são reduzidas automaticamente. Prefira fundo transparente ou branco.</p>
         <div className="flex flex-wrap items-center gap-6">
           <div className="grid h-20 w-40 place-items-center rounded-lg border border-dashed border-slate-300 bg-slate-50">
@@ -113,10 +128,9 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
         </div>
       </Card>
 
-      <ConfirmForm action={updateClinic} confirm={{ title: "Salvar as configurações do consultório?", message: "Vale para toda a equipe.", details: [{ label: "Nome", name: "name" }, { label: "Telefone", name: "phone" }, { label: "Endereço", name: "address" }, { label: "Fuso horário", name: "timezone" }] }} className="space-y-6">
+      <ConfirmForm action={updateClinic} confirm={{ title: "Salvar as configurações do consultório?", message: "Vale para toda a equipe.", details: [{ label: "Telefone", name: "phone" }, { label: "Endereço", name: "address" }, { label: "Fuso horário", name: "timezone" }] }} className="space-y-6">
         <Card className="space-y-4">
-          <h2 className="font-semibold">Identidade</h2>
-          <Field label="Nome do consultório" name="name" defaultValue={clinic.name} minLength={2} required />
+          <h2 className="font-semibold">Contato e cor</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Telefone" name="phone" type="tel" defaultValue={formatPhone(clinic.phone)} />
             <Field label="Endereço" name="address" defaultValue={clinic.address ?? ""} placeholder="Rua, número, bairro, cidade" />

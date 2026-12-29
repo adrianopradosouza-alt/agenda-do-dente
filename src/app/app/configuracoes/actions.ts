@@ -25,10 +25,17 @@ function done(ok: string) {
   redirect(`${BACK}?ok=${ok}`);
 }
 
-export async function updateClinic(form: FormData) {
+export async function updateClinicName(form: FormData) {
   const { supabase, active } = await requireManager();
   const name = str(form, "name");
   if (name.length < 2) redirect(`${BACK}?erro=campos_obrigatorios`);
+  const { error } = await supabase.from("clinics").update({ name }).eq("id", active.clinicId);
+  if (error) redirect(`${BACK}?erro=${errorCode(error)}`);
+  done("nome");
+}
+
+export async function updateClinic(form: FormData) {
+  const { supabase, active } = await requireManager();
   const color = str(form, "brand_color");
   const timezone = str(form, "timezone");
   const procedures = str(form, "procedures")
@@ -40,7 +47,6 @@ export async function updateClinic(form: FormData) {
   const { error } = await supabase
     .from("clinics")
     .update({
-      name,
       phone: normalizePhone(optStr(form, "phone")),
       address: optStr(form, "address"),
       brand_color: isHexColor(color) ? color.toLowerCase() : "#0f766e",
