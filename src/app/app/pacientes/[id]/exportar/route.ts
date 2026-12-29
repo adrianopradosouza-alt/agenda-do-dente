@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ANAMNESIS_COLUMNS, DOCUMENT_COLUMNS, ENTRY_COLUMNS, fetchAll, jsonDownload, slug } from "@/lib/export";
-import { canViewClinical } from "@/lib/clinical-access";
+import { ANAMNESIS_COLUMNS, DOCUMENT_COLUMNS, entryColumns, fetchAll, jsonDownload, slug } from "@/lib/export";
+import { canViewClinical, odontogramReady } from "@/lib/clinical-access";
 import { requireClinic } from "@/lib/session";
 
 /** Exporta todos os dados de um paciente (pedido de acesso/portabilidade). */
@@ -39,7 +39,7 @@ export async function GET(_req: NextRequest, route: RouteContext<"/app/pacientes
   const [anamneses, entries, documents] = clinical
     ? await Promise.all([
         read("clinical_anamneses", ANAMNESIS_COLUMNS),
-        read("clinical_entries", ENTRY_COLUMNS),
+        read("clinical_entries", entryColumns(await odontogramReady(supabase))),
         read("clinical_documents", DOCUMENT_COLUMNS),
       ])
     : [[], [], []];

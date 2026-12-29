@@ -15,6 +15,7 @@ import {
 } from "@/lib/clinical";
 import { requireClinical } from "@/lib/clinical-access";
 import { optStr, qs, str } from "@/lib/form";
+import { parseMarks } from "@/lib/odontogram";
 import { errorCode, messageFor } from "@/lib/messages";
 import { isDateStr, isTimeStr, timeToMinutes } from "@/lib/time";
 
@@ -51,6 +52,8 @@ export async function saveEntry(form: FormData): Promise<ActionResult> {
   const reason = optStr(form, "amend_reason");
   if (!(kind in ENTRY_KINDS) || !description || (amendsId && !reason)) return fail("campos_obrigatorios");
   if (!isDateStr(date)) return fail("data_invalida");
+  const teeth = parseMarks(str(form, "teeth"));
+  if (!teeth) return fail("odontograma_invalido");
 
   const { error } = await supabase.from("clinical_entries").insert({
     clinic_id: active.clinicId,
@@ -64,7 +67,10 @@ export async function saveEntry(form: FormData): Promise<ActionResult> {
     description,
     amends_id: amendsId,
     amend_reason: amendsId ? reason : null,
+    // Só vai quando há marcação: sem o SQL do odontograma, o registro em texto continua funcionando.
+    ...(teeth.length ? { teeth } : {}),
   });
+  if (error?.code === "PGRST204") return fail("odontograma_sem_sql");
   if (error) return fail(errorCode(error));
   revalidatePath(`/app/pacientes/${patientId}/prontuario`);
   redirect(`/app/pacientes/${patientId}/prontuario?ok=${amendsId ? "correcao" : "registro"}`);

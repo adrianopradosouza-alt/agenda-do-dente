@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { canViewClinical } from "@/lib/clinical-access";
-import { ANAMNESIS_COLUMNS, DOCUMENT_COLUMNS, ENTRY_COLUMNS, fetchAll, jsonDownload, slug } from "@/lib/export";
+import { canViewClinical, odontogramReady } from "@/lib/clinical-access";
+import { ANAMNESIS_COLUMNS, DOCUMENT_COLUMNS, entryColumns, fetchAll, jsonDownload, slug } from "@/lib/export";
 import { HOLIDAY_COLUMNS } from "@/lib/holidays";
 import { isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
@@ -45,7 +45,7 @@ export async function GET() {
   const [anamneses, entries, documents] = clinical
     ? await Promise.all([
         read("clinical_anamneses", ANAMNESIS_COLUMNS),
-        read("clinical_entries", ENTRY_COLUMNS),
+        read("clinical_entries", entryColumns(await odontogramReady(supabase))),
         read("clinical_documents", DOCUMENT_COLUMNS),
       ])
     : [[], [], []];

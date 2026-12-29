@@ -1,5 +1,7 @@
 /** Prontuário, receitas e atestados: tipos e textos usados nas telas e na impressão. */
 
+import type { ToothMark } from "@/lib/odontogram";
+
 export type Anamnesis = {
   id: string;
   dentist_name: string;
@@ -28,6 +30,9 @@ export type Entry = {
   kind: EntryKind;
   entry_date: string;
   tooth: string | null;
+  /** Marcações do odontograma. Ausente enquanto o SQL do odontograma não foi rodado. */
+  teeth?: ToothMark[];
+  appointment_id: string | null;
   procedure: string | null;
   description: string;
   amends_id: string | null;

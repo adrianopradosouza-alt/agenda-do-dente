@@ -25,6 +25,8 @@ Agenda de pacientes para pequenos consultórios odontológicos. Vários consult�
 ## Prontuário, receitas e atestados
 
 - **Prontuário:** anamnese com versões e registros de atendimento por data, dente e procedimento. Nada é editado nem apagado: correção é um novo registro ligado ao original. Tem versão para impressão com espaço para as assinaturas do dentista e do paciente.
+- **Ficha histórica:** na mesma tela do prontuário, reúne em ordem de data as consultas (atendidas, faltas e canceladas), os registros, as receitas e os atestados, com um resumo no topo.
+- **Odontograma:** permanentes e de leite, numeração FDI. Em cada registro o dentista marca o dente, os pontos (oclusal/incisal, mesial, distal, vestibular, lingual/palatina e raiz), o tratamento e se foi tratado, está a tratar ou já existia. As marcações ficam no próprio registro (`clinical_entries.teeth`) e o estado atual é calculado do histórico em `src/lib/odontogram.ts`. Sem a migração `20261229000012`, a tela funciona sem o odontograma.
 - **Receitas:** comum (uma via) e de antimicrobiano (duas vias, validade de 10 dias). Não emite receita de medicamento controlado.
 - **Atestados:** afastamento, comparecimento e acompanhante. CID só com autorização do paciente. Ao concluir a consulta, o dentista responde se o paciente deseja atestado; com "Sim", o formulário abre já preenchido.
 - **Quem vê:** dono(a), dentistas e quem tem o login ligado a um dentista. **Quem escreve:** só o dentista com login ligado ao cadastro e CRO preenchido.

@@ -3,8 +3,10 @@ import { NextResponse } from "next/server";
 /** Colunas do prontuário nas exportações. */
 export const ANAMNESIS_COLUMNS =
   "patient_id, dentist_name, dentist_cro, chief_complaint, allergies, medications, conditions, notes, created_at";
-export const ENTRY_COLUMNS =
+const ENTRY_COLUMNS =
   "id, patient_id, dentist_name, dentist_cro, kind, entry_date, tooth, procedure, description, amends_id, amend_reason, created_at";
+/** Com o odontograma, quando o SQL dele já foi rodado. */
+export const entryColumns = (odontogram: boolean) => (odontogram ? `${ENTRY_COLUMNS}, teeth` : ENTRY_COLUMNS);
 export const DOCUMENT_COLUMNS =
   "patient_id, dentist_name, dentist_cro, kind, content, snapshot, cancelled_at, cancel_reason, created_at";
 
