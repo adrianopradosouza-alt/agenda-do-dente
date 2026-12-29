@@ -1,5 +1,7 @@
 import { Field, Select } from "@/components/ui";
 import type { Room } from "@/lib/rooms";
+import type { PlanStep } from "@/lib/plans";
+import { CareField } from "./care-field";
 import { RoomField } from "./room-field";
 import { DURATIONS, type Dentist } from "@/lib/agenda";
 
@@ -16,6 +18,7 @@ export function AppointmentFields({
   roomId,
   appointmentId,
   occupiesRoom,
+  care,
 }: {
   dentists: Dentist[];
   dentistId?: string;
@@ -29,6 +32,8 @@ export function AppointmentFields({
   roomId?: string | null;
   appointmentId?: string;
   occupiesRoom?: boolean;
+  /** Vínculo com o plano de tratamento. Ausente sem o SQL do plano ou depois da conclusão: fica só o texto livre. */
+  care?: { steps: PlanStep[]; value?: string; note?: string | null; required?: boolean };
 }) {
   const durations = DURATIONS.includes(duration) ? DURATIONS : [...DURATIONS, duration].sort((a, b) => a - b);
   return (
@@ -54,14 +59,14 @@ export function AppointmentFields({
       {rooms.length > 0 ? (
         <RoomField key={roomId ?? ""} rooms={rooms} roomId={roomId} appointmentId={appointmentId} check={occupiesRoom} />
       ) : null}
-      <Field
+      {care ? <CareField key={care.value ?? ""} {...care} procedure={procedure} /> : <Field
         label="Procedimento (opcional)"
         name="procedimento"
         placeholder="Ex.: avaliação, limpeza, canal"
         defaultValue={procedure ?? ""}
         list="procedimentos"
         autoComplete="off"
-      />
+      />}
       <datalist id="procedimentos">
         {procedures.map((p) => (
           <option key={p} value={p} />

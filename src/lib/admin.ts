@@ -145,19 +145,7 @@ export function monthlyCents(c: AdminClinic): number {
   return c.last_payment.plan === "yearly" ? c.last_payment.amount_cents / 12 : c.last_payment.amount_cents;
 }
 
-const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-export function formatCents(cents: number): string {
-  return brl.format(cents / 100);
-}
-
-/** "1.234,50", "47" ou "47.5" em centavos; null se não for um valor. */
-export function parseCents(raw: string): number | null {
-  let v = raw.replace(/[R$\s]/g, "");
-  if (v.includes(",")) v = v.replace(/\./g, "").replace(",", ".");
-  else if (/^\d{1,3}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, "");
-  if (!/^\d+(\.\d{1,2})?$/.test(v)) return null;
-  return Math.round(Number(v) * 100);
-}
+export { formatCents, parseCents } from "@/lib/money";
 
 /** Vencimento sugerido: soma a partir do fim do período atual, para o cliente não perder dias. */
 export function renewalBase(c: AdminClinic, today: string): string {

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { canViewClinical, odontogramReady } from "@/lib/clinical-access";
-import { ANAMNESIS_COLUMNS, DOCUMENT_COLUMNS, entryColumns, fetchAll, jsonDownload, slug } from "@/lib/export";
+import { ANAMNESIS_COLUMNS, DOCUMENT_COLUMNS, PLAN_COLUMNS, entryColumns, fetchAll, jsonDownload, slug } from "@/lib/export";
 import { HOLIDAY_COLUMNS } from "@/lib/holidays";
+import { getProcedures } from "@/lib/plans";
 import { getRooms } from "@/lib/rooms";
 import { isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
@@ -13,7 +14,7 @@ export async function GET() {
   if (!isManager(active.role)) return new NextResponse("Sem permissão", { status: 403 });
   const c = active.clinicId;
 
-  const rooms = await getRooms(supabase, c);
+  const [rooms, table] = await Promise.all([getRooms(supabase, c), getProcedures(supabase, c)]);
   const appointmentColumns = "id, dentist_id, patient_id, starts_at, ends_at, status, procedure, notes, created_at";
 
   const [clinic, members, dentists, hours, holidays, unlocks, patients, appointments] = await Promise.all([
@@ -34,7 +35,7 @@ export async function GET() {
     fetchAll((from, to) =>
       supabase
         .from("appointments")
-        .select(rooms ? `${appointmentColumns}, room_id` : appointmentColumns)
+        .select([appointmentColumns, rooms && "room_id", table && "plan_item_id, no_plan_reason, no_plan_note"].filter(Boolean).join(", "))
         .eq("clinic_id", c)
         .order("starts_at")
         .range(from, to),
@@ -46,13 +47,14 @@ export async function GET() {
     fetchAll((from, to) =>
       supabase.from(table).select(columns).eq("clinic_id", c).order("created_at").order("id").range(from, to),
     );
-  const [anamneses, entries, documents] = clinical
+  const [anamneses, entries, documents, plans] = clinical
     ? await Promise.all([
         read("clinical_anamneses", ANAMNESIS_COLUMNS),
         read("clinical_entries", entryColumns(await odontogramReady(supabase))),
         read("clinical_documents", DOCUMENT_COLUMNS),
+        table ? read("treatment_plans", PLAN_COLUMNS) : [],
       ])
-    : [[], [], []];
+    : [[], [], [], []];
 
   await supabase.rpc("log_event", { p_clinic: c, p_action: "export", p_entity: "clinics", p_entity_id: c });
 
@@ -63,12 +65,13 @@ export async function GET() {
     dentistas: dentists.data ?? [],
     horarios: hours.data ?? [],
     salas: rooms ?? [],
+    procedimentos_e_valores: table ?? [],
     feriados: holidays.data ?? [],
     feriados_desbloqueados: unlocks.data ?? [],
     pacientes: patients,
     consultas: appointments,
     prontuarios: clinical
-      ? { anamneses, registros: entries, receitas_e_atestados: documents }
+      ? { anamneses, registros: entries, receitas_e_atestados: documents, planos_de_tratamento: plans }
       : "Não incluídos: quem exportou não tem acesso aos prontuários. Peça a um dentista ou ao dono(a) do consultório.",
   });
 }

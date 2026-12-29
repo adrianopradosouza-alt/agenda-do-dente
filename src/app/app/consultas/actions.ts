@@ -2,9 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import type { ActionResult } from "@/components/action-form";
 import { DURATIONS, isStatus } from "@/lib/agenda";
 import { optStr, qs, str } from "@/lib/form";
-import { errorCode } from "@/lib/messages";
+import { errorCode, messageFor } from "@/lib/messages";
+import { STEP_PREFIX, getPlanSteps, isNoPlanReason } from "@/lib/plans";
 import { requireClinic } from "@/lib/session";
 import { isDateStr, isTimeStr, zonedToUtc } from "@/lib/time";
 
@@ -23,6 +25,27 @@ function roomFrom(form: FormData): { room_id?: string | null } {
   return form.has("sala") ? { room_id: optStr(form, "sala") } : {};
 }
 
+type Supabase = Awaited<ReturnType<typeof requireClinic>>["supabase"];
+
+/**
+ * Vínculo com o plano de tratamento: a etapa ou o motivo de não ter plano. O campo só existe com o SQL do plano.
+ * Com etapa, o procedimento mostrado na agenda é o nome dela.
+ */
+async function careFrom(form: FormData, supabase: Supabase, patientId: string, appointmentId?: string) {
+  const procedure = optStr(form, "procedimento");
+  if (!form.has("vinculo")) return { procedure };
+  const value = str(form, "vinculo");
+  if (value.startsWith(STEP_PREFIX)) {
+    const id = value.slice(STEP_PREFIX.length);
+    const step = (await getPlanSteps(supabase, patientId, appointmentId)).find((s) => s.id === id);
+    if (!step) return { error: "etapa_indisponivel" };
+    return { plan_item_id: id, no_plan_reason: null, no_plan_note: null, procedure: step.label };
+  }
+  const note = optStr(form, "motivo_texto")?.slice(0, 200) ?? null;
+  if (value && (!isNoPlanReason(value) || (value === "other" && !note))) return { error: "motivo_obrigatorio" };
+  return { plan_item_id: null, no_plan_reason: value || null, no_plan_note: value === "other" ? note : null, procedure };
+}
+
 export async function createAppointment(form: FormData) {
   const { supabase, user, active } = await requireClinic();
   const dentistId = str(form, "dentista");
@@ -35,10 +58,15 @@ export async function createAppointment(form: FormData) {
       dentista: dentistId,
       paciente: patientId,
       sala: str(form, "sala"),
+      vinculo: str(form, "vinculo"),
+      motivo_texto: str(form, "motivo_texto"),
       erro,
     })}`;
   if (!patientId) redirect(back("paciente_obrigatorio"));
   if (!dentistId || !sched) redirect(back("data_invalida"));
+  if (form.has("vinculo") && !str(form, "vinculo")) redirect(back("motivo_obrigatorio"));
+  const care = await careFrom(form, supabase, patientId);
+  if ("error" in care) redirect(back(care.error!));
 
   const { error } = await supabase.from("appointments").insert({
     clinic_id: active.clinicId,
@@ -47,7 +75,7 @@ export async function createAppointment(form: FormData) {
     ...roomFrom(form),
     starts_at: sched.starts_at,
     ends_at: sched.ends_at,
-    procedure: optStr(form, "procedimento"),
+    ...care,
     notes: optStr(form, "observacoes"),
     created_by: user.id,
   });
@@ -62,6 +90,15 @@ export async function updateAppointment(form: FormData) {
   const sched = parseSchedule(form, active.timezone);
   const back = `/app/consultas/${id}`;
   if (!sched) redirect(`${back}?erro=data_invalida`);
+  const { data: current } = await supabase
+    .from("appointments")
+    .select("patient_id")
+    .eq("id", id)
+    .eq("clinic_id", active.clinicId)
+    .maybeSingle();
+  if (!current) redirect(`${back}?erro=nao_encontrado`);
+  const care = await careFrom(form, supabase, current.patient_id, id);
+  if ("error" in care) redirect(`${back}?erro=${care.error}`);
 
   const { error } = await supabase
     .from("appointments")
@@ -70,7 +107,7 @@ export async function updateAppointment(form: FormData) {
       ...roomFrom(form),
       starts_at: sched.starts_at,
       ends_at: sched.ends_at,
-      procedure: optStr(form, "procedimento"),
+      ...care,
       notes: optStr(form, "observacoes"),
     })
     .eq("id", id)
@@ -93,11 +130,13 @@ export async function setAppointmentStatus(form: FormData) {
   if (status === "done") {
     const { data: appt } = await supabase
       .from("appointments")
-      .select("patient_id, dentist_id")
+      .select("*")
       .eq("id", id)
       .eq("clinic_id", active.clinicId)
       .maybeSingle();
     if (!appt) redirect(`${back}?erro=nao_encontrado`);
+    // Todo atendimento segue um plano ou tem o motivo registrado (com o SQL do plano já rodado).
+    if ("plan_item_id" in appt && !appt.plan_item_id && !appt.no_plan_reason) redirect(`${back}?erro=motivo_obrigatorio`);
     const { data: dentist } = await supabase
       .from("dentists")
       .select("user_id, active")
@@ -119,4 +158,43 @@ export async function setAppointmentStatus(form: FormData) {
   revalidatePath("/app", "layout");
   if (certificateFor) redirect(`/app/pacientes/${certificateFor}/atestado${qs({ consulta: id })}`);
   redirect(`${back}?ok=status`);
+}
+
+const fail = (code: string): ActionResult => ({ error: messageFor(code)! });
+
+/** Conclusão pelo dentista da consulta: situação, ficha, odontograma e plano são atualizados juntos pelo banco. */
+export async function concludeAppointment(form: FormData): Promise<ActionResult> {
+  const id = str(form, "id");
+  const { supabase, active } = await requireClinic();
+  const answer = str(form, "atestado");
+  if (answer !== "sim" && answer !== "nao") return fail("atestado_sem_resposta");
+  let steps: unknown;
+  try {
+    steps = JSON.parse(str(form, "etapas"));
+  } catch {
+    return fail("erro");
+  }
+  const { error } = await supabase.rpc("conclude_appointment", {
+    p_appointment: id,
+    p_steps: steps,
+    p_description: optStr(form, "descricao"),
+    p_reason: optStr(form, "motivo"),
+    p_reason_note: optStr(form, "motivo_texto"),
+  });
+  if (error) return fail(errorCode(error));
+  revalidatePath("/app", "layout");
+  if (answer === "sim") {
+    const { data } = await supabase.from("appointments").select("patient_id").eq("id", id).eq("clinic_id", active.clinicId).single();
+    if (data) redirect(`/app/pacientes/${data.patient_id}/atestado${qs({ consulta: id })}`);
+  }
+  redirect(`/app/consultas/${id}?ok=concluida`);
+}
+
+export async function undoConclusion(form: FormData): Promise<ActionResult> {
+  const id = str(form, "id");
+  const { supabase } = await requireClinic();
+  const { error } = await supabase.rpc("undo_conclusion", { p_appointment: id, p_reason: str(form, "motivo") });
+  if (error) return fail(errorCode(error));
+  revalidatePath("/app", "layout");
+  redirect(`/app/consultas/${id}?ok=desfeita`);
 }
