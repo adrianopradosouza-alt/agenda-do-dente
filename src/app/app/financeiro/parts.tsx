@@ -67,8 +67,10 @@ export function Empty({ children }: { children: ReactNode }) {
   return <p className="px-6 py-8 text-center text-sm text-slate-500">{children}</p>;
 }
 
-export function MonthNav({ base, title, previous, next }: { base: string; title: string; previous: string; next: string | null }) {
-  const link = (day: string) => `${base}?mes=${day.slice(0, 7)}`;
+type MonthNavProps = { base: string; title: string; previous: string; next: string | null; query?: Record<string, string> };
+
+export function MonthNav({ base, title, previous, next, query }: MonthNavProps) {
+  const link = (day: string) => `${base}?${new URLSearchParams({ mes: day.slice(0, 7), ...query })}`;
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="text-lg font-semibold">{title}</h2>

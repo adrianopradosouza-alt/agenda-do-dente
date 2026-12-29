@@ -90,7 +90,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/financeiro/cobra
         ) : null}
 
         <Card>
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <dl className="grid grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-4">
             {[
               ["Combinado", c.total_cents, ""],
               ["Pago", c.paid_cents, ""],
