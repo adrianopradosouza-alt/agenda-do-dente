@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { canViewClinical, odontogramReady } from "@/lib/clinical-access";
-import { ANAMNESIS_COLUMNS, DOCUMENT_COLUMNS, PLAN_COLUMNS, entryColumns, fetchAll, jsonDownload, slug } from "@/lib/export";
+import { ANAMNESIS_COLUMNS, CHARGE_COLUMNS, DOCUMENT_COLUMNS, PLAN_COLUMNS, entryColumns, fetchAll, jsonDownload, slug } from "@/lib/export";
+import { financeReady } from "@/lib/finance";
 import { HOLIDAY_COLUMNS } from "@/lib/holidays";
 import { getProcedures } from "@/lib/plans";
 import { getRooms } from "@/lib/rooms";
@@ -56,6 +57,13 @@ export async function GET() {
       ])
     : [[], [], [], []];
 
+  const [charges, expenses] = (await financeReady(supabase))
+    ? await Promise.all([
+        read("charges", CHARGE_COLUMNS),
+        read("expenses", "description, category, amount_cents, due_on, paid_on, created_at"),
+      ])
+    : [[], []];
+
   await supabase.rpc("log_event", { p_clinic: c, p_action: "export", p_entity: "clinics", p_entity_id: c });
 
   return jsonDownload(`agenda-do-dente-${slug(active.clinicName)}.json`, {
@@ -70,6 +78,8 @@ export async function GET() {
     feriados_desbloqueados: unlocks.data ?? [],
     pacientes: patients,
     consultas: appointments,
+    cobrancas: charges,
+    despesas: expenses,
     prontuarios: clinical
       ? { anamneses, registros: entries, receitas_e_atestados: documents, planos_de_tratamento: plans }
       : "Não incluídos: quem exportou não tem acesso aos prontuários. Peça a um dentista ou ao dono(a) do consultório.",

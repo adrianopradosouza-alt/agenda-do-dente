@@ -46,6 +46,17 @@ Agenda de pacientes para pequenos consultórios odontológicos. Vários consult�
 - **Quem vê:** o plano e os valores dele seguem as regras do prontuário. A recepção recebe só o nome da etapa e as sessões, pela função `plan_steps()`; a tabela de valores é visível para toda a equipe.
 - Sem a migração `20261229000014`, o sistema funciona como antes, sem planos.
 
+## Financeiro
+
+- **Cobranças:** o aceite do plano cria a cobrança, à vista ou em parcelas mensais. Consultas sem plano e valores avulsos são cobrados em "Nova cobrança". Planos aceitos antes desta área aparecem na ficha do paciente, com o botão para criar a cobrança.
+- **Recebimentos:** abatem as parcelas na ordem e podem ser parciais. Engano é estornado com motivo, nunca apagado. O comprovante impresso não tem valor fiscal.
+- **Plano alterado e aceito de novo:** o total é ajustado, o que foi pago não muda e o que falta é dividido outra vez. Se o novo total for menor que o pago, a diferença vira crédito, que pode ser devolvido.
+- **Plano encerrado antes do fim:** a cobrança fica "A revisar" e sai dos atrasos até o dono(a) ou administrador(a) definir o valor. O sistema sugere a soma das etapas concluídas.
+- **Despesas e resumo do mês:** entradas e saídas contam pela data do pagamento.
+- **Quem vê:** dono(a) e administrador(a), tudo. Recepção vê cobranças e recebimentos, registra pagamentos e parcela, mas não muda valores, não estorna e não vê despesas nem o resumo. Como ela precisa ler os recebimentos para trabalhar, a soma do mês fica fora das telas dela, mas não é um segredo garantido pelo banco. Dentista vê só a situação de cada paciente, sem a lista de recebimentos.
+- Paciente com pagamentos nos últimos 5 anos não pode ser excluído, só arquivado.
+- As regras estão nas funções de `20261229000015_financeiro.sql`. Sem essa migração, o sistema funciona como antes, sem o financeiro.
+
 ## Painel do administrador da plataforma (`/admin`)
 
 Para quem vende o sistema, não para o administrador de um consultório.

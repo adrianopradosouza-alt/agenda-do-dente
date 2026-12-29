@@ -6,6 +6,7 @@ import { MenuFallback, mobileBar, sidebar } from "@/components/app-shell/frame";
 import { ConfirmProvider } from "@/components/confirm";
 import { Skeleton } from "@/components/ui";
 import { isHexColor, logoUrl } from "@/lib/branding";
+import { canReceive, financeReady } from "@/lib/finance";
 import { ROLE_LABELS, isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
 
@@ -26,7 +27,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
 async function Menu() {
   const { supabase, active } = await requireClinic();
-  const [{ data: platformAdmin }, { count: pendingRequests }] = await Promise.all([
+  const [{ data: platformAdmin }, { count: pendingRequests }, finance] = await Promise.all([
     supabase.rpc("is_platform_admin"),
     supabase
       .from("booking_requests")
@@ -34,6 +35,7 @@ async function Menu() {
       .eq("clinic_id", active.clinicId)
       .eq("status", "pending")
       .gte("starts_at", new Date().toISOString()),
+    canReceive(active.role) ? financeReady(supabase) : false,
   ]);
   const warning = active.access.ok ? active.access.warning : null;
   const brand = isHexColor(active.brandColor) ? active.brandColor : "#0f766e";
@@ -43,6 +45,7 @@ async function Menu() {
     { href: "/app/pedidos", label: "Pedidos", icon: "pedidos", badge: pendingRequests ?? 0 },
     { href: "/app/lembretes", label: "Lembretes", icon: "lembretes" },
     { href: "/app/pacientes", label: "Pacientes", icon: "pacientes" },
+    ...(finance ? [{ href: "/app/financeiro", label: "Financeiro", icon: "financeiro" } satisfies NavItem] : []),
     { href: "/app/dentistas", label: "Dentistas", icon: "dentistas" },
     { href: "/app/equipe", label: "Equipe", icon: "equipe" },
   ];

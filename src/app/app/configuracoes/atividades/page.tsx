@@ -25,6 +25,9 @@ const ENTITIES: Record<string, string> = {
   rooms: "sala",
   clinic_procedures: "procedimento da tabela de valores",
   treatment_plans: "plano de tratamento",
+  charges: "cobrança",
+  charge_payments: "recebimento",
+  expenses: "despesa",
   medical_record: "prontuário",
   clinical_anamneses: "anamnese",
   clinical_entries: "registro no prontuário",
@@ -76,6 +79,16 @@ const FIELDS: Record<string, string> = {
   trial_ends_on: "fim do teste",
   paid_until: "vencimento",
   cancel_reason: "motivo do cancelamento",
+  total_cents: "valor combinado",
+  needs_review: "revisão do valor",
+  amount_cents: "valor",
+  due_on: "vencimento",
+  paid_on: "pagamento",
+  category: "categoria",
+  description: "descrição",
+  voided_at: "estorno",
+  void_reason: "motivo do estorno",
+  voided_by: "quem estornou",
 };
 
 /** Ficha e prontuário são registrados com o id do paciente. */
