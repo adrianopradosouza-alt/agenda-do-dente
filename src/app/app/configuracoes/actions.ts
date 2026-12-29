@@ -124,6 +124,49 @@ export async function deleteHoliday(form: FormData) {
   backToHolidays(form, { ok: "feriado_excluido" });
 }
 
+function backToRooms(result: { ok: string } | { erro: string }): never {
+  // "secao" faz a mensagem aparecer junto da lista de salas.
+  redirect(`${BACK}${qs({ secao: "salas", ...result })}#salas`);
+}
+
+function roomError(error: { code?: string; message?: string }): string {
+  return error.code === "23505" ? "sala_repetida" : errorCode(error);
+}
+
+export async function createRoom(form: FormData) {
+  const { supabase, active } = await requireManager();
+  const name = str(form, "nome").slice(0, 60);
+  if (!name) backToRooms({ erro: "sala_sem_nome" });
+  const { error } = await supabase.from("rooms").insert({ clinic_id: active.clinicId, name });
+  if (error) backToRooms({ erro: roomError(error) });
+  revalidatePath("/app", "layout");
+  backToRooms({ ok: "sala_salva" });
+}
+
+export async function updateRoom(form: FormData) {
+  const { supabase, active } = await requireManager();
+  const name = str(form, "nome").slice(0, 60);
+  if (!name) backToRooms({ erro: "sala_sem_nome" });
+  const { data: saved, error } = await supabase
+    .from("rooms")
+    .update({ name, active: form.get("ativa") === "on" })
+    .eq("id", str(form, "id"))
+    .eq("clinic_id", active.clinicId)
+    .select("id");
+  if (error) backToRooms({ erro: roomError(error) });
+  if (!saved?.length) backToRooms({ erro: "nao_encontrado" });
+  revalidatePath("/app", "layout");
+  backToRooms({ ok: "sala_salva" });
+}
+
+export async function deleteRoom(form: FormData) {
+  const { supabase, active } = await requireManager();
+  const { error } = await supabase.from("rooms").delete().eq("id", str(form, "id")).eq("clinic_id", active.clinicId);
+  if (error) backToRooms({ erro: errorCode(error) });
+  revalidatePath("/app", "layout");
+  backToRooms({ ok: "sala_excluida" });
+}
+
 /** Salva o caminho do logo já enviado pelo navegador para logos/<clinic_id>/. */
 export async function setLogo(path: string) {
   const { supabase, active } = await requireManager();

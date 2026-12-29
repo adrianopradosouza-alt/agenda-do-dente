@@ -7,6 +7,7 @@ import { STATUS_LABELS, type AppointmentRow, type Dentist, type WorkingHour } fr
 import { qs, sp } from "@/lib/form";
 import { HOLIDAY_COLUMNS, holidayName, type Holiday, type HolidayUnlock } from "@/lib/holidays";
 import { isManager } from "@/lib/roles";
+import { getRooms } from "@/lib/rooms";
 import { requireClinic } from "@/lib/session";
 import {
   WEEKDAYS_SHORT,
@@ -40,9 +41,10 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/app">["searc
   const date = isDateStr(sp(params.data)) ? sp(params.data)! : today;
   const view = sp(params.vista) === "semana" ? "semana" : "dia";
 
-  const [{ data: dentistsData }, { data: hoursData }] = await Promise.all([
+  const [{ data: dentistsData }, { data: hoursData }, rooms] = await Promise.all([
     supabase.from("dentists").select("*").eq("clinic_id", active.clinicId).eq("active", true).order("full_name"),
     supabase.from("working_hours").select("dentist_id, weekday, start_time, end_time").eq("clinic_id", active.clinicId),
+    getRooms(supabase, active.clinicId),
   ]);
   const dentists = (dentistsData ?? []) as Dentist[];
   const hours = (hoursData ?? []) as WorkingHour[];
@@ -75,9 +77,10 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/app">["searc
   const fromUtc = zonedToUtc(days[0], "00:00", tz).toISOString();
   const toUtc = zonedToUtc(addDays(days[days.length - 1], 1), "00:00", tz).toISOString();
 
+  const columnsToRead = "id, dentist_id, patient_id, starts_at, ends_at, status, procedure, notes, patients(full_name, phone)";
   let apptQuery = supabase
     .from("appointments")
-    .select("id, dentist_id, patient_id, starts_at, ends_at, status, procedure, notes, patients(full_name, phone)")
+    .select(rooms ? `${columnsToRead}, room_id` : columnsToRead)
     .eq("clinic_id", active.clinicId)
     .gte("starts_at", fromUtc)
     .lt("starts_at", toUtc)
@@ -113,6 +116,7 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/app">["searc
       status: a.status,
       date: dateInTz(s, tz),
       dentistId: a.dentist_id,
+      room: rooms?.find((r) => r.id === a.room_id)?.name,
     };
   };
   const gridAppts = visible.filter((a) => shown.some((d) => d.id === a.dentist_id)).map(toGrid);

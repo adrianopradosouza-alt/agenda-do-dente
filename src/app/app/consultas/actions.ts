@@ -18,6 +18,11 @@ function parseSchedule(form: FormData, tz: string) {
   return { date, time, duration, starts_at: start.toISOString(), ends_at: end.toISOString() };
 }
 
+/** O campo só existe quando o consultório tem salas. Sem ele, a sala da consulta não muda. */
+function roomFrom(form: FormData): { room_id?: string | null } {
+  return form.has("sala") ? { room_id: optStr(form, "sala") } : {};
+}
+
 export async function createAppointment(form: FormData) {
   const { supabase, user, active } = await requireClinic();
   const dentistId = str(form, "dentista");
@@ -29,6 +34,7 @@ export async function createAppointment(form: FormData) {
       hora: str(form, "hora"),
       dentista: dentistId,
       paciente: patientId,
+      sala: str(form, "sala"),
       erro,
     })}`;
   if (!patientId) redirect(back("paciente_obrigatorio"));
@@ -38,6 +44,7 @@ export async function createAppointment(form: FormData) {
     clinic_id: active.clinicId,
     dentist_id: dentistId,
     patient_id: patientId,
+    ...roomFrom(form),
     starts_at: sched.starts_at,
     ends_at: sched.ends_at,
     procedure: optStr(form, "procedimento"),
@@ -60,6 +67,7 @@ export async function updateAppointment(form: FormData) {
     .from("appointments")
     .update({
       dentist_id: str(form, "dentista"),
+      ...roomFrom(form),
       starts_at: sched.starts_at,
       ends_at: sched.ends_at,
       procedure: optStr(form, "procedimento"),

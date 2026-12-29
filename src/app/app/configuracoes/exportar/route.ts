@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { canViewClinical, odontogramReady } from "@/lib/clinical-access";
 import { ANAMNESIS_COLUMNS, DOCUMENT_COLUMNS, entryColumns, fetchAll, jsonDownload, slug } from "@/lib/export";
 import { HOLIDAY_COLUMNS } from "@/lib/holidays";
+import { getRooms } from "@/lib/rooms";
 import { isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
 
@@ -11,6 +12,9 @@ export async function GET() {
   const { supabase, active } = ctx;
   if (!isManager(active.role)) return new NextResponse("Sem permissão", { status: 403 });
   const c = active.clinicId;
+
+  const rooms = await getRooms(supabase, c);
+  const appointmentColumns = "id, dentist_id, patient_id, starts_at, ends_at, status, procedure, notes, created_at";
 
   const [clinic, members, dentists, hours, holidays, unlocks, patients, appointments] = await Promise.all([
     supabase.from("clinics").select("name, phone, address, timezone, procedures, reminder_template, created_at").eq("id", c).single(),
@@ -30,7 +34,7 @@ export async function GET() {
     fetchAll((from, to) =>
       supabase
         .from("appointments")
-        .select("id, dentist_id, patient_id, starts_at, ends_at, status, procedure, notes, created_at")
+        .select(rooms ? `${appointmentColumns}, room_id` : appointmentColumns)
         .eq("clinic_id", c)
         .order("starts_at")
         .range(from, to),
@@ -58,6 +62,7 @@ export async function GET() {
     equipe: members.data ?? [],
     dentistas: dentists.data ?? [],
     horarios: hours.data ?? [],
+    salas: rooms ?? [],
     feriados: holidays.data ?? [],
     feriados_desbloqueados: unlocks.data ?? [],
     pacientes: patients,
