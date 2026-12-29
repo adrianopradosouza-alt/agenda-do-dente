@@ -55,8 +55,10 @@ async function Menu() {
     <>
       <div className="flex min-h-16 items-center border-b border-slate-200 py-3 pl-4 pr-14 lg:pr-4">{clinic}</div>
       {memberships.length > 1 ? (
-        <form action={switchClinic} className="flex items-center gap-2 border-b border-slate-200 p-3 text-sm">
+        <form action={switchClinic} className="flex flex-wrap items-center gap-2 border-b border-slate-200 p-3 text-sm">
+          <span className="w-full text-xs font-medium text-slate-500">Trocar de consultório</span>
           <select
+            key={active.clinicId}
             name="clinic_id"
             defaultValue={active.clinicId}
             className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5"

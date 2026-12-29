@@ -9,6 +9,9 @@ export type GridAppointment = {
   patient: string;
   procedure: string | null;
   status: AppointmentStatus;
+  /** Cor e nome do dentista, quando a coluna junta vários. */
+  color?: string;
+  dentist?: string;
 };
 
 export type GridColumn = {
@@ -17,16 +20,18 @@ export type GridColumn = {
   subtitle?: string;
   highlight?: boolean;
   date: string;
-  dentistId: string;
-  color: string;
-  slotMinutes: number;
+  /** Dentista da coluna. Sem ele, a coluna junta vários e não oferece horários livres. */
+  dentistId?: string;
+  color?: string;
+  slotMinutes?: number;
   shifts: [number, number][];
   /** Feriado na data. Bloqueia a coluna, a menos que o dentista tenha desbloqueado. */
-  holiday?: { name: string; unlocked: boolean; unlockHref?: string };
+  holiday?: { name: string; unlocked: boolean; unlockedFor?: string; unlockHref?: string };
   appointments: GridAppointment[];
 };
 
 const PX_PER_MIN = 1.6;
+const DEFAULT_COLOR = "#64748b";
 const HOLIDAY_STRIPES = "repeating-linear-gradient(45deg, #fef3c7 0 8px, #f1f5f9 8px 16px)";
 
 function isBlocked(c: GridColumn): boolean {
@@ -60,14 +65,14 @@ export function AgendaGrid({
             className={`border-b border-l border-slate-200 px-3 py-2 ${c.highlight ? "bg-brand-soft" : ""}`}
           >
             <div className="flex items-center gap-2 text-sm font-semibold">
-              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: c.color }} />
+              {c.color ? <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: c.color }} /> : null}
               <span className="truncate">{c.title}</span>
             </div>
             {c.subtitle ? <div className="text-xs text-slate-500">{c.subtitle}</div> : null}
             {c.holiday ? (
               <div className="mt-1 text-xs text-amber-800">
                 <span className="font-medium">Feriado:</span> {c.holiday.name}
-                {c.holiday.unlocked ? " (desbloqueado)" : null}
+                {c.holiday.unlocked ? ` (desbloqueado${c.holiday.unlockedFor ? ` para ${c.holiday.unlockedFor}` : ""})` : null}
                 {!c.holiday.unlocked && c.holiday.unlockHref ? (
                   <Link href={c.holiday.unlockHref} className="mt-0.5 block font-semibold text-brand underline">
                     Desbloquear
@@ -93,8 +98,8 @@ export function AgendaGrid({
             {isBlocked(c) ? (
               <div className="absolute inset-0" style={{ background: HOLIDAY_STRIPES }} />
             ) : (
-              c.shifts.map(([s, e]) => (
-                <div key={s} className="absolute inset-x-0 bg-white" style={{ top: top(s), height: (e - s) * PX_PER_MIN }} />
+              c.shifts.map(([s, e], i) => (
+                <div key={i} className="absolute inset-x-0 bg-white" style={{ top: top(s), height: (e - s) * PX_PER_MIN }} />
               ))
             )}
             {hours.map((m) => (
@@ -105,28 +110,30 @@ export function AgendaGrid({
                 key={s}
                 href={`/app/consultas/nova?data=${c.date}&hora=${minutesToTime(s)}&dentista=${c.dentistId}`}
                 className="group absolute inset-x-1 flex items-center rounded px-2 text-xs text-transparent hover:bg-brand-soft hover:text-brand"
-                style={{ top: top(s) + 1, height: c.slotMinutes * PX_PER_MIN - 2 }}
+                style={{ top: top(s) + 1, height: (c.slotMinutes ?? 0) * PX_PER_MIN - 2 }}
                 aria-label={`Marcar às ${minutesToTime(s)}`}
               >
                 + {minutesToTime(s)}
               </Link>
             ))}
-            {c.appointments.map((a) => (
+            {withLanes(c.appointments).map(({ a, lane, lanes }) => (
               <Link
                 key={a.id}
                 href={`/app/consultas/${a.id}`}
-                className={`absolute inset-x-1 z-10 overflow-hidden rounded-md border-l-4 px-2 py-1 text-xs shadow-sm hover:brightness-95 ${
+                className={`absolute z-10 overflow-hidden rounded-md border-l-4 px-2 py-1 text-xs shadow-sm hover:brightness-95 ${
                   a.status === "no_show" ? "opacity-50" : ""
                 } ${a.status === "done" ? "bg-slate-100" : "bg-white"}`}
                 style={{
                   top: top(a.startMin) + 1,
                   height: Math.max((a.endMin - a.startMin) * PX_PER_MIN - 2, 18),
-                  borderLeftColor: c.color,
-                  background: a.status === "done" ? undefined : `${c.color}14`,
+                  left: `calc(${(lane / lanes) * 100}% + 4px)`,
+                  width: `calc(${100 / lanes}% - ${lanes > 1 ? 6 : 8}px)`,
+                  borderLeftColor: a.color ?? c.color ?? DEFAULT_COLOR,
+                  background: a.status === "done" ? undefined : `${a.color ?? c.color ?? DEFAULT_COLOR}14`,
                 }}
-                title={`${minutesToTime(a.startMin)}–${minutesToTime(a.endMin)} ${a.patient} (${STATUS_LABELS[a.status]})`}
+                title={`${minutesToTime(a.startMin)}–${minutesToTime(a.endMin)} ${a.patient} (${STATUS_LABELS[a.status]})${a.dentist ? ` · ${a.dentist}` : ""}`}
               >
-                <div className="truncate font-semibold text-slate-800">
+                <div className={`font-semibold text-slate-800 ${lanes > 1 ? "leading-tight" : "truncate"}`}>
                   {minutesToTime(a.startMin)} {a.patient}
                 </div>
                 <div className="truncate text-slate-600">
@@ -144,13 +151,36 @@ export function AgendaGrid({
   );
 }
 
+/** Divide a largura entre consultas no mesmo horário, para nenhuma cobrir a outra. */
+function withLanes(appointments: GridAppointment[]) {
+  const out: { a: GridAppointment; lane: number; lanes: number }[] = [];
+  let group: typeof out = [];
+  let laneEnds: number[] = [];
+  const close = () => {
+    for (const item of group) item.lanes = laneEnds.length;
+    out.push(...group);
+    group = [];
+    laneEnds = [];
+  };
+  for (const a of [...appointments].sort((x, y) => x.startMin - y.startMin)) {
+    if (laneEnds.every((end) => end <= a.startMin)) close();
+    const free = laneEnds.findIndex((end) => end <= a.startMin);
+    const lane = free === -1 ? laneEnds.length : free;
+    laneEnds[lane] = a.endMin;
+    group.push({ a, lane, lanes: 1 });
+  }
+  close();
+  return out;
+}
+
 /** Horários livres dentro do expediente, no tamanho padrão de consulta do dentista. */
 function freeSlots(c: GridColumn): number[] {
-  if (isBlocked(c)) return [];
+  const size = c.slotMinutes;
+  if (!size || !c.dentistId || isBlocked(c)) return [];
   const slots: number[] = [];
   for (const [s, e] of c.shifts) {
-    for (let m = s; m + c.slotMinutes <= e; m += c.slotMinutes) {
-      const busy = c.appointments.some((a) => a.startMin < m + c.slotMinutes && a.endMin > m);
+    for (let m = s; m + size <= e; m += size) {
+      const busy = c.appointments.some((a) => a.startMin < m + size && a.endMin > m);
       if (!busy) slots.push(m);
     }
   }
