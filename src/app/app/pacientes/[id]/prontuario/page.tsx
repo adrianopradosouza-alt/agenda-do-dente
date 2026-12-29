@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/action-form";
+import { IssuedDocuments } from "@/components/issued-documents";
 import { DentistPicker, Notice, Textarea, WriteBlocked } from "@/components/clinical";
 import { OdontogramField } from "@/components/odontogram/field";
 import { OdontogramView } from "@/components/odontogram/view";
@@ -13,10 +14,10 @@ import {
   ENTRY_KINDS,
   ageOn,
   type Anamnesis,
-  type ClinicalDocument,
   type Entry,
 } from "@/lib/clinical";
 import { odontogramReady, requireClinical, type OwnDentist } from "@/lib/clinical-access";
+import { getIssuedDocuments, type DocumentRow } from "@/lib/documents";
 import { sp } from "@/lib/form";
 import { messageFor } from "@/lib/messages";
 import { STATUS_LABEL, effectiveEntries, isDeciduous, markText, type MarkStatus } from "@/lib/odontogram";
@@ -38,7 +39,6 @@ type PastAppointment = {
   procedure: string | null;
   dentists: { full_name: string } | null;
 };
-type DocumentRow = Pick<ClinicalDocument, "id" | "kind" | "created_at" | "cancelled_at" | "dentist_name">;
 /** O que aparece na ficha histórica. "at" desempata o que aconteceu no mesmo dia. */
 type TimelineItem = { date: string; at: string } & (
   | { kind: "entry"; entry: Entry }
@@ -66,7 +66,7 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
   const today = todayInTz(tz);
   const apptParam = sp(query.consulta);
 
-  const [{ data: patient }, { data: anamneses }, { data: entriesData }, { data: docs }, { data: appt }, { data: apptsData }, odontogram, table, { data: plansData }] = await Promise.all([
+  const [{ data: patient }, { data: anamneses }, { data: entriesData }, issued, { data: appt }, { data: apptsData }, odontogram, table, { data: plansData }] = await Promise.all([
     supabase.from("patients").select("*").eq("id", id).eq("clinic_id", active.clinicId).maybeSingle(),
     supabase.from("clinical_anamneses").select("*").eq("patient_id", id).order("created_at", { ascending: false }).limit(20),
     supabase
@@ -76,12 +76,7 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
       .order("entry_date", { ascending: false })
       .order("created_at", { ascending: false })
       .limit(1000),
-    supabase
-      .from("clinical_documents")
-      .select("id, kind, created_at, cancelled_at, dentist_name")
-      .eq("patient_id", id)
-      .order("created_at", { ascending: false })
-      .limit(200),
+    getIssuedDocuments(supabase, id, tz),
     apptParam && UUID.test(apptParam)
       ? supabase.from("appointments").select("id, starts_at, procedure").eq("id", apptParam).eq("patient_id", id).maybeSingle()
       : Promise.resolve({ data: null }),
@@ -108,7 +103,6 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
   const history = (anamneses ?? []) as Anamnesis[];
   const current = history[0];
   const entries = (entriesData ?? []) as Entry[];
-  const documents = (docs ?? []) as DocumentRow[];
   const corrections = new Map<string, Entry[]>();
   for (const e of entries) {
     if (e.amends_id) corrections.set(e.amends_id, [...(corrections.get(e.amends_id) ?? []), e]);
@@ -136,7 +130,7 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
     ...closed
       .filter((a) => !recorded.has(a.id))
       .map((a) => ({ kind: "appointment" as const, date: dateInTz(new Date(a.starts_at), tz), at: a.starts_at, appt: a })),
-    ...documents.map((d) => ({ kind: "document" as const, date: dateInTz(new Date(d.created_at), tz), at: d.created_at, doc: d })),
+    ...issued.clinical.map((d) => ({ kind: "document" as const, date: dateInTz(new Date(d.created_at), tz), at: d.created_at, doc: d })),
   ].sort((a, b) => b.date.localeCompare(a.date) || Date.parse(b.at) - Date.parse(a.at));
 
   // Dias em que o paciente foi atendido: consultas atendidas e registros de atendimento.
@@ -213,6 +207,8 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
           </div>
         ))}
       </dl>
+
+      <IssuedDocuments documents={issued.all} wide />
 
       {table ? (
         <Card className="space-y-3">
@@ -429,35 +425,6 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
                 </div>
               </details>
             ) : null}
-          </Card>
-
-          <Card>
-            <h2 className="mb-3 font-semibold">Receitas e atestados</h2>
-            {documents.length === 0 ? (
-              <p className="text-sm text-slate-500">Nenhum documento emitido.</p>
-            ) : (
-              <ul className="space-y-2">
-                {documents.map((d) => (
-                  <li key={d.id}>
-                    <Link
-                      href={`/app/documentos/${d.id}`}
-                      prefetch={false}
-                      className="block rounded-lg border border-slate-200 p-3 text-sm hover:bg-slate-50"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-medium">{DOCUMENT_KINDS[d.kind]}</span>
-                        {d.cancelled_at ? (
-                          <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">Cancelado</span>
-                        ) : null}
-                      </div>
-                      <div className="text-slate-500">
-                        {formatDateBR(dateInTz(new Date(d.created_at), tz))} · {d.dentist_name}
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
           </Card>
         </div>
       </div>

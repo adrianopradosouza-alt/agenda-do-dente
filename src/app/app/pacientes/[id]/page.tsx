@@ -2,8 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ConfirmForm } from "@/components/confirm";
+import { IssuedDocuments } from "@/components/issued-documents";
 import { Alert, Button, ButtonLink, Card, Skeleton } from "@/components/ui";
 import { STATUS_BADGE, STATUS_LABELS, whatsappLink, type AppointmentStatus } from "@/lib/agenda";
+import { getIssuedDocuments } from "@/lib/documents";
 import { sp } from "@/lib/form";
 import { messageFor } from "@/lib/messages";
 import { requireClinic } from "@/lib/session";
@@ -47,6 +49,8 @@ async function Detail({ params, searchParams }: PageProps<"/app/pacientes/[id]">
     canViewClinical(ctx),
   ]);
   if (!patient) notFound();
+  // Quem não vê o prontuário (recepção, por exemplo) também não vê os documentos.
+  const issued = clinical ? await getIssuedDocuments(supabase, id, tz) : null;
   // Registro de acesso à ficha (LGPD: rastreabilidade).
   await supabase.rpc("log_event", { p_clinic: active.clinicId, p_action: "view", p_entity: "patients", p_entity_id: id });
   const manager = isManager(active.role);
@@ -131,35 +135,38 @@ async function Detail({ params, searchParams }: PageProps<"/app/pacientes/[id]">
         </Card>
       </div>
 
-      <Card className="h-fit">
-        <h2 className="mb-3 font-semibold">Consultas</h2>
-        {appointments && appointments.length > 0 ? (
-          <ul className="space-y-2">
-            {appointments.map((a) => {
-              const start = new Date(a.starts_at);
-              const status = a.status as AppointmentStatus;
-              const dentist = a.dentists as unknown as { full_name: string } | null;
-              return (
-                <li key={a.id}>
-                  <Link href={`/app/consultas/${a.id}`} className="block rounded-lg border border-slate-200 p-3 text-sm hover:bg-slate-50">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium">
-                        {formatDateBR(dateInTz(start, tz))} às {timeInTz(start, tz)}
-                      </span>
-                      <span className={`rounded-full px-2 py-0.5 text-xs ${STATUS_BADGE[status]}`}>{STATUS_LABELS[status]}</span>
-                    </div>
-                    <div className="text-slate-500">
-                      {[dentist?.full_name, a.procedure].filter(Boolean).join(" · ")}
-                    </div>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <p className="text-sm text-slate-500">Nenhuma consulta ainda.</p>
-        )}
-      </Card>
+      <div className="space-y-6">
+        {issued ? <IssuedDocuments documents={issued.all} /> : null}
+        <Card className="h-fit">
+          <h2 className="mb-3 font-semibold">Consultas</h2>
+          {appointments && appointments.length > 0 ? (
+            <ul className="space-y-2">
+              {appointments.map((a) => {
+                const start = new Date(a.starts_at);
+                const status = a.status as AppointmentStatus;
+                const dentist = a.dentists as unknown as { full_name: string } | null;
+                return (
+                  <li key={a.id}>
+                    <Link href={`/app/consultas/${a.id}`} className="block rounded-lg border border-slate-200 p-3 text-sm hover:bg-slate-50">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-medium">
+                          {formatDateBR(dateInTz(start, tz))} às {timeInTz(start, tz)}
+                        </span>
+                        <span className={`rounded-full px-2 py-0.5 text-xs ${STATUS_BADGE[status]}`}>{STATUS_LABELS[status]}</span>
+                      </div>
+                      <div className="text-slate-500">
+                        {[dentist?.full_name, a.procedure].filter(Boolean).join(" · ")}
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="text-sm text-slate-500">Nenhuma consulta ainda.</p>
+          )}
+        </Card>
+      </div>
     </div>
   );
 }
