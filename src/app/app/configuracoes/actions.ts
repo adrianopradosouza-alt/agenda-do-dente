@@ -1,6 +1,5 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { normalizePhone } from "@/lib/agenda";
@@ -9,7 +8,7 @@ import { TIMEZONES, isHexColor } from "@/lib/branding";
 import { optStr, qs, str } from "@/lib/form";
 import { errorCode } from "@/lib/messages";
 import { isManager } from "@/lib/roles";
-import { ACTIVE_CLINIC_COOKIE, requireClinic } from "@/lib/session";
+import { requireClinic } from "@/lib/session";
 import { isDateStr } from "@/lib/time";
 
 const BACK = "/app/configuracoes";
@@ -25,10 +24,17 @@ function done(ok: string) {
   redirect(`${BACK}?ok=${ok}`);
 }
 
-export async function updateClinic(form: FormData) {
+export async function updateClinicName(form: FormData) {
   const { supabase, active } = await requireManager();
   const name = str(form, "name");
   if (name.length < 2) redirect(`${BACK}?erro=campos_obrigatorios`);
+  const { error } = await supabase.from("clinics").update({ name }).eq("id", active.clinicId);
+  if (error) redirect(`${BACK}?erro=${errorCode(error)}`);
+  done("nome");
+}
+
+export async function updateClinic(form: FormData) {
+  const { supabase, active } = await requireManager();
   const color = str(form, "brand_color");
   const timezone = str(form, "timezone");
   const procedures = str(form, "procedures")
@@ -40,7 +46,6 @@ export async function updateClinic(form: FormData) {
   const { error } = await supabase
     .from("clinics")
     .update({
-      name,
       phone: normalizePhone(optStr(form, "phone")),
       address: optStr(form, "address"),
       brand_color: isHexColor(color) ? color.toLowerCase() : "#0f766e",
@@ -198,7 +203,6 @@ export async function deleteClinic(form: FormData) {
   if (active.logoPath) await supabase.storage.from("logos").remove([active.logoPath]);
   const { error } = await supabase.rpc("delete_clinic", { p_clinic: active.clinicId, p_confirm_name: confirm });
   if (error) redirect(`${BACK}?erro=${errorCode(error)}`);
-  (await cookies()).delete(ACTIVE_CLINIC_COOKIE);
   revalidatePath("/", "layout");
   redirect("/app");
 }

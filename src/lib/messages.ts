@@ -12,6 +12,8 @@ const MESSAGES: Record<string, string> = {
   invite_already_used: "Este convite já foi usado.",
   invite_expired: "Este convite expirou. Peça um novo ao consultório.",
   invite_email_mismatch: "Este convite foi enviado para outro e-mail. Entre com o e-mail convidado.",
+  ja_tem_consultorio:
+    "Sua conta já está ligada a um consultório. Para entrar em outro, peça um convite para um e-mail diferente.",
   cannot_remove_owner: "O dono do consultório não pode ser removido.",
   cannot_change_owner_role: "O papel do dono não pode ser alterado.",
   not_allowed: "Você não tem permissão para isso.",

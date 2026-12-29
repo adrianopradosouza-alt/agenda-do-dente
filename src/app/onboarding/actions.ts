@@ -1,13 +1,14 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { errorCode } from "@/lib/messages";
-import { ACTIVE_CLINIC_COOKIE } from "@/lib/session";
+import { getMemberships } from "@/lib/session";
 import { DEFAULT_HOURS } from "@/lib/agenda";
 
 export async function createClinic(form: FormData) {
+  // Cada usuário tem um único consultório.
+  if ((await getMemberships()).length > 0) redirect("/app");
   const clinicName = String(form.get("clinic_name") ?? "").trim();
   const fullName = String(form.get("full_name") ?? "").trim();
   if (clinicName.length < 2 || !fullName) redirect("/onboarding?erro=campos_obrigatorios");
@@ -36,11 +37,5 @@ export async function createClinic(form: FormData) {
     }
   }
 
-  (await cookies()).set(ACTIVE_CLINIC_COOKIE, clinicId, {
-    path: "/",
-    sameSite: "lax",
-    httpOnly: true,
-    maxAge: 60 * 60 * 24 * 365,
-  });
   redirect("/app");
 }

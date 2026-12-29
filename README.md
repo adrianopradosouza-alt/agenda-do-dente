@@ -9,7 +9,7 @@ Agenda de pacientes para pequenos consultórios odontológicos. Vários consult�
 - Cadastro e login por e-mail e senha, com confirmação de e-mail.
 - Cadastro do consultório: quem cria vira **dono(a)**.
 - Equipe: convites por link (enviado por WhatsApp ou e-mail, sem custo), papéis **Administrador(a)**, **Dentista** e **Recepção**, troca de papel e remoção.
-- Um usuário pode participar de mais de um consultório e alternar entre eles.
+- Cada usuário tem um único consultório.
 - Edição dos dados do consultório.
 
 ## Agenda (passo 2)
@@ -71,7 +71,7 @@ Os arquivos de `supabase/tests/` verificam o isolamento entre consultórios e as
 ## Estrutura
 
 - `src/proxy.ts`: renova a sessão e protege `/app` e `/onboarding`.
-- `src/lib/session.ts`: usuário logado, consultórios dele e consultório ativo.
+- `src/lib/session.ts`: usuário logado e o consultório dele.
 - `src/app/(auth)`: entrar e cadastro.
 - `src/app/onboarding`: criação do consultório.
 - `src/app/app`: área logada (painel, equipe, consultório).
