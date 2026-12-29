@@ -16,7 +16,7 @@ Agenda de pacientes para pequenos consultórios odontológicos. Vários consult�
 
 - Pacientes: cadastro, busca por nome ou telefone, histórico de consultas, arquivamento.
 - Dentistas: cor, duração padrão da consulta e horário de atendimento semanal (até 2 turnos por dia). O dentista com login ligado ao cadastro define o próprio horário; dono e administrador alteram o de todos.
-- Agenda por dia (uma coluna por dentista) e por semana (um dentista), clicando num horário livre para marcar.
+- Agenda por dia (uma coluna por dentista) e por semana, com filtro para ver todos os dentistas ou só um. Clicar num horário livre marca a consulta (na semana, com um dentista escolhido).
 - Feriados: os nacionais já vêm prontos e os locais são cadastrados em Configurações, todos editáveis. A data fica bloqueada para todos os dentistas e no agendamento online; cada dentista pode desbloquear a própria agenda em Dentistas > Desbloquear feriado (dono e administrador, a de qualquer um).
 - Consultas: marcar, remarcar, confirmar, atendida, falta, cancelar. O banco impede duas consultas no mesmo horário para o mesmo dentista.
 - Toda alteração feita no sistema abre uma janela de confirmação antes de gravar (`src/components/confirm.tsx`). Formulários novos da área logada devem usar `ConfirmForm` ou `ActionForm`.

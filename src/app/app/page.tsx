@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { DentistFilter } from "@/components/agenda/dentist-filter";
 import { AgendaGrid, type GridColumn } from "@/components/agenda/grid";
 import { Button, ButtonLink, Card, Skeleton } from "@/components/ui";
 import { STATUS_LABELS, type AppointmentRow, type Dentist, type WorkingHour } from "@/lib/agenda";
@@ -63,10 +64,11 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/app">["searc
     );
   }
 
-  // Na semana, mostra um dentista (o escolhido, o próprio usuário se for dentista, ou o primeiro).
-  const ownDentist = dentists.find((d) => d.user_id === user.id);
-  const weekDentist =
-    dentists.find((d) => d.id === sp(params.dentista)) ?? ownDentist ?? dentists[0];
+  // Sem escolha (ou com um dentista que não existe mais), mostra todos.
+  const chosen = dentists.find((d) => d.id === sp(params.dentista));
+  const shown = chosen ? [chosen] : dentists;
+  // Com um só dentista na tela, a semana permite marcar clicando no horário livre.
+  const single = shown.length === 1 ? shown[0] : undefined;
 
   const rangeStart = view === "semana" ? startOfWeek(date) : date;
   const days = view === "semana" ? Array.from({ length: 7 }, (_, i) => addDays(rangeStart, i)) : [date];
@@ -80,7 +82,7 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/app">["searc
     .gte("starts_at", fromUtc)
     .lt("starts_at", toUtc)
     .order("starts_at");
-  if (view === "semana") apptQuery = apptQuery.eq("dentist_id", weekDentist.id);
+  if (chosen) apptQuery = apptQuery.eq("dentist_id", chosen.id);
   const [{ data: apptData }, { data: holidayData }, { data: unlockData }] = await Promise.all([
     apptQuery,
     supabase.from("holidays").select(HOLIDAY_COLUMNS).eq("clinic_id", active.clinicId).limit(1000),
@@ -113,7 +115,7 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/app">["searc
       dentistId: a.dentist_id,
     };
   };
-  const gridAppts = visible.map(toGrid);
+  const gridAppts = visible.filter((a) => shown.some((d) => d.id === a.dentist_id)).map(toGrid);
   const shiftsFor = (dentistId: string, d: string): [number, number][] =>
     hours
       .filter((h) => h.dentist_id === dentistId && h.weekday === weekdayOf(d))
@@ -130,33 +132,49 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/app">["searc
     };
   };
 
+  // Coluna de um dia com vários dentistas juntos: cada consulta leva a cor e o nome de quem atende.
+  const sharedDay = (d: string): Omit<GridColumn, "key" | "title" | "highlight"> => {
+    const name = holidayName(holidays, d);
+    const working = name ? shown.filter((x) => unlocks.some((u) => u.dentist_id === x.id && u.day === d)) : shown;
+    return {
+      date: d,
+      shifts: working.flatMap((x) => shiftsFor(x.id, d)),
+      holiday: name
+        ? {
+            name,
+            unlocked: working.length > 0,
+            unlockedFor: working.length < shown.length ? working.map((x) => x.full_name).join(", ") : undefined,
+          }
+        : undefined,
+      appointments: gridAppts
+        .filter((a) => a.date === d)
+        .map((a) => {
+          const dentist = shown.find((x) => x.id === a.dentistId);
+          return { ...a, color: dentist?.color, dentist: dentist?.full_name };
+        }),
+    };
+  };
+  const singleDay = (dentist: Dentist, d: string): Omit<GridColumn, "key" | "title" | "highlight"> => ({
+    date: d,
+    dentistId: dentist.id,
+    color: dentist.color,
+    slotMinutes: dentist.slot_minutes,
+    shifts: shiftsFor(dentist.id, d),
+    holiday: holidayFor(dentist, d),
+    appointments: gridAppts.filter((a) => a.dentistId === dentist.id && a.date === d),
+  });
+
   let columns: GridColumn[];
   if (view === "dia") {
-    columns = dentists.map((d) => ({
-      key: d.id,
-      title: d.full_name,
-      date,
-      dentistId: d.id,
-      color: d.color,
-      slotMinutes: d.slot_minutes,
-      shifts: shiftsFor(d.id, date),
-      holiday: holidayFor(d, date),
-      appointments: gridAppts.filter((a) => a.dentistId === d.id),
-    }));
+    columns = shown.map((d) => ({ key: d.id, title: d.full_name, ...singleDay(d, date) }));
   } else {
     columns = days
-      .filter((d) => weekdayOf(d) !== 0 || shiftsFor(weekDentist.id, d).length > 0 || gridAppts.some((a) => a.date === d))
+      .filter((d) => weekdayOf(d) !== 0 || shown.some((x) => shiftsFor(x.id, d).length > 0) || gridAppts.some((a) => a.date === d))
       .map((d) => ({
         key: d,
         title: `${WEEKDAYS_SHORT[weekdayOf(d)]} ${formatDateShort(d)}`,
         highlight: d === today,
-        date: d,
-        dentistId: weekDentist.id,
-        color: weekDentist.color,
-        slotMinutes: weekDentist.slot_minutes,
-        shifts: shiftsFor(weekDentist.id, d),
-        holiday: holidayFor(weekDentist, d),
-        appointments: gridAppts.filter((a) => a.date === d),
+        ...(single ? singleDay(single, d) : sharedDay(d)),
       }));
   }
 
@@ -166,7 +184,7 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/app">["searc
   const now = new Date();
 
   const step = view === "semana" ? 7 : 1;
-  const base = { vista: view === "semana" ? "semana" : null, dentista: view === "semana" ? weekDentist.id : null };
+  const base = { vista: view === "semana" ? "semana" : null, dentista: chosen?.id ?? null };
   const link = (d: string, extra: Record<string, string | null> = {}) => `/app${qs({ ...base, data: d, ...extra })}`;
   const title =
     view === "dia"
@@ -180,7 +198,7 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/app">["searc
           <p className="text-sm text-slate-500">{active.clinicName}</p>
           <h1 className="text-xl font-bold">{title}</h1>
         </div>
-        <ButtonLink href={`/app/consultas/nova${qs({ data: date, dentista: view === "semana" ? weekDentist.id : null })}`}>
+        <ButtonLink href={`/app/consultas/nova${qs({ data: date, dentista: chosen?.id ?? null })}`}>
           Nova consulta
         </ButtonLink>
       </div>
@@ -197,26 +215,18 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/app">["searc
             ›
           </Link>
         </div>
-        <form className="flex items-center gap-2">
+        <form className="flex min-w-0 flex-wrap items-center gap-2">
           {view === "semana" ? <input type="hidden" name="vista" value="semana" /> : null}
-          {view === "semana" ? (
-            <select name="dentista" defaultValue={weekDentist.id} aria-label="Dentista" className="rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm">
-              {dentists.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.full_name}
-                </option>
-              ))}
-            </select>
-          ) : null}
-          <input type="date" name="data" defaultValue={date} aria-label="Data" className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm" />
+          <DentistFilter dentists={dentists.map((d) => ({ id: d.id, name: d.full_name }))} selected={chosen?.id ?? ""} />
+          <input key={date} type="date" name="data" defaultValue={date} aria-label="Data" className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm" />
           <Button variant="secondary">Ir</Button>
         </form>
         <div className="ml-auto flex overflow-hidden rounded-lg border border-slate-300 bg-white text-sm">
-          <Link href={`/app${qs({ data: date })}`} className={`px-3 py-2 ${view === "dia" ? "bg-brand text-white" : "hover:bg-slate-50"}`}>
+          <Link href={link(date, { vista: null })} className={`px-3 py-2 ${view === "dia" ? "bg-brand text-white" : "hover:bg-slate-50"}`}>
             Dia
           </Link>
           <Link
-            href={`/app${qs({ data: date, vista: "semana", dentista: weekDentist.id })}`}
+            href={link(date, { vista: "semana" })}
             className={`px-3 py-2 ${view === "semana" ? "bg-brand text-white" : "hover:bg-slate-50"}`}
           >
             Semana
@@ -224,9 +234,23 @@ async function Agenda({ searchParams }: { searchParams: PageProps<"/app">["searc
         </div>
       </div>
 
+      {view === "semana" && !single ? (
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-700" aria-label="Cores dos dentistas">
+          {shown.map((d) => (
+            <li key={d.id} className="flex items-center gap-2">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: d.color }} />
+              {d.full_name}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
       <AgendaGrid columns={columns} startMin={startMin} endMin={endMin} nowMin={{ date: today, min: minutesInTz(now, tz) }} />
       <p className="text-xs text-slate-500">
-        Clique num horário livre para marcar. Áreas em cinza estão fora do horário de atendimento, e as listradas são
+        {view === "semana" && !single
+          ? "Para marcar clicando num horário livre, escolha um dentista ou use a visão de dia."
+          : "Clique num horário livre para marcar."}{" "}
+        Áreas em cinza estão fora do horário de atendimento, e as listradas são
         feriados bloqueados.
       </p>
 
