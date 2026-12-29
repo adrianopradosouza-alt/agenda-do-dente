@@ -1,12 +1,9 @@
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import type { MemberRole } from "@/lib/roles";
 import { accessFor, type Access, type PlanStatus } from "@/lib/billing";
 import { todayInTz } from "@/lib/time";
-
-export const ACTIVE_CLINIC_COOKIE = "consultorio_ativo";
 
 export type Membership = {
   clinicId: string;
@@ -69,7 +66,7 @@ export async function getMemberships(): Promise<Membership[]> {
 
 /**
  * Consultório do usuário. Cada um usa um só, sem opção de trocar. Para contas antigas que
- * participam de mais de um, vale o que estava aberto (cookie) ou, sem ele, o primeiro.
+ * participam de mais de um, vale sempre o mais antigo, igual em qualquer aparelho.
  * Sem consultório, manda para o onboarding.
  */
 export async function requireClinic() {
@@ -82,7 +79,5 @@ export async function requireClinic() {
 
 /** Consultório do usuário, mesmo suspenso (para a tela de suspensão), ou null se não tem. */
 export async function getActiveClinic(): Promise<Membership | null> {
-  const memberships = await getMemberships();
-  const chosen = (await cookies()).get(ACTIVE_CLINIC_COOKIE)?.value;
-  return memberships.find((m) => m.clinicId === chosen) ?? memberships[0] ?? null;
+  return (await getMemberships())[0] ?? null;
 }

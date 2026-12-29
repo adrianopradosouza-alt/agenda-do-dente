@@ -1,10 +1,9 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { errorCode } from "@/lib/messages";
-import { ACTIVE_CLINIC_COOKIE, getMemberships } from "@/lib/session";
+import { getMemberships } from "@/lib/session";
 import { DEFAULT_HOURS } from "@/lib/agenda";
 
 export async function createClinic(form: FormData) {
@@ -38,11 +37,5 @@ export async function createClinic(form: FormData) {
     }
   }
 
-  (await cookies()).set(ACTIVE_CLINIC_COOKIE, clinicId, {
-    path: "/",
-    sameSite: "lax",
-    httpOnly: true,
-    maxAge: 60 * 60 * 24 * 365,
-  });
   redirect("/app");
 }

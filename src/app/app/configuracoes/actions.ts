@@ -1,6 +1,5 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { normalizePhone } from "@/lib/agenda";
@@ -9,7 +8,7 @@ import { TIMEZONES, isHexColor } from "@/lib/branding";
 import { optStr, qs, str } from "@/lib/form";
 import { errorCode } from "@/lib/messages";
 import { isManager } from "@/lib/roles";
-import { ACTIVE_CLINIC_COOKIE, requireClinic } from "@/lib/session";
+import { requireClinic } from "@/lib/session";
 import { isDateStr } from "@/lib/time";
 
 const BACK = "/app/configuracoes";
@@ -161,7 +160,6 @@ export async function deleteClinic(form: FormData) {
   if (active.logoPath) await supabase.storage.from("logos").remove([active.logoPath]);
   const { error } = await supabase.rpc("delete_clinic", { p_clinic: active.clinicId, p_confirm_name: confirm });
   if (error) redirect(`${BACK}?erro=${errorCode(error)}`);
-  (await cookies()).delete(ACTIVE_CLINIC_COOKIE);
   revalidatePath("/", "layout");
   redirect("/app");
 }
