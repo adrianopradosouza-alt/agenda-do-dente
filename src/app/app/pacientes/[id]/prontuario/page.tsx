@@ -20,6 +20,8 @@ import { odontogramReady, requireClinical, type OwnDentist } from "@/lib/clinica
 import { sp } from "@/lib/form";
 import { messageFor } from "@/lib/messages";
 import { STATUS_LABEL, effectiveEntries, isDeciduous, markText, type MarkStatus } from "@/lib/odontogram";
+import { formatCents } from "@/lib/money";
+import { PLAN_BADGE, activeItems, getProcedures, planStatusLabel, planTotal, progressText, type Plan, type PlanItem } from "@/lib/plans";
 import { dateInTz, formatDateBR, timeInTz, todayInTz } from "@/lib/time";
 import type { Patient } from "../../fields";
 import { saveAnamnesis, saveEntry } from "./actions";
@@ -64,7 +66,7 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
   const today = todayInTz(tz);
   const apptParam = sp(query.consulta);
 
-  const [{ data: patient }, { data: anamneses }, { data: entriesData }, { data: docs }, { data: appt }, { data: apptsData }, odontogram] = await Promise.all([
+  const [{ data: patient }, { data: anamneses }, { data: entriesData }, { data: docs }, { data: appt }, { data: apptsData }, odontogram, table, { data: plansData }] = await Promise.all([
     supabase.from("patients").select("*").eq("id", id).eq("clinic_id", active.clinicId).maybeSingle(),
     supabase.from("clinical_anamneses").select("*").eq("patient_id", id).order("created_at", { ascending: false }).limit(20),
     supabase
@@ -91,6 +93,8 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
       .order("starts_at", { ascending: false })
       .limit(1000),
     odontogramReady(supabase),
+    getProcedures(supabase, active.clinicId),
+    supabase.from("treatment_plans").select("*, treatment_plan_items(*)").eq("patient_id", id).order("created_at", { ascending: false }).limit(50),
   ]);
   if (!patient) notFound();
   await supabase.rpc("log_event", {
@@ -110,6 +114,13 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
     if (e.amends_id) corrections.set(e.amends_id, [...(corrections.get(e.amends_id) ?? []), e]);
   }
   const appointments = (apptsData ?? []) as unknown as PastAppointment[];
+  // Sem o SQL do plano de tratamento, "table" é null e a tela fica como antes.
+  const plans = ((plansData ?? []) as (Plan & { treatment_plan_items: PlanItem[] })[]).map((plan) => ({
+    plan,
+    items: activeItems(plan.treatment_plan_items),
+  }));
+  // Consultas ainda por fazer: se a conclusão foi desfeita, o registro dela não conta como atendimento.
+  const waiting = new Set(appointments.filter((a) => a.status !== "done").map((a) => a.id));
   const effective = effectiveEntries(entries);
   const records = effective
     .filter((e) => e.teeth?.length)
@@ -132,7 +143,7 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
   const visits = [
     ...new Set([
       ...appointments.filter((a) => a.status === "done").map((a) => dateInTz(new Date(a.starts_at), tz)),
-      ...effective.filter((e) => e.kind === "evolution").map((e) => e.entry_date),
+      ...effective.filter((e) => e.kind === "evolution" && !(e.amends_id && e.appointment_id && waiting.has(e.appointment_id))).map((e) => e.entry_date),
     ]),
   ].sort();
   const next = appointments.filter((a) => (a.status === "scheduled" || a.status === "confirmed") && dateInTz(new Date(a.starts_at), tz) >= today).at(-1);
@@ -171,6 +182,11 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
           </ButtonLink>
           {!blocked ? (
             <>
+              {table ? (
+                <ButtonLink href={`${base}/planos/novo`} variant="secondary">
+                  Novo plano
+                </ButtonLink>
+              ) : null}
               <ButtonLink href={`${base}/atestado`} variant="secondary">
                 Novo atestado
               </ButtonLink>
@@ -198,6 +214,36 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
         ))}
       </dl>
 
+      {table ? (
+        <Card className="space-y-3">
+          <h2 className="font-semibold">Plano de tratamento</h2>
+          {plans.length === 0 ? (
+            <p className="text-sm text-slate-500">
+              Nenhum plano ainda.{blocked ? "" : " Depois da avaliação, monte o plano com as etapas e os valores."}
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {plans.map(({ plan, items }) => (
+                <li key={plan.id}>
+                  <Link
+                    href={`${base}/planos/${plan.id}`}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-4 py-3 text-sm hover:bg-slate-50"
+                  >
+                    <span>
+                      <span className="font-medium">{progressText(items)}</span>
+                      <span className="block text-slate-500">
+                        {formatDateBR(dateInTz(new Date(plan.created_at), tz))} · {plan.dentist_name} · {formatCents(planTotal(plan, items))}
+                      </span>
+                    </span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${PLAN_BADGE[plan.status]}`}>{planStatusLabel(plan)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      ) : null}
+
       {odontogram ? (
         <Card>
           <h2 className="mb-4 font-semibold">Odontograma</h2>
@@ -223,7 +269,10 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
                 <DentistPicker dentists={dentists} />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Select label="Tipo" name="kind" defaultValue="evolution">
-                    {Object.entries(ENTRY_KINDS).map(([k, label]) => (
+                    {Object.entries(ENTRY_KINDS)
+                      // Com a tela própria do plano, ele não é mais escrito como texto solto.
+                      .filter(([k]) => !(table && k === "plan"))
+                      .map(([k, label]) => (
                       <option key={k} value={k}>
                         {label}
                       </option>

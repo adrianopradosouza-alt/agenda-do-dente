@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ANAMNESIS_COLUMNS, DOCUMENT_COLUMNS, entryColumns, fetchAll, jsonDownload, slug } from "@/lib/export";
+import { ANAMNESIS_COLUMNS, DOCUMENT_COLUMNS, PLAN_COLUMNS, entryColumns, fetchAll, jsonDownload, slug } from "@/lib/export";
 import { canViewClinical, odontogramReady } from "@/lib/clinical-access";
+import { getProcedures } from "@/lib/plans";
 import { requireClinic } from "@/lib/session";
 
 /** Exporta todos os dados de um paciente (pedido de acesso/portabilidade). */
@@ -36,13 +37,15 @@ export async function GET(_req: NextRequest, route: RouteContext<"/app/pacientes
         .order("id")
         .range(from, to),
     );
-  const [anamneses, entries, documents] = clinical
+  const table = await getProcedures(supabase, active.clinicId);
+  const [anamneses, entries, documents, plans] = clinical
     ? await Promise.all([
         read("clinical_anamneses", ANAMNESIS_COLUMNS),
         read("clinical_entries", entryColumns(await odontogramReady(supabase))),
         read("clinical_documents", DOCUMENT_COLUMNS),
+        table ? read("treatment_plans", PLAN_COLUMNS) : [],
       ])
-    : [[], [], []];
+    : [[], [], [], []];
 
   await supabase.rpc("log_event", { p_clinic: active.clinicId, p_action: "export", p_entity: "patients", p_entity_id: id });
 
@@ -60,7 +63,7 @@ export async function GET(_req: NextRequest, route: RouteContext<"/app/pacientes
       registrada_em: a.created_at,
     })),
     prontuario: clinical
-      ? { anamneses, registros: entries, receitas_e_atestados: documents }
+      ? { anamneses, registros: entries, receitas_e_atestados: documents, planos_de_tratamento: plans }
       : "Não incluído: quem exportou não tem acesso ao prontuário. Peça a um dentista ou ao dono(a) do consultório.",
   });
 }

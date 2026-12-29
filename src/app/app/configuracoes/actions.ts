@@ -2,11 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import type { ActionResult } from "@/components/action-form";
 import { normalizePhone } from "@/lib/agenda";
 import { MAX_DAYS_OPTIONS, NOTICE_OPTIONS, SLUG_RE, slugify } from "@/lib/booking";
 import { TIMEZONES, isHexColor } from "@/lib/branding";
 import { optStr, qs, str } from "@/lib/form";
-import { errorCode } from "@/lib/messages";
+import { errorCode, messageFor } from "@/lib/messages";
+import { parseCents } from "@/lib/money";
+import { TREATMENTS } from "@/lib/odontogram";
 import { isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
 import { isDateStr } from "@/lib/time";
@@ -51,7 +54,8 @@ export async function updateClinic(form: FormData) {
       brand_color: isHexColor(color) ? color.toLowerCase() : "#0f766e",
       timezone: TIMEZONES.some((t) => t.id === timezone) ? timezone : "America/Sao_Paulo",
       reminder_template: optStr(form, "reminder_template"),
-      procedures: [...new Set(procedures)],
+      // O campo sai da tela quando a tabela de valores assume a lista.
+      ...(form.has("procedures") ? { procedures: [...new Set(procedures)] } : {}),
     })
     .eq("id", active.clinicId);
   if (error) redirect(`${BACK}?erro=${errorCode(error)}`);
@@ -170,6 +174,54 @@ export async function deleteRoom(form: FormData) {
   if (error) backToRooms({ erro: errorCode(error) });
   revalidatePath("/app", "layout");
   backToRooms({ ok: "sala_excluida" });
+}
+
+/** Tabela de procedimentos e valores: grava todas as linhas de uma vez. */
+export async function saveProcedures(form: FormData): Promise<ActionResult> {
+  const { supabase, active } = await requireManager();
+  const fail = (code: string) => ({ error: messageFor(code)! });
+  let rows: { id: string; name: string; price: string; treatment: string }[];
+  let removed: string[];
+  try {
+    rows = JSON.parse(str(form, "linhas"));
+    removed = JSON.parse(str(form, "excluidos"));
+    if (!Array.isArray(rows) || !Array.isArray(removed) || rows.length > 500) return fail("erro");
+  } catch {
+    return fail("erro");
+  }
+  const values = [];
+  const names = new Set<string>();
+  for (const r of rows) {
+    const name = String(r.name ?? "").trim().slice(0, 120);
+    const price = String(r.price ?? "").trim();
+    const cents = price ? parseCents(price) : null;
+    if (!name) return fail("procedimento_sem_nome");
+    if (names.has(name.toLowerCase())) return fail("procedimento_repetido");
+    if (price && (cents === null || cents > 100_000_000)) return fail("valor_invalido");
+    names.add(name.toLowerCase());
+    values.push({
+      id: String(r.id),
+      clinic_id: active.clinicId,
+      name,
+      price_cents: cents,
+      treatment: Object.hasOwn(TREATMENTS, r.treatment) ? r.treatment : null,
+    });
+  }
+  // Exclui antes, para um nome excluído poder ser usado em outra linha.
+  if (removed.length) {
+    const { error } = await supabase
+      .from("clinic_procedures")
+      .delete()
+      .eq("clinic_id", active.clinicId)
+      .in("id", removed.map(String));
+    if (error) return fail(errorCode(error));
+  }
+  if (values.length) {
+    const { error } = await supabase.from("clinic_procedures").upsert(values, { onConflict: "id" });
+    if (error) return fail(error.code === "23505" ? "procedimento_repetido" : errorCode(error));
+  }
+  revalidatePath("/app", "layout");
+  redirect(`${BACK}?secao=procedimentos&ok=tabela#procedimentos-e-valores`);
 }
 
 /** Salva o caminho do logo já enviado pelo navegador para logos/<clinic_id>/. */

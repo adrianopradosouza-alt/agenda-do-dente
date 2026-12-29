@@ -34,6 +34,17 @@ Agenda de pacientes para pequenos consultórios odontológicos. Vários consult�
 - **Guarda:** paciente com prontuário não pode ser excluído antes de 20 anos do último registro (Lei 13.787/2018).
 - O sistema não assina documentos: imprima e assine à mão, ou assine o PDF com certificado ICP-Brasil.
 
+## Plano de tratamento
+
+- **Tabela de procedimentos e valores:** em Configurações, com o tratamento que cada um marca no odontograma. Mudar um valor não altera planos já montados.
+- **Montagem:** no prontuário, "Novo plano". O dentista escolhe procedimento e dentes, ajusta valor, sessões, ordem e desconto, e o total soma na tela.
+- **Documento:** lista as etapas e mostra só o valor total, com espaço para as assinaturas.
+- **Aceite:** guarda uma versão fixa em `treatment_plan_versions`, entra na ficha e marca os dentes "a tratar". Mudar etapas, dentes ou valores pede novo aceite; as versões anteriores continuam guardadas.
+- **Agendamento:** toda consulta nova aponta para uma etapa aceita ou tem o motivo de não ter plano (avaliação, urgência, retorno ou outro).
+- **Conclusão:** `conclude_appointment()` atualiza consulta, ficha, odontograma e plano de uma vez. "Desfazer conclusão" gera uma correção na ficha, sem apagar o registro.
+- **Quem vê:** o plano e os valores dele seguem as regras do prontuário. A recepção recebe só o nome da etapa e as sessões, pela função `plan_steps()`; a tabela de valores é visível para toda a equipe.
+- Sem a migração `20261229000014`, o sistema funciona como antes, sem planos.
+
 ## Painel do administrador da plataforma (`/admin`)
 
 Para quem vende o sistema, não para o administrador de um consultório.

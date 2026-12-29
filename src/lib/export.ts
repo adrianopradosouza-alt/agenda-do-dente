@@ -10,6 +10,13 @@ export const entryColumns = (odontogram: boolean) => (odontogram ? `${ENTRY_COLU
 export const DOCUMENT_COLUMNS =
   "patient_id, dentist_name, dentist_cro, kind, content, snapshot, cancelled_at, cancel_reason, created_at";
 
+/** Planos de tratamento, com etapas, versões aceitas e sessões. */
+export const PLAN_COLUMNS =
+  "id, patient_id, dentist_name, dentist_cro, status, version, discount_cents, notes, cancel_reason, created_at, " +
+  "etapas:treatment_plan_items(id, position, name, tooth, points, sessions, sessions_done, price_cents, completed_at, removed_at, " +
+  "sessoes:treatment_plan_sessions(done_on, finished, voided_at)), " +
+  "aceites:treatment_plan_versions(number, accepted_on, accepted_by, total_cents, items, notes)";
+
 /** Resposta de download em JSON (portabilidade, LGPD art. 18, V). */
 export function jsonDownload(filename: string, data: unknown) {
   return new NextResponse(JSON.stringify(data, null, 2), {

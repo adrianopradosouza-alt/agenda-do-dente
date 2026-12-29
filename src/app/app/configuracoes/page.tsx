@@ -18,6 +18,7 @@ import { isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
 import { addDays, todayInTz } from "@/lib/time";
 import { HOLIDAY_COLUMNS, type Holiday } from "@/lib/holidays";
+import { getProcedures } from "@/lib/plans";
 import { getRooms } from "@/lib/rooms";
 import { ColorPicker } from "./color-picker";
 import { deleteClinic, removeLogo, updateBooking, updateClinic, updateClinicName } from "./actions";
@@ -25,6 +26,7 @@ import { MAX_DAYS_OPTIONS, NOTICE_OPTIONS, slugify } from "@/lib/booking";
 import { siteOrigin } from "@/lib/url";
 import { HolidaysCard } from "./holidays-card";
 import { LogoUploader } from "./logo-uploader";
+import { ProceduresCard } from "./procedures-card";
 import { RoomsCard } from "./rooms-card";
 
 const OK: Record<string, string> = {
@@ -63,7 +65,7 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
   const params = await searchParams;
   const { supabase, active } = await requireClinic();
   if (!isManager(active.role)) redirect("/app");
-  const [{ data: clinic }, { data: holidays }, rooms] = await Promise.all([
+  const [{ data: clinic }, { data: holidays }, rooms, procedures] = await Promise.all([
     supabase
     .from("clinics")
     .select("name, phone, address, logo_path, brand_color, timezone, reminder_template, procedures, booking_enabled, booking_slug, booking_min_notice_hours, booking_max_days, booking_note")
@@ -71,6 +73,7 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
     .single(),
     supabase.from("holidays").select(HOLIDAY_COLUMNS).eq("clinic_id", active.clinicId).limit(1000),
     getRooms(supabase, active.clinicId),
+    getProcedures(supabase, active.clinicId),
   ]);
   if (!clinic) redirect("/app");
 
@@ -159,11 +162,11 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
               </option>
             ))}
           </Select>
-          <label className="block space-y-1">
+          {procedures ? null : <label className="block space-y-1">
             <span className="text-sm font-medium text-slate-700">Procedimentos mais comuns</span>
             <textarea name="procedures" rows={6} defaultValue={(clinic.procedures ?? []).join("\n")} className={textarea} />
             <span className="text-xs text-slate-500">Um por linha. Aparecem como sugestão ao marcar uma consulta.</span>
-          </label>
+          </label>}
         </Card>
 
         <Card className="space-y-4">
@@ -188,6 +191,15 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
 
         <Button type="submit">Salvar configurações</Button>
       </ConfirmForm>
+
+      {procedures ? (
+        <ProceduresCard
+          // Remonta com os dados novos depois de salvar.
+          key={JSON.stringify(procedures)}
+          procedures={procedures}
+          ok={sp(params.ok) === "tabela" ? "Tabela de procedimentos salva." : null}
+        />
+      ) : null}
 
       {rooms ? (
         <RoomsCard
