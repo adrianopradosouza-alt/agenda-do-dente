@@ -6,6 +6,7 @@ import { formatPhone, type Dentist } from "@/lib/agenda";
 import { qs, searchTerm, sp } from "@/lib/form";
 import { HOLIDAY_COLUMNS, holidayName, type Holiday } from "@/lib/holidays";
 import { messageFor } from "@/lib/messages";
+import { getRooms } from "@/lib/rooms";
 import { requireClinic } from "@/lib/session";
 import { formatDateBR, isDateStr, isTimeStr, todayInTz } from "@/lib/time";
 import { createPatient } from "../../pacientes/actions";
@@ -32,16 +33,19 @@ async function NewAppointment({ searchParams }: { searchParams: PageProps<"/app/
   const date = isDateStr(sp(params.data)) ? sp(params.data)! : todayInTz(active.timezone);
   const time = isTimeStr(sp(params.hora)) ? sp(params.hora) : undefined;
   const dentistParam = sp(params.dentista);
+  const roomParam = sp(params.sala);
   const patientParam = sp(params.paciente);
   const busca = (sp(params.busca) ?? "").trim();
   const erro = messageFor(sp(params.erro));
   const keep = { data: date, hora: time ?? null, dentista: dentistParam ?? null };
 
-  const [{ data: dentistsData }, { data: clinic }] = await Promise.all([
+  const [{ data: dentistsData }, { data: clinic }, rooms] = await Promise.all([
     supabase.from("dentists").select("*").eq("clinic_id", active.clinicId).eq("active", true).order("full_name"),
     supabase.from("clinics").select("procedures").eq("id", active.clinicId).single(),
+    getRooms(supabase, active.clinicId),
   ]);
   const dentists = (dentistsData ?? []) as Dentist[];
+  const activeRooms = (rooms ?? []).filter((r) => r.active);
   if (dentists.length === 0) {
     return (
       <Card>
@@ -81,7 +85,7 @@ async function NewAppointment({ searchParams }: { searchParams: PageProps<"/app/
   if (patient) {
     return (
       <Card>
-        <ConfirmForm action={createAppointment} confirm={{ title: `Marcar consulta de ${patient.full_name}?`, details: [{ label: "Dentista", name: "dentista" }, { label: "Data", name: "data" }, { label: "Horário", name: "hora" }, { label: "Duração", name: "duracao" }, { label: "Procedimento", name: "procedimento" }] }} className="space-y-4">
+        <ConfirmForm action={createAppointment} confirm={{ title: `Marcar consulta de ${patient.full_name}?`, details: [{ label: "Dentista", name: "dentista" }, { label: "Data", name: "data" }, { label: "Horário", name: "hora" }, { label: "Duração", name: "duracao" }, { label: "Sala", name: "sala" }, { label: "Procedimento", name: "procedimento" }] }} className="space-y-4">
           {erro ? <Alert>{erro}</Alert> : null}
           {holidayAlert}
           <input type="hidden" name="paciente" value={patient.id} />
@@ -95,7 +99,7 @@ async function NewAppointment({ searchParams }: { searchParams: PageProps<"/app/
               Trocar
             </Link>
           </div>
-          <AppointmentFields dentists={dentists} dentistId={dentist.id} date={date} time={time} duration={dentist.slot_minutes} procedures={clinic?.procedures ?? []} />
+          <AppointmentFields dentists={dentists} dentistId={dentist.id} date={date} time={time} duration={dentist.slot_minutes} procedures={clinic?.procedures ?? []} rooms={activeRooms} roomId={activeRooms.some((r) => r.id === roomParam) ? roomParam : null} />
           <Button type="submit">Marcar consulta</Button>
         </ConfirmForm>
       </Card>

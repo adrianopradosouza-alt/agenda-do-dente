@@ -14,6 +14,7 @@ import { REMINDER_BADGE, REMINDER_LABELS, type ReminderStatus } from "@/lib/remi
 import { sp } from "@/lib/form";
 import { messageFor } from "@/lib/messages";
 import { canViewClinical } from "@/lib/clinical-access";
+import { OCCUPYING, getRooms } from "@/lib/rooms";
 import { requireClinic } from "@/lib/session";
 import { dateInTz, formatDateLong, timeInTz } from "@/lib/time";
 import { setAppointmentStatus, updateAppointment } from "../actions";
@@ -64,7 +65,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
   const { supabase, user, active } = ctx;
   const tz = active.timezone;
 
-  const [{ data: appt }, { data: dentistsData }, { data: clinic }, clinical] = await Promise.all([
+  const [{ data: appt }, { data: dentistsData }, { data: clinic }, clinical, rooms] = await Promise.all([
     supabase
       .from("appointments")
       .select("*, patients(id, full_name, phone), dentists(full_name)")
@@ -74,6 +75,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
     supabase.from("dentists").select("*").eq("clinic_id", active.clinicId).order("full_name"),
     supabase.from("clinics").select("procedures").eq("id", active.clinicId).single(),
     canViewClinical(ctx),
+    getRooms(supabase, active.clinicId),
   ]);
   if (!appt) notFound();
 
@@ -86,6 +88,8 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
   const of = patient ? ` de ${patient.full_name}` : "";
   const dentist = appt.dentists as { full_name: string } | null;
   const dentists = ((dentistsData ?? []) as Dentist[]).filter((d) => d.active || d.id === appt.dentist_id);
+  const roomId = (appt.room_id ?? null) as string | null;
+  const room = rooms?.find((r) => r.id === roomId);
   // Só o próprio dentista da consulta pode emitir o atestado, então só ele responde à pergunta.
   const own = dentists.some((d) => d.id === appt.dentist_id && d.active && d.user_id === user.id);
   const canFinish = status === "scheduled" || status === "confirmed";
@@ -110,7 +114,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
 
         <Card>
           <h2 className="mb-4 font-semibold">Remarcar ou editar</h2>
-          <ConfirmForm action={updateAppointment} confirm={{ title: `Salvar as alterações da consulta${of}?`, details: [{ label: "Dentista", name: "dentista" }, { label: "Data", name: "data" }, { label: "Horário", name: "hora" }, { label: "Duração", name: "duracao" }, { label: "Procedimento", name: "procedimento" }] }} className="space-y-4">
+          <ConfirmForm action={updateAppointment} confirm={{ title: `Salvar as alterações da consulta${of}?`, details: [{ label: "Dentista", name: "dentista" }, { label: "Data", name: "data" }, { label: "Horário", name: "hora" }, { label: "Duração", name: "duracao" }, { label: "Sala", name: "sala" }, { label: "Procedimento", name: "procedimento" }] }} className="space-y-4">
             <input type="hidden" name="id" value={appt.id} />
             <AppointmentFields
               dentists={dentists}
@@ -121,6 +125,10 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
               procedure={appt.procedure}
               notes={appt.notes}
               procedures={clinic?.procedures ?? []}
+              rooms={(rooms ?? []).filter((r) => r.active || r.id === roomId)}
+              roomId={roomId}
+              appointmentId={appt.id}
+              occupiesRoom={OCCUPYING.includes(status)}
             />
             <Button type="submit">Salvar alterações</Button>
           </ConfirmForm>
@@ -146,6 +154,12 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
             <div className="text-sm text-slate-500">Dentista</div>
             <div className="font-medium">{dentist?.full_name}</div>
           </div>
+          {room ? (
+            <div>
+              <div className="text-sm text-slate-500">Sala</div>
+              <div className="font-medium">{room.name}</div>
+            </div>
+          ) : null}
           {clinical && patient ? (
             <ButtonLink
               href={`/app/pacientes/${patient.id}/prontuario?consulta=${appt.id}`}

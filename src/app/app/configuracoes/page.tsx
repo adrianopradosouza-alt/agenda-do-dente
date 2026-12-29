@@ -18,12 +18,14 @@ import { isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
 import { addDays, todayInTz } from "@/lib/time";
 import { HOLIDAY_COLUMNS, type Holiday } from "@/lib/holidays";
+import { getRooms } from "@/lib/rooms";
 import { ColorPicker } from "./color-picker";
 import { deleteClinic, removeLogo, updateBooking, updateClinic, updateClinicName } from "./actions";
 import { MAX_DAYS_OPTIONS, NOTICE_OPTIONS, slugify } from "@/lib/booking";
 import { siteOrigin } from "@/lib/url";
 import { HolidaysCard } from "./holidays-card";
 import { LogoUploader } from "./logo-uploader";
+import { RoomsCard } from "./rooms-card";
 
 const OK: Record<string, string> = {
   salvo: "Configurações salvas.",
@@ -36,6 +38,11 @@ const OK: Record<string, string> = {
 const HOLIDAY_OK: Record<string, string> = {
   feriado_salvo: "Feriado salvo.",
   feriado_excluido: "Feriado excluído. A data voltou a ficar livre na agenda.",
+};
+
+const ROOM_OK: Record<string, string> = {
+  sala_salva: "Sala salva.",
+  sala_excluida: "Sala excluída.",
 };
 
 const textarea =
@@ -56,13 +63,14 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
   const params = await searchParams;
   const { supabase, active } = await requireClinic();
   if (!isManager(active.role)) redirect("/app");
-  const [{ data: clinic }, { data: holidays }] = await Promise.all([
+  const [{ data: clinic }, { data: holidays }, rooms] = await Promise.all([
     supabase
     .from("clinics")
     .select("name, phone, address, logo_path, brand_color, timezone, reminder_template, procedures, booking_enabled, booking_slug, booking_min_notice_hours, booking_max_days, booking_note")
     .eq("id", active.clinicId)
     .single(),
     supabase.from("holidays").select(HOLIDAY_COLUMNS).eq("clinic_id", active.clinicId).limit(1000),
+    getRooms(supabase, active.clinicId),
   ]);
   if (!clinic) redirect("/app");
 
@@ -70,11 +78,12 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
   const ano = sp(params.ano);
   // Mensagens dos feriados aparecem junto da lista, que fica no fim da página.
   const holidayMessage = Boolean(ano);
+  const roomMessage = sp(params.secao) === "salas";
   const today = todayInTz(active.timezone);
   const thisYear = Number(today.slice(0, 4));
   // Em dezembro já abre no ano seguinte.
   const year = ano && /^\d{4}$/.test(ano) ? Number(ano) : Number(addDays(today, 31).slice(0, 4));
-  const erro = holidayMessage ? null : messageFor(erroCode);
+  const erro = holidayMessage || roomMessage ? null : messageFor(erroCode);
   const ok = OK[sp(params.ok) ?? ""];
   const logo = logoUrl(clinic.logo_path);
   const origin = await siteOrigin();
@@ -179,6 +188,14 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
 
         <Button type="submit">Salvar configurações</Button>
       </ConfirmForm>
+
+      {rooms ? (
+        <RoomsCard
+          rooms={rooms}
+          erro={roomMessage ? messageFor(erroCode) : null}
+          ok={ROOM_OK[sp(params.ok) ?? ""] ?? null}
+        />
+      ) : null}
 
       <HolidaysCard
         holidays={(holidays ?? []) as Holiday[]}

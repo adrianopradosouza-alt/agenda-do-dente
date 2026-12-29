@@ -1,4 +1,6 @@
 import { Field, Select } from "@/components/ui";
+import type { Room } from "@/lib/rooms";
+import { RoomField } from "./room-field";
 import { DURATIONS, type Dentist } from "@/lib/agenda";
 
 export function AppointmentFields({
@@ -10,6 +12,10 @@ export function AppointmentFields({
   procedure,
   notes,
   procedures = [],
+  rooms = [],
+  roomId,
+  appointmentId,
+  occupiesRoom,
 }: {
   dentists: Dentist[];
   dentistId?: string;
@@ -19,6 +25,10 @@ export function AppointmentFields({
   procedure?: string | null;
   notes?: string | null;
   procedures?: string[];
+  rooms?: Room[];
+  roomId?: string | null;
+  appointmentId?: string;
+  occupiesRoom?: boolean;
 }) {
   const durations = DURATIONS.includes(duration) ? DURATIONS : [...DURATIONS, duration].sort((a, b) => a - b);
   return (
@@ -41,6 +51,9 @@ export function AppointmentFields({
           ))}
         </Select>
       </div>
+      {rooms.length > 0 ? (
+        <RoomField key={roomId ?? ""} rooms={rooms} roomId={roomId} appointmentId={appointmentId} check={occupiesRoom} />
+      ) : null}
       <Field
         label="Procedimento (opcional)"
         name="procedimento"

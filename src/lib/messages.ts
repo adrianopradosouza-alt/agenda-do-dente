@@ -20,6 +20,11 @@ const MESSAGES: Record<string, string> = {
   convite_duplicado: "Já existe um convite pendente para este e-mail.",
   ja_membro: "Esta pessoa já faz parte da equipe.",
   "23P01": "Este dentista já tem uma consulta nesse horário. Escolha outro horário.",
+  sala_ocupada: "Esta sala já tem uma consulta nesse horário. Escolha outra sala ou outro horário.",
+  sala_sem_nome: "Dê um nome para a sala.",
+  sala_repetida: "Já existe uma sala com esse nome.",
+  sala_em_uso:
+    "Esta sala já tem consultas, então não pode ser excluída. Para ela não aparecer mais ao agendar, desmarque “Disponível para novos agendamentos”.",
   data_invalida: "Data ou horário inválido.",
   paciente_obrigatorio: "Escolha ou cadastre um paciente.",
   horario_invalido: "Horário inválido: o fim precisa ser depois do início.",
@@ -79,6 +84,8 @@ export function messageFor(code: string | undefined | null): string | null {
 /** Extrai um código conhecido de um erro do Supabase/Postgres. */
 export function errorCode(error: { code?: string; message?: string } | null | undefined): string {
   if (!error) return "erro";
+  // Mesmo código do conflito de dentista: o que muda é a regra do banco que barrou.
+  if (error.message?.includes("appointments_room_no_overlap")) return "sala_ocupada";
   if (error.code && MESSAGES[error.code]) return error.code;
   const fromMessage = Object.keys(MESSAGES).find((k) => error.message?.includes(k));
   return fromMessage ?? "erro";

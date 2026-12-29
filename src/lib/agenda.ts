@@ -48,6 +48,7 @@ export type AppointmentRow = {
   status: AppointmentStatus;
   procedure: string | null;
   notes: string | null;
+  room_id?: string | null;
   patients: { full_name: string; phone: string | null } | null;
 };
 
