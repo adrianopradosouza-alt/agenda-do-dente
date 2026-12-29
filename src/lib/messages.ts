@@ -46,6 +46,8 @@ const MESSAGES: Record<string, string> = {
   slug_em_uso: "Esse endereço já está em uso por outro consultório. Escolha outro.",
   sem_acesso_clinico: "Só dentistas e o dono(a) do consultório podem ver o prontuário.",
   cro_obrigatorio: "Falta o número do CRO no cadastro do dentista.",
+  odontograma_invalido: "Não foi possível ler as marcações do odontograma. Confira os dentes e tente de novo.",
+  odontograma_sem_sql: "O odontograma ainda não foi ativado no banco de dados. Remova os dentes marcados para salvar só o texto.",
   data_futura: "A data do registro não pode ser no futuro.",
   alergias_obrigatorio: "Preencha o campo de alergias. Se o paciente não tem, escreva “nega alergias”.",
   consultorio_incompleto: "Preencha o endereço e o telefone do consultório em Configurações. Eles são obrigatórios no documento.",

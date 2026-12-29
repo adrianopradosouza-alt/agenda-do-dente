@@ -152,7 +152,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
               variant="secondary"
               className="w-full"
             >
-              Abrir prontuário
+              Abrir ficha e odontograma
             </ButtonLink>
           ) : null}
           {wa ? (

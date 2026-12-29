@@ -9,6 +9,12 @@ export async function canViewClinical(ctx: Awaited<ReturnType<typeof requireClin
   return data === true;
 }
 
+/** O SQL do odontograma já foi rodado? Sem ele, o prontuário funciona como antes, só sem o odontograma. */
+export async function odontogramReady(supabase: Awaited<ReturnType<typeof requireClinic>>["supabase"]): Promise<boolean> {
+  const { error } = await supabase.from("clinical_entries").select("teeth").limit(1);
+  return error?.code !== "42703";
+}
+
 /**
  * Exige acesso ao prontuário. "dentists" são os cadastros de dentista ligados ao login:
  * só em nome deles dá para registrar. "blocked" diz por que não dá, se for o caso.

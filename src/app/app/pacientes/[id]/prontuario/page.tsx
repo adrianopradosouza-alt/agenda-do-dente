@@ -2,8 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/action-form";
-import { DentistPicker, Textarea, WriteBlocked } from "@/components/clinical";
+import { DentistPicker, Notice, Textarea, WriteBlocked } from "@/components/clinical";
+import { OdontogramField } from "@/components/odontogram/field";
+import { OdontogramView } from "@/components/odontogram/view";
 import { Alert, ButtonLink, Card, Field, Select, Skeleton } from "@/components/ui";
+import { STATUS_BADGE, STATUS_LABELS, type AppointmentStatus } from "@/lib/agenda";
 import {
   CONDITIONS,
   DOCUMENT_KINDS,
@@ -13,9 +16,10 @@ import {
   type ClinicalDocument,
   type Entry,
 } from "@/lib/clinical";
-import { requireClinical } from "@/lib/clinical-access";
+import { odontogramReady, requireClinical, type OwnDentist } from "@/lib/clinical-access";
 import { sp } from "@/lib/form";
 import { messageFor } from "@/lib/messages";
+import { STATUS_LABEL, effectiveEntries, isDeciduous, markText, type MarkStatus } from "@/lib/odontogram";
 import { dateInTz, formatDateBR, timeInTz, todayInTz } from "@/lib/time";
 import type { Patient } from "../../fields";
 import { saveAnamnesis, saveEntry } from "./actions";
@@ -25,6 +29,20 @@ const OK: Record<string, string> = {
   registro: "Registro salvo no prontuário.",
   correcao: "Correção salva. O registro original continua guardado.",
 };
+type PastAppointment = {
+  id: string;
+  starts_at: string;
+  status: AppointmentStatus;
+  procedure: string | null;
+  dentists: { full_name: string } | null;
+};
+type DocumentRow = Pick<ClinicalDocument, "id" | "kind" | "created_at" | "cancelled_at" | "dentist_name">;
+/** O que aparece na ficha histórica. "at" desempata o que aconteceu no mesmo dia. */
+type TimelineItem = { date: string; at: string } & (
+  | { kind: "entry"; entry: Entry }
+  | { kind: "appointment"; appt: PastAppointment }
+  | { kind: "document"; doc: DocumentRow }
+);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const metadata = { title: "Prontuário · Agenda do Dente" };
@@ -46,7 +64,7 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
   const today = todayInTz(tz);
   const apptParam = sp(query.consulta);
 
-  const [{ data: patient }, { data: anamneses }, { data: entriesData }, { data: docs }, { data: appt }] = await Promise.all([
+  const [{ data: patient }, { data: anamneses }, { data: entriesData }, { data: docs }, { data: appt }, { data: apptsData }, odontogram] = await Promise.all([
     supabase.from("patients").select("*").eq("id", id).eq("clinic_id", active.clinicId).maybeSingle(),
     supabase.from("clinical_anamneses").select("*").eq("patient_id", id).order("created_at", { ascending: false }).limit(20),
     supabase
@@ -65,6 +83,14 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
     apptParam && UUID.test(apptParam)
       ? supabase.from("appointments").select("id, starts_at, procedure").eq("id", apptParam).eq("patient_id", id).maybeSingle()
       : Promise.resolve({ data: null }),
+    supabase
+      .from("appointments")
+      .select("id, starts_at, status, procedure, dentists(full_name)")
+      .eq("patient_id", id)
+      .eq("clinic_id", active.clinicId)
+      .order("starts_at", { ascending: false })
+      .limit(1000),
+    odontogramReady(supabase),
   ]);
   if (!patient) notFound();
   await supabase.rpc("log_event", {
@@ -78,11 +104,45 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
   const history = (anamneses ?? []) as Anamnesis[];
   const current = history[0];
   const entries = (entriesData ?? []) as Entry[];
-  const documents = (docs ?? []) as Pick<ClinicalDocument, "id" | "kind" | "created_at" | "cancelled_at" | "dentist_name">[];
+  const documents = (docs ?? []) as DocumentRow[];
   const corrections = new Map<string, Entry[]>();
   for (const e of entries) {
     if (e.amends_id) corrections.set(e.amends_id, [...(corrections.get(e.amends_id) ?? []), e]);
   }
+  const appointments = (apptsData ?? []) as unknown as PastAppointment[];
+  const effective = effectiveEntries(entries);
+  const records = effective
+    .filter((e) => e.teeth?.length)
+    .map((e) => ({ id: e.id, date: formatDateBR(e.entry_date), dentist: e.dentist_name, teeth: e.teeth! }));
+  const age = p.birth_date ? ageOn(p.birth_date, today) : null;
+  const startDeciduous = age !== null ? age < 6 : records.length > 0 && records.every((r) => r.teeth.every((m) => isDeciduous(m.tooth)));
+
+  // Consulta que já tem registro aparece uma vez só, pelo registro.
+  const recorded = new Set(entries.map((e) => e.appointment_id).filter(Boolean));
+  const closed = appointments.filter((a) => ["done", "no_show", "cancelled"].includes(a.status));
+  const timeline: TimelineItem[] = [
+    ...entries.map((e) => ({ kind: "entry" as const, date: e.entry_date, at: e.created_at, entry: e })),
+    ...closed
+      .filter((a) => !recorded.has(a.id))
+      .map((a) => ({ kind: "appointment" as const, date: dateInTz(new Date(a.starts_at), tz), at: a.starts_at, appt: a })),
+    ...documents.map((d) => ({ kind: "document" as const, date: dateInTz(new Date(d.created_at), tz), at: d.created_at, doc: d })),
+  ].sort((a, b) => b.date.localeCompare(a.date) || Date.parse(b.at) - Date.parse(a.at));
+
+  // Dias em que o paciente foi atendido: consultas atendidas e registros de atendimento.
+  const visits = [
+    ...new Set([
+      ...appointments.filter((a) => a.status === "done").map((a) => dateInTz(new Date(a.starts_at), tz)),
+      ...effective.filter((e) => e.kind === "evolution").map((e) => e.entry_date),
+    ]),
+  ].sort();
+  const next = appointments.filter((a) => (a.status === "scheduled" || a.status === "confirmed") && dateInTz(new Date(a.starts_at), tz) >= today).at(-1);
+  const summary = [
+    ["Primeiro atendimento", visits.length ? formatDateBR(visits[0]) : "Nenhum"],
+    ["Último atendimento", visits.length ? formatDateBR(visits[visits.length - 1]) : "Nenhum"],
+    ["Dias atendidos", String(visits.length)],
+    ["Faltas", String(appointments.filter((a) => a.status === "no_show").length)],
+    ["Próxima consulta", next ? `${formatDateBR(dateInTz(new Date(next.starts_at), tz))} às ${timeInTz(new Date(next.starts_at), tz)}` : "Nenhuma"],
+  ];
   const apptDate = appt ? dateInTz(new Date(appt.starts_at), tz) : null;
   const erro = messageFor(sp(query.erro));
   const ok = OK[sp(query.ok) ?? ""];
@@ -98,7 +158,7 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
           <h1 className="mt-1 text-2xl font-bold">Prontuário de {p.full_name}</h1>
           <p className="text-sm text-slate-600">
             {[
-              p.birth_date ? `${ageOn(p.birth_date, today)} anos` : null,
+              age !== null ? `${age} anos` : null,
               p.guardian_name ? `responsável: ${p.guardian_name}` : null,
             ]
               .filter(Boolean)
@@ -129,12 +189,35 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
         </div>
       ) : null}
 
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-3 rounded-xl border border-slate-200 bg-white px-6 py-4 text-sm shadow-sm sm:grid-cols-3 lg:grid-cols-5">
+        {summary.map(([label, value]) => (
+          <div key={label}>
+            <dt className="text-xs text-slate-500">{label}</dt>
+            <dd className="font-semibold">{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {odontogram ? (
+        <Card>
+          <h2 className="mb-4 font-semibold">Odontograma</h2>
+          <OdontogramView records={records} startDeciduous={startDeciduous} />
+        </Card>
+      ) : (
+        <Notice>
+          O odontograma ainda não foi ativado: falta rodar o SQL <strong>20261229000012_odontograma.sql</strong> no Supabase. O
+          resto do prontuário funciona normalmente.
+        </Notice>
+      )}
+
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0 space-y-6">
           {!blocked ? (
             <Card>
-              <h2 className="mb-4 font-semibold">Novo registro</h2>
-              <ActionForm action={saveEntry} confirm={{ title: `Salvar este registro no prontuário de ${p.full_name}?`, message: "Depois de salvo, não pode ser editado nem apagado, só corrigido com um novo registro.", details: [{ label: "Tipo", name: "kind" }, { label: "Data", name: "entry_date" }, { label: "Dente", name: "tooth" }, { label: "Procedimento", name: "procedure" }] }} submitLabel="Salvar no prontuário" key={entries.length}>
+              <h2 id="novo-registro" className="mb-4 scroll-mt-6 font-semibold">
+                Novo registro{apptDate ? ` da consulta de ${formatDateBR(apptDate)}` : ""}
+              </h2>
+              <ActionForm action={saveEntry} confirm={{ title: `Salvar este registro no prontuário de ${p.full_name}?`, message: "Depois de salvo, não pode ser editado nem apagado, só corrigido com um novo registro.", details: [{ label: "Tipo", name: "kind" }, { label: "Data", name: "entry_date" }, { label: "Dentes", name: "teeth_summary" }, { label: odontogram ? "Região" : "Dente", name: "tooth" }, { label: "Procedimento", name: "procedure" }] }} submitLabel="Salvar no prontuário" key={`${entries.length}-${appt?.id ?? ""}`}>
                 <input type="hidden" name="patient_id" value={id} />
                 {appt ? <input type="hidden" name="appointment_id" value={appt.id} /> : null}
                 <DentistPicker dentists={dentists} />
@@ -154,9 +237,15 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
                     defaultValue={apptDate && apptDate <= today ? apptDate : today}
                     required
                   />
-                  <Field label="Dente ou região" name="tooth" maxLength={120} placeholder="Ex.: 36, arcada superior" />
                   <Field label="Procedimento" name="procedure" maxLength={300} defaultValue={appt?.procedure ?? ""} />
+                  <Field
+                    label={odontogram ? "Outra região (opcional)" : "Dente ou região"}
+                    name="tooth"
+                    maxLength={120}
+                    placeholder={odontogram ? "Ex.: gengiva, arcada superior" : "Ex.: 36, arcada superior"}
+                  />
                 </div>
+                {odontogram ? <OdontogramField before={records.flatMap((r) => r.teeth)} startDeciduous={startDeciduous} /> : null}
                 <Textarea
                   label="Descrição"
                   name="description"
@@ -171,67 +260,67 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
           ) : null}
 
           <section className="space-y-3">
-            <h2 className="font-semibold">Histórico clínico</h2>
-            {entries.length === 0 ? (
+            <div>
+              <h2 className="font-semibold">Ficha histórica de atendimento</h2>
+              <p className="text-sm text-slate-600">Consultas, registros, receitas e atestados, do mais novo ao mais antigo.</p>
+            </div>
+            {timeline.length === 0 ? (
               <Card>
                 <p className="text-sm text-slate-500">Nenhum registro ainda.</p>
               </Card>
             ) : (
-              entries.map((e) => {
-                const fixes = corrections.get(e.id) ?? [];
-                return (
-                  <Card key={e.id} className="p-5">
-                    <article id={e.id} className="space-y-2 text-sm">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold">
-                          {formatDateBR(e.entry_date)} · {ENTRY_KINDS[e.kind]}
+              <ol className="space-y-3">
+                {timeline.map((item) =>
+                  item.kind === "entry" ? (
+                    <li key={item.entry.id}>
+                      <EntryCard
+                        e={item.entry}
+                        fixes={corrections.get(item.entry.id) ?? []}
+                        patient={p}
+                        dentists={dentists}
+                        canWrite={!blocked}
+                        odontogram={odontogram}
+                        startDeciduous={startDeciduous}
+                        today={today}
+                        tz={tz}
+                      />
+                    </li>
+                  ) : item.kind === "appointment" ? (
+                    <li key={item.appt.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm">
+                      <span>
+                        <Link href={`/app/consultas/${item.appt.id}`} prefetch={false} className="font-semibold hover:underline">
+                          {formatDateBR(item.date)} · Consulta às {timeInTz(new Date(item.appt.starts_at), tz)}
+                        </Link>
+                        <span className="block text-slate-500">
+                          {[item.appt.dentists?.full_name, item.appt.procedure].filter(Boolean).join(" · ")}
                         </span>
-                        {fixes.length ? (
-                          <a href={`#${fixes[0].id}`} className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">
-                            Corrigido depois
-                          </a>
+                      </span>
+                      <span className="flex items-center gap-3">
+                        {item.appt.status === "done" && !blocked ? (
+                          <Link href={`${base}/prontuario?consulta=${item.appt.id}#novo-registro`} className="font-medium text-brand hover:underline">
+                            Registrar atendimento
+                          </Link>
                         ) : null}
-                      </div>
-                      {e.amends_id ? (
-                        <p className="text-amber-800">
-                          <a href={`#${e.amends_id}`} className="underline">
-                            Correção de um registro anterior
-                          </a>
-                          . Motivo: {e.amend_reason}
-                        </p>
+                        <span className={`rounded-full px-2 py-0.5 text-xs ${STATUS_BADGE[item.appt.status]}`}>
+                          {STATUS_LABELS[item.appt.status]}
+                        </span>
+                      </span>
+                    </li>
+                  ) : (
+                    <li key={item.doc.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm">
+                      <span>
+                        <Link href={`/app/documentos/${item.doc.id}`} prefetch={false} className="font-semibold hover:underline">
+                          {formatDateBR(item.date)} · {DOCUMENT_KINDS[item.doc.kind]}
+                        </Link>
+                        <span className="block text-slate-500">{item.doc.dentist_name}</span>
+                      </span>
+                      {item.doc.cancelled_at ? (
+                        <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">Cancelado</span>
                       ) : null}
-                      {e.tooth || e.procedure ? (
-                        <p className="text-slate-600">{[e.tooth, e.procedure].filter(Boolean).join(" · ")}</p>
-                      ) : null}
-                      <p className="whitespace-pre-wrap break-words">{e.description}</p>
-                      <p className="text-xs text-slate-500">
-                        {e.dentist_name}, {e.dentist_cro} · salvo em {formatDateBR(dateInTz(new Date(e.created_at), tz))} às{" "}
-                        {timeInTz(new Date(e.created_at), tz)}
-                      </p>
-                      {!blocked ? (
-                        <details>
-                          <summary className="cursor-pointer text-xs font-medium text-brand">Corrigir</summary>
-                          <div className="mt-3">
-                            <ActionForm action={saveEntry} confirm={{ title: `Salvar a correção no prontuário de ${p.full_name}?`, message: "O registro original continua guardado. A correção não pode ser editada nem apagada.", details: [{ label: "Motivo", name: "amend_reason" }] }} submitLabel="Salvar correção">
-                              <input type="hidden" name="patient_id" value={id} />
-                              <input type="hidden" name="amends_id" value={e.id} />
-                              <input type="hidden" name="kind" value={e.kind} />
-                              <DentistPicker dentists={dentists} />
-                              <div className="grid gap-4 sm:grid-cols-3">
-                                <Field label="Data" name="entry_date" type="date" max={today} defaultValue={e.entry_date} required />
-                                <Field label="Dente ou região" name="tooth" maxLength={120} defaultValue={e.tooth ?? ""} />
-                                <Field label="Procedimento" name="procedure" maxLength={300} defaultValue={e.procedure ?? ""} />
-                              </div>
-                              <Textarea label="Texto correto" name="description" rows={4} maxLength={8000} defaultValue={e.description} required />
-                              <Field label="Motivo da correção" name="amend_reason" maxLength={500} required />
-                            </ActionForm>
-                          </div>
-                        </details>
-                      ) : null}
-                    </article>
-                  </Card>
-                );
-              })
+                    </li>
+                  ),
+                )}
+              </ol>
             )}
           </section>
         </div>
@@ -349,5 +438,100 @@ function AnamnesisSummary({ a, tz }: { a: Anamnesis; tz: string }) {
         {a.dentist_name}, {formatDateBR(dateInTz(new Date(a.created_at), tz))}
       </p>
     </div>
+  );
+}
+
+const MARK_BADGE: Record<MarkStatus, string> = {
+  done: "border-blue-200 bg-blue-50 text-blue-900",
+  todo: "border-red-200 bg-red-50 text-red-800",
+  existing: "border-slate-200 bg-slate-100 text-slate-700",
+  cleared: "border-slate-200 bg-white text-slate-600",
+};
+
+/** Um registro do prontuário na ficha histórica, com a opção de corrigir. */
+function EntryCard({
+  e,
+  fixes,
+  patient,
+  dentists,
+  canWrite,
+  odontogram,
+  startDeciduous,
+  today,
+  tz,
+}: {
+  e: Entry;
+  fixes: Entry[];
+  patient: Patient;
+  dentists: OwnDentist[];
+  canWrite: boolean;
+  odontogram: boolean;
+  startDeciduous: boolean;
+  today: string;
+  tz: string;
+}) {
+  return (
+    <Card className="p-5">
+      <article id={e.id} className="space-y-2 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-semibold">
+            {formatDateBR(e.entry_date)} · {ENTRY_KINDS[e.kind]}
+          </span>
+          {fixes.length ? (
+            <a href={`#${fixes[0].id}`} className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">
+              Corrigido depois
+            </a>
+          ) : null}
+        </div>
+        {e.amends_id ? (
+          <p className="text-amber-800">
+            <a href={`#${e.amends_id}`} className="underline">
+              Correção de um registro anterior
+            </a>
+            . Motivo: {e.amend_reason}
+          </p>
+        ) : null}
+        {e.tooth || e.procedure ? (
+          <p className="text-slate-600">{[e.tooth, e.procedure].filter(Boolean).join(" · ")}</p>
+        ) : null}
+        {e.teeth?.length ? (
+            <ul className="flex flex-wrap gap-1.5">
+              {e.teeth.map((m) => (
+                <li key={`${m.tooth}-${m.treatment}-${m.status}`} className={`rounded-full border px-2.5 py-0.5 text-xs ${MARK_BADGE[m.status]}`}>
+                  <strong>{m.tooth}</strong> {markText(m)} · {STATUS_LABEL[m.status]}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <p className="whitespace-pre-wrap break-words">{e.description}</p>
+        <p className="text-xs text-slate-500">
+          {e.dentist_name}, {e.dentist_cro} · salvo em {formatDateBR(dateInTz(new Date(e.created_at), tz))} às{" "}
+          {timeInTz(new Date(e.created_at), tz)}
+        </p>
+        {canWrite ? (
+          <details>
+            <summary className="cursor-pointer text-xs font-medium text-brand">Corrigir</summary>
+            <div className="mt-3">
+              <ActionForm action={saveEntry} confirm={{ title: `Salvar a correção no prontuário de ${patient.full_name}?`, message: "O registro original continua guardado. A correção não pode ser editada nem apagada.", details: [{ label: "Dentes", name: "teeth_summary" }, { label: "Motivo", name: "amend_reason" }] }} submitLabel="Salvar correção">
+                <input type="hidden" name="patient_id" value={patient.id} />
+                <input type="hidden" name="amends_id" value={e.id} />
+                <input type="hidden" name="kind" value={e.kind} />
+                <DentistPicker dentists={dentists} />
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <Field label="Data" name="entry_date" type="date" max={today} defaultValue={e.entry_date} required />
+                  <Field label={odontogram ? "Outra região" : "Dente ou região"} name="tooth" maxLength={120} defaultValue={e.tooth ?? ""} />
+                  <Field label="Procedimento" name="procedure" maxLength={300} defaultValue={e.procedure ?? ""} />
+                </div>
+                {odontogram ? (
+                    <OdontogramField before={[]} initial={e.teeth} startDeciduous={startDeciduous} collapsed />
+                  ) : null}
+                  <Textarea label="Texto correto" name="description" rows={4} maxLength={8000} defaultValue={e.description} required />
+                <Field label="Motivo da correção" name="amend_reason" maxLength={500} required />
+              </ActionForm>
+            </div>
+          </details>
+        ) : null}
+      </article>
+    </Card>
   );
 }

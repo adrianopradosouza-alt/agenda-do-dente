@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { Arches, Legend, OdontogramDefs, Tooth, lookOf } from "@/components/odontogram/tooth";
 import { PrintButton } from "@/components/print-button";
 import { Skeleton } from "@/components/ui";
 import { formatPhone } from "@/lib/agenda";
 import { ENTRY_KINDS, SEX_LABELS, formatCpf, type Anamnesis, type Entry } from "@/lib/clinical";
 import { requireClinical } from "@/lib/clinical-access";
 import { fetchAll } from "@/lib/export";
+import { effectiveEntries, isDeciduous, marksSummary, mouthState } from "@/lib/odontogram";
 import { dateInTz, formatDateBR, timeInTz, todayInTz } from "@/lib/time";
 import type { Patient } from "../../../fields";
 
@@ -45,6 +47,8 @@ async function Sheet({ params }: PageProps<"/app/pacientes/[id]/prontuario/impri
       .order("created_at")
       .range(from, to),
   );
+  const mouth = mouthState(effectiveEntries(entries).flatMap((e) => e.teeth ?? []));
+  const marked = Object.keys(mouth).map(Number);
   await supabase.rpc("log_event", {
     p_clinic: active.clinicId,
     p_action: "export",
@@ -92,6 +96,25 @@ async function Sheet({ params }: PageProps<"/app/pacientes/[id]/prontuario/impri
         {a ? (
           <Rows title={`Anamnese (${formatDateBR(dateInTz(new Date(a.created_at), tz))}, ${a.dentist_name}, ${a.dentist_cro})`} rows={health} />
         ) : null}
+        {marked.length ? (
+          <section className="break-inside-avoid space-y-3">
+            <h2 className="font-bold">Odontograma</h2>
+            <OdontogramDefs />
+            {[false, true]
+              .filter((deciduous) => marked.some((t) => isDeciduous(t) === deciduous))
+              .map((deciduous) => (
+                <Arches key={String(deciduous)} deciduous={deciduous} print>
+                  {(t) => (
+                    <>
+                      <Tooth tooth={t} look={lookOf(mouth[t])} className="mx-auto w-full max-w-10" />
+                      <span className="block text-center text-[10px] font-semibold">{t}</span>
+                    </>
+                  )}
+                </Arches>
+              ))}
+            <Legend />
+          </section>
+        ) : null}
         <section>
           <h2 className="mb-2 font-bold">Registros clínicos</h2>
           {entries.length === 0 ? <p>Nenhum registro.</p> : null}
@@ -109,6 +132,7 @@ async function Sheet({ params }: PageProps<"/app/pacientes/[id]/prontuario/impri
                     Motivo: {e.amend_reason}
                   </p>
                 ) : null}
+                {e.teeth?.length ? <p>Dentes: {marksSummary(e.teeth)}.</p> : null}
                 <p className="whitespace-pre-wrap break-words">{e.description}</p>
                 <p className="mt-1 text-xs">
                   Salvo por {e.dentist_name}, {e.dentist_cro}, em {formatDateBR(dateInTz(new Date(e.created_at), tz))} às{" "}

@@ -66,7 +66,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/pacientes/[id]">
           <div className="flex flex-wrap gap-2">
             {clinical ? (
               <ButtonLink href={`/app/pacientes/${p.id}/prontuario`} variant="secondary">
-                Prontuário
+                Ficha e odontograma
               </ButtonLink>
             ) : null}
             {wa ? (
