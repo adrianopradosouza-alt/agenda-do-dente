@@ -8,7 +8,6 @@ import { Skeleton } from "@/components/ui";
 import { isHexColor, logoUrl } from "@/lib/branding";
 import { ROLE_LABELS, isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
-import { switchClinic } from "./actions";
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
@@ -26,7 +25,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 }
 
 async function Menu() {
-  const { supabase, memberships, active } = await requireClinic();
+  const { supabase, active } = await requireClinic();
   const [{ data: platformAdmin }, { count: pendingRequests }] = await Promise.all([
     supabase.rpc("is_platform_admin"),
     supabase
@@ -54,25 +53,6 @@ async function Menu() {
   const content = (
     <>
       <div className="flex min-h-16 items-center border-b border-slate-200 py-3 pl-4 pr-14 lg:pr-4">{clinic}</div>
-      {memberships.length > 1 ? (
-        <form action={switchClinic} className="flex flex-wrap items-center gap-2 border-b border-slate-200 p-3 text-sm">
-          <span className="w-full text-xs font-medium text-slate-500">Trocar de consultório</span>
-          <select
-            key={active.clinicId}
-            name="clinic_id"
-            defaultValue={active.clinicId}
-            className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5"
-            aria-label="Consultório"
-          >
-            {memberships.map((m) => (
-              <option key={m.clinicId} value={m.clinicId}>
-                {m.clinicName}
-              </option>
-            ))}
-          </select>
-          <button className="rounded-lg border border-slate-300 px-2 py-1.5 hover:bg-slate-50">Trocar</button>
-        </form>
-      ) : null}
       <nav aria-label="Principal" className="flex-1 overflow-y-auto p-3">
         <NavLinks items={items} />
       </nav>

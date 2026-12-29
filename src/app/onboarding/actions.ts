@@ -4,10 +4,12 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { errorCode } from "@/lib/messages";
-import { ACTIVE_CLINIC_COOKIE } from "@/lib/session";
+import { ACTIVE_CLINIC_COOKIE, getMemberships } from "@/lib/session";
 import { DEFAULT_HOURS } from "@/lib/agenda";
 
 export async function createClinic(form: FormData) {
+  // Cada usuário tem um único consultório.
+  if ((await getMemberships()).length > 0) redirect("/app");
   const clinicName = String(form.get("clinic_name") ?? "").trim();
   const fullName = String(form.get("full_name") ?? "").trim();
   if (clinicName.length < 2 || !fullName) redirect("/onboarding?erro=campos_obrigatorios");

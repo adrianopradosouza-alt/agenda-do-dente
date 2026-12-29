@@ -1,6 +1,8 @@
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Alert, Button, Card, Field, Logo, Skeleton } from "@/components/ui";
 import { messageFor } from "@/lib/messages";
+import { getMemberships } from "@/lib/session";
 import { createClinic } from "./actions";
 
 export default function OnboardingPage({ searchParams }: PageProps<"/onboarding">) {
@@ -24,6 +26,7 @@ export default function OnboardingPage({ searchParams }: PageProps<"/onboarding"
 
 async function ClinicForm({ searchParams }: { searchParams: PageProps<"/onboarding">["searchParams"] }) {
   const sp = await searchParams;
+  if ((await getMemberships()).length > 0) redirect("/app");
   const erro = messageFor(typeof sp.erro === "string" ? sp.erro : null);
   return (
     <form action={createClinic} className="space-y-4">
