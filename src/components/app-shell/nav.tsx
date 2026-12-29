@@ -13,11 +13,14 @@ const SECTION_OF: [prefix: string, href: string][] = [
   ["/app/documentos", "/app/pacientes"],
 ];
 
+/** Itens que só ficam marcados no endereço exato, porque os outros ficam dentro deles. */
+const ROOTS = ["/app", "/admin"];
+
 function activeHref(pathname: string, items: NavItem[]): string | undefined {
   const under = (prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);
   const mapped = SECTION_OF.find(([prefix]) => under(prefix));
   if (mapped) return mapped[1];
-  return items.find((i) => (i.href === "/app" ? pathname === "/app" : under(i.href)))?.href;
+  return items.find((i) => (ROOTS.includes(i.href) ? pathname === i.href : under(i.href)))?.href;
 }
 
 export function NavLinks({ items }: { items: NavItem[] }) {

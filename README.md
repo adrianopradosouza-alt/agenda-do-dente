@@ -31,6 +31,16 @@ Agenda de pacientes para pequenos consultórios odontológicos. Vários consult�
 - **Guarda:** paciente com prontuário não pode ser excluído antes de 20 anos do último registro (Lei 13.787/2018).
 - O sistema não assina documentos: imprima e assine à mão, ou assine o PDF com certificado ICP-Brasil.
 
+## Painel do administrador da plataforma (`/admin`)
+
+Para quem vende o sistema, não para o administrador de um consultório.
+
+- **Visão geral:** pagantes, testes, receita mensal estimada, recebido no mês e quem precisa de contato.
+- **Consultórios:** busca, filtro por situação e a ficha de cada um, com uso, equipe, pagamentos, acesso e anotações internas.
+- **Pagamentos:** registro manual do que foi recebido, por mês. Registrar libera o acesso; cancelar um registro devolve o vencimento anterior.
+- O painel mostra só a quantidade de pacientes e consultas, nunca os dados deles.
+- Acesso: só quem está na tabela `platform_admins`. Para incluir alguém, no SQL Editor: `insert into platform_admins (user_id) select id from auth.users where email = 'pessoa@exemplo.com';`
+
 ## Configurar o Supabase
 
 1. Crie um projeto em <https://supabase.com/dashboard>.
@@ -62,5 +72,6 @@ Os arquivos de `supabase/tests/` verificam o isolamento entre consultórios e as
 - `src/app/(auth)`: entrar e cadastro.
 - `src/app/onboarding`: criação do consultório.
 - `src/app/app`: área logada (painel, equipe, consultório).
+- `src/app/admin`: painel do administrador da plataforma.
 - `src/app/convite/[token]`: aceite de convite.
 - `supabase/migrations`: esquema do banco e políticas de acesso.

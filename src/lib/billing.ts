@@ -1,4 +1,4 @@
-/** Regras de acesso por plano. Cobrança é manual: você libera pelo painel /admin. */
+/** Regras de acesso por plano. Cobrança é manual: você registra o pagamento em /admin. */
 
 export type PlanStatus = "trial" | "active" | "blocked";
 
@@ -8,7 +8,7 @@ export type Access =
   | { ok: true; warning: string | null }
   | { ok: false; reason: "blocked" | "trial_over" | "overdue" };
 
-function daysBetween(fromIso: string, toIso: string): number {
+export function daysBetween(fromIso: string, toIso: string): number {
   return Math.round((Date.parse(`${toIso}T12:00:00Z`) - Date.parse(`${fromIso}T12:00:00Z`)) / 86_400_000);
 }
 
@@ -33,9 +33,3 @@ export function accessFor(
   if (left <= 5) return { ok: true, warning: `A mensalidade vence em ${left} ${left === 1 ? "dia" : "dias"}.` };
   return { ok: true, warning: null };
 }
-
-export const PLAN_LABELS: Record<PlanStatus, string> = {
-  trial: "Teste",
-  active: "Ativo",
-  blocked: "Bloqueado",
-};
