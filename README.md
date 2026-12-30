@@ -56,6 +56,12 @@ Para quem vende o sistema, não para o administrador de um consultório.
 - O painel mostra só a quantidade de pacientes e consultas, nunca os dados deles.
 - Acesso: só quem está na tabela `platform_admins`. Para incluir alguém, no SQL Editor: `insert into platform_admins (user_id) select id from auth.users where email = 'pessoa@exemplo.com';`
 
+## Marca do sistema
+
+- A marca do Agenda do Dente fica no topo do menu, nas telas de entrada, na página de vendas e no rodapé do agendamento online. É fixa: não muda com o logo nem com a cor do consultório.
+- Arquivos em `public/marca/`, usados por `src/components/brand.tsx`. Os ícones do navegador e da tela inicial são `src/app/favicon.ico`, `icon.svg`, `apple-icon.png` e `manifest.ts`.
+- Receitas, atestados e planos impressos levam só o logo do consultório.
+
 ## Configurar o Supabase
 
 1. Crie um projeto em <https://supabase.com/dashboard>.

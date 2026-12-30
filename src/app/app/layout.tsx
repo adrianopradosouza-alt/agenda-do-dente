@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { Icon } from "@/components/app-shell/icons";
 import { MobileMenu, NavLinks, type NavItem } from "@/components/app-shell/nav";
-import { MenuFallback, mobileBar, sidebar } from "@/components/app-shell/frame";
+import { MenuFallback, MenuHeader, MobileBarTitle, mobileBar, sidebar } from "@/components/app-shell/frame";
 import { ConfirmProvider } from "@/components/confirm";
 import { Skeleton } from "@/components/ui";
 import { isHexColor, logoUrl } from "@/lib/branding";
@@ -52,7 +52,7 @@ async function Menu() {
   const clinic = <ClinicLink name={active.clinicName} logo={logoUrl(active.logoPath)} />;
   const content = (
     <>
-      <div className="flex min-h-16 items-center border-b border-slate-200 py-3 pl-4 pr-14 lg:pr-4">{clinic}</div>
+      <MenuHeader>{clinic}</MenuHeader>
       <nav aria-label="Principal" className="flex-1 overflow-y-auto p-3">
         <NavLinks items={items} />
       </nav>
@@ -78,7 +78,7 @@ async function Menu() {
       <aside className={sidebar}>{content}</aside>
       <header className={mobileBar}>
         <MobileMenu alert={Boolean(pendingRequests)}>{content}</MobileMenu>
-        {clinic}
+        <MobileBarTitle>{clinic}</MobileBarTitle>
       </header>
       {warning ? (
         <div className="bg-amber-50 px-6 py-2 text-center text-sm text-amber-900 print:hidden">{warning}</div>

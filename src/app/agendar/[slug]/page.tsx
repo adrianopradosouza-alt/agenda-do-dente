@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { Alert, Button, Field, Skeleton } from "@/components/ui";
+import { Alert, Button, Field, Logo, Skeleton } from "@/components/ui";
 import { formatPhone } from "@/lib/agenda";
 import type { BookingPage } from "@/lib/booking";
 import { isHexColor, logoUrl } from "@/lib/branding";
@@ -26,12 +26,10 @@ export default function AgendarPage(props: PageProps<"/agendar/[slug]">) {
         <Suspense fallback={<Skeleton className="h-96" />}>
           <Booking {...props} />
         </Suspense>
-        <p className="mt-8 text-center text-xs text-slate-400">
-          Agendamento por{" "}
-          <Link href="/" className="hover:underline">
-            Agenda do Dente
-          </Link>
-        </p>
+        <div className="mt-8 flex items-center justify-center gap-2 text-xs text-slate-500">
+          Agendamento por
+          <Logo className="h-6" />
+        </div>
       </div>
     </main>
   );

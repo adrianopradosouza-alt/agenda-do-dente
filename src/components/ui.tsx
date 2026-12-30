@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import { BrandLogo } from "@/components/brand";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
@@ -89,13 +90,10 @@ export function Alert({ kind = "error", children }: { kind?: "error" | "success"
   return <div className={`rounded-lg border px-4 py-3 text-sm ${styles}`}>{children}</div>;
 }
 
-export function Logo() {
+export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" className="flex items-center gap-2 font-bold text-brand-dark">
-      <span aria-hidden className="grid h-8 w-8 place-items-center rounded-lg bg-brand text-white">
-        AD
-      </span>
-      Agenda do Dente
+    <Link href="/" className="inline-flex min-h-11 items-center">
+      <BrandLogo className={className} />
     </Link>
   );
 }
