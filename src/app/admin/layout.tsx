@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from "react";
-import { MenuFallback, mobileBar, sidebar } from "@/components/app-shell/frame";
+import { MenuFallback, MenuHeader, MobileBarTitle, mobileBar, sidebar } from "@/components/app-shell/frame";
 import { Icon } from "@/components/app-shell/icons";
 import { MobileMenu, NavLinks, type NavItem } from "@/components/app-shell/nav";
 import { ConfirmProvider } from "@/components/confirm";
@@ -34,15 +34,12 @@ async function Menu() {
       <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-slate-900 text-white">
         <Icon name="admin" />
       </span>
-      <span className="text-sm font-bold leading-tight text-slate-900">
-        Administração
-        <span className="block text-xs font-normal text-slate-500">Agenda do Dente</span>
-      </span>
+      <span className="text-sm font-bold leading-tight text-slate-900">Administração</span>
     </span>
   );
   const content = (
     <>
-      <div className="flex min-h-16 items-center border-b border-slate-200 py-3 pl-4 pr-14 lg:pr-4">{title}</div>
+      <MenuHeader>{title}</MenuHeader>
       <nav aria-label="Administração" className="flex-1 overflow-y-auto p-3">
         <NavLinks items={ITEMS} />
       </nav>
@@ -63,7 +60,7 @@ async function Menu() {
       <aside className={sidebar}>{content}</aside>
       <header className={mobileBar}>
         <MobileMenu>{content}</MobileMenu>
-        {title}
+        <MobileBarTitle>{title}</MobileBarTitle>
       </header>
     </>
   );

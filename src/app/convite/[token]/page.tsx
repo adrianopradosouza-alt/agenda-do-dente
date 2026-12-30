@@ -11,7 +11,7 @@ export default function ConvitePage(props: PageProps<"/convite/[token]">) {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-6 px-6 py-12">
       <div className="flex justify-center">
-        <Logo />
+        <Logo className="h-11" />
       </div>
       <Card>
         <Suspense fallback={<Skeleton className="h-56" />}>
