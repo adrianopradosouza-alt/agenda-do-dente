@@ -1,1 +1,1 @@
-Agenda do Dente: o paciente escolhe um horário no celular e o consultório aprova na agenda.
+Agenda do Dente: a agenda do consultório no computador e a página de agendamento no celular do paciente.
