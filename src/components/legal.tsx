@@ -15,7 +15,8 @@ export const SUBPROCESSORS = [
   { name: "Supabase Inc.", what: "Banco de dados, login e armazenamento de arquivos", where: "Região do projeto (pode ser fora do Brasil)" },
   { name: "Vercel Inc.", what: "Hospedagem do site e processamento das páginas", where: "Estados Unidos" },
   { name: "Brevo (Sendinblue SAS)", what: "Envio de e-mails de confirmação e senha", where: "União Europeia" },
-  { name: "GitHub Inc.", what: "Guarda das cópias de segurança, criptografadas", where: "Estados Unidos" },
+  { name: "GitHub Inc.", what: "Preparo diário das cópias de segurança", where: "Estados Unidos" },
+  { name: "Cloudflare, Inc.", what: "Guarda das cópias de segurança, criptografadas", where: "Estados Unidos" },
 ];
 
 export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
