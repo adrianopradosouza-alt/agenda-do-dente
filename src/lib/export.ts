@@ -17,6 +17,13 @@ export const PLAN_COLUMNS =
   "sessoes:treatment_plan_sessions(done_on, finished, voided_at)), " +
   "aceites:treatment_plan_versions(number, accepted_on, accepted_by, total_cents, items, notes)";
 
+/** Cobranças, com parcelas, recebimentos e mudanças de valor. */
+export const CHARGE_COLUMNS =
+  "id, patient_id, plan_id, appointment_id, description, total_cents, needs_review, created_at, " +
+  "parcelas:charge_installments(number, due_on, amount_cents), " +
+  "recebimentos:charge_payments(kind, amount_cents, paid_on, method, notes, voided_at, void_reason), " +
+  "mudancas:charge_changes(old_total_cents, new_total_cents, reason, created_at)";
+
 /** Resposta de download em JSON (portabilidade, LGPD art. 18, V). */
 export function jsonDownload(filename: string, data: unknown) {
   return new NextResponse(JSON.stringify(data, null, 2), {

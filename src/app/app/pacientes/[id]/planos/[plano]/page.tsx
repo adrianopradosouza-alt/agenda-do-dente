@@ -3,10 +3,12 @@ import { Suspense } from "react";
 import { ActionForm } from "@/components/action-form";
 import { DentistPicker, WriteBlocked } from "@/components/clinical";
 import { Alert, ButtonLink, Card, Field, Skeleton } from "@/components/ui";
+import { financeReady, getPatientCharges } from "@/lib/finance";
 import { sp } from "@/lib/form";
 import { formatCents } from "@/lib/money";
 import { PLAN_BADGE, itemLabel, planStatusLabel, planTotal, progressText, type PlanVersion } from "@/lib/plans";
 import { dateInTz, formatDateBR, timeInTz, todayInTz } from "@/lib/time";
+import { InstallmentFields } from "@/app/app/financeiro/parts";
 import { acceptPlan, cancelPlan } from "../actions";
 import { loadPlan } from "../load";
 
@@ -46,6 +48,10 @@ async function PlanDetail({ params, searchParams }: PageProps<"/app/pacientes/[i
   const base = `/app/pacientes/${id}/planos/${plano}`;
   const ok = OK[sp(query.ok) ?? ""];
   const done = items.filter((i) => i.completed_at).length;
+  // Forma de pagamento no aceite, só com a área financeira ativada.
+  const finance = plan.status !== "cancelled" && plan.status !== "finished" && (await financeReady(supabase));
+  const charge = finance && plan.version > 0 ? (await getPatientCharges(supabase, id)).find((c) => c.plan_id === plano) : undefined;
+  const toPay = planTotal(plan, items) - (charge?.paid_cents ?? 0);
   const open = plan.status === "draft" || plan.status === "accepted";
 
   return (
@@ -177,6 +183,8 @@ async function PlanDetail({ params, searchParams }: PageProps<"/app/pacientes/[i
                 details: [
                   { label: "Aceito por", name: "accepted_by" },
                   { label: "Data", name: "accepted_on" },
+                  { label: "Pagamento", name: "parcelas" },
+                  { label: "Vencimento", name: "vencimento" },
                 ],
               }}
               submitLabel="Registrar aceite"
@@ -186,6 +194,19 @@ async function PlanDetail({ params, searchParams }: PageProps<"/app/pacientes/[i
               <DentistPicker dentists={dentists} />
               <Field label="Quem aceitou" name="accepted_by" defaultValue={patient.guardian_name ?? patient.full_name} maxLength={160} required hint="O paciente ou o responsável legal." />
               <Field label="Data do aceite" name="accepted_on" type="date" max={todayInTz(tz)} defaultValue={todayInTz(tz)} required />
+              {finance && toPay > 0 ? (
+                <div className="space-y-2 border-t border-slate-100 pt-4">
+                  <p className="text-sm text-slate-600">
+                    {charge?.paid_cents
+                      ? `O paciente já pagou ${formatCents(charge.paid_cents)}. Faltam ${formatCents(toPay)}, divididos assim:`
+                      : `O aceite cria a cobrança de ${formatCents(toPay)}:`}
+                  </p>
+                  <InstallmentFields firstDue={todayInTz(tz)} />
+                </div>
+              ) : null}
+              {finance && toPay < 0 ? (
+                <p className="text-sm text-slate-600">O paciente já pagou {formatCents(charge!.paid_cents)}. A diferença fica como crédito dele no Financeiro.</p>
+              ) : null}
             </ActionForm>
           </Card>
         ) : null}
@@ -218,7 +239,7 @@ async function PlanDetail({ params, searchParams }: PageProps<"/app/pacientes/[i
                   action={cancelPlan}
                   confirm={{
                     title: "Encerrar este plano?",
-                    message: "As etapas que faltam deixam de poder ser agendadas. Não dá para desfazer.",
+                    message: `As etapas que faltam deixam de poder ser agendadas.${charge ? " A cobrança fica para o dono(a) ou administrador(a) rever." : ""} Não dá para desfazer.`,
                     danger: true,
                     details: [{ label: "Motivo", name: "reason" }],
                   }}

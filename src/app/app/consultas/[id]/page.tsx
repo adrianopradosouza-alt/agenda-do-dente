@@ -12,6 +12,7 @@ import {
   type Dentist,
 } from "@/lib/agenda";
 import { REMINDER_BADGE, REMINDER_LABELS, type ReminderStatus } from "@/lib/reminders";
+import { canReceive } from "@/lib/finance";
 import { sp } from "@/lib/form";
 import { messageFor } from "@/lib/messages";
 import { canViewClinical } from "@/lib/clinical-access";
@@ -108,6 +109,11 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
   const step = steps.find((s) => s.id === appt.plan_item_id);
   const reason: NoPlanReason | null = isNoPlanReason(appt.no_plan_reason) ? appt.no_plan_reason : null;
   const linked = step ? STEP_PREFIX + step.id : (reason ?? "");
+  // Cobrança da consulta sem plano. Sem o SQL do financeiro, a leitura dá erro e nada aparece.
+  const { data: charge, error: noFinance } = canReceive(active.role)
+    ? await supabase.from("charges").select("id").eq("appointment_id", appt.id).maybeSingle()
+    : { data: null, error: true };
+  const canCharge = !noFinance && !charge && !appt.plan_item_id && status !== "cancelled";
   const concluded = Boolean(appt.conclusion_entry_id);
   const hasCro = Boolean(dentists.find((d) => d.id === appt.dentist_id)?.cro);
   // Atendida pela recepção: o dentista ainda pode registrar o que foi feito.
@@ -204,6 +210,15 @@ async function Detail({ params, searchParams }: PageProps<"/app/consultas/[id]">
               className="w-full"
             >
               Abrir ficha e odontograma
+            </ButtonLink>
+          ) : null}
+          {patient && (charge || canCharge) ? (
+            <ButtonLink
+              href={charge ? `/app/financeiro/cobrancas/${charge.id}` : `/app/financeiro/cobrancas/nova?paciente=${patient.id}&consulta=${appt.id}`}
+              variant="secondary"
+              className="w-full"
+            >
+              {charge ? "Ver cobrança" : "Cobrar esta consulta"}
             </ButtonLink>
           ) : null}
           {wa ? (

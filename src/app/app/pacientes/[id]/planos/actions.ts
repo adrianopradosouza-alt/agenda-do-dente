@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ActionResult } from "@/components/action-form";
 import { requireClinical } from "@/lib/clinical-access";
+import { financeReady } from "@/lib/finance";
 import { optStr, str } from "@/lib/form";
 import { errorCode, messageFor } from "@/lib/messages";
 import { parseCents } from "@/lib/money";
@@ -63,12 +64,19 @@ export async function acceptPlan(form: FormData): Promise<ActionResult> {
   const { supabase } = await requireClinical(patientId);
   const date = str(form, "accepted_on");
   if (!isDateStr(date)) return fail("data_invalida");
-  const { error } = await supabase.rpc("accept_treatment_plan", {
+  const accept = {
     p_plan: plan,
     p_dentist: str(form, "dentist_id"),
     p_accepted_by: str(form, "accepted_by"),
     p_accepted_on: date,
-  });
+  };
+  // Com a área financeira, o aceite já cria ou ajusta a cobrança com a forma combinada.
+  const firstDue = str(form, "vencimento");
+  const finance = form.has("parcelas") && (await financeReady(supabase));
+  if (finance && !isDateStr(firstDue)) return fail("parcelas_invalidas");
+  const { error } = finance
+    ? await supabase.rpc("accept_plan_with_terms", { ...accept, p_installments: Number(str(form, "parcelas")), p_first_due: firstDue })
+    : await supabase.rpc("accept_treatment_plan", accept);
   if (error) return fail(errorCode(error));
   revalidatePath("/app", "layout");
   redirect(`/app/pacientes/${patientId}/planos/${plan}?ok=aceito`);

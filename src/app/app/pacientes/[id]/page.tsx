@@ -3,9 +3,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ConfirmForm } from "@/components/confirm";
 import { IssuedDocuments } from "@/components/issued-documents";
+import { PatientFinance } from "@/components/patient-finance";
 import { Alert, Button, ButtonLink, Card, Skeleton } from "@/components/ui";
 import { STATUS_BADGE, STATUS_LABELS, whatsappLink, type AppointmentStatus } from "@/lib/agenda";
 import { getIssuedDocuments } from "@/lib/documents";
+import { canReceive, financeReady } from "@/lib/finance";
 import { sp } from "@/lib/form";
 import { messageFor } from "@/lib/messages";
 import { requireClinic } from "@/lib/session";
@@ -37,7 +39,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/pacientes/[id]">
   const { supabase, active } = ctx;
   const tz = active.timezone;
 
-  const [{ data: patient }, { data: appointments }, clinical] = await Promise.all([
+  const [{ data: patient }, { data: appointments }, clinical, finance] = await Promise.all([
     supabase.from("patients").select("*").eq("id", id).eq("clinic_id", active.clinicId).maybeSingle(),
     supabase
       .from("appointments")
@@ -47,6 +49,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/pacientes/[id]">
       .order("starts_at", { ascending: false })
       .limit(50),
     canViewClinical(ctx),
+    financeReady(supabase),
   ]);
   if (!patient) notFound();
   // Quem não vê o prontuário (recepção, por exemplo) também não vê os documentos.
@@ -120,7 +123,8 @@ async function Detail({ params, searchParams }: PageProps<"/app/pacientes/[id]">
                 <p className="text-sm text-slate-600">
                   Apaga o cadastro e <strong>todas as consultas</strong> deste paciente. Não dá para desfazer.
                   Se o paciente tiver prontuário, receita ou atestado no sistema, a exclusão é bloqueada por 20 anos a
-                  partir do último registro, como manda a lei. Nesse caso, use <strong>Arquivar paciente</strong>.
+                  partir do último registro, como manda a lei. Com pagamentos registrados nos últimos 5 anos, ela também é
+                  bloqueada. Nesses casos, use <strong>Arquivar paciente</strong>.
                 </p>
                 <label className="block space-y-1 text-sm">
                   <span>
@@ -136,6 +140,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/pacientes/[id]">
       </div>
 
       <div className="space-y-6">
+        {finance ? <PatientFinance supabase={supabase} patientId={id} tz={tz} receives={canReceive(active.role)} /> : null}
         {issued ? <IssuedDocuments documents={issued.all} /> : null}
         <Card className="h-fit">
           <h2 className="mb-3 font-semibold">Consultas</h2>

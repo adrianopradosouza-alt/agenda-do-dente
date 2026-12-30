@@ -45,6 +45,10 @@ export default function PrivacidadePage() {
           Pedidos de agendamento online: nome, celular, e-mail (opcional), motivo da consulta (opcional) e horário
           pedido, enviados pelo próprio paciente na página do consultório e vistos apenas pela equipe dele.
         </li>
+        <li>
+          Pagamentos dos pacientes, quando o consultório usa a área financeira: valores combinados, parcelas,
+          recebimentos e formas de pagamento. Não guardamos número de cartão nem dados bancários.
+        </li>
         <li>Registro de atividades: quem acessou, criou, alterou, exportou ou excluiu dados, e quando.</li>
         <li>Dados técnicos de acesso, como endereço IP, data e hora, para segurança.</li>
       </ul>
@@ -112,6 +116,10 @@ export default function PrivacidadePage() {
           Por isso, o sistema não deixa excluir um paciente com prontuário antes desse prazo. Quem encerra a conta
           deve baixar os dados antes e continuar guardando os prontuários.
         </li>
+        <li>
+          Pacientes com pagamentos registrados nos últimos 5 anos também não são excluídos, porque os registros
+          fazem parte das contas do consultório.
+        </li>
       </ul>
 
       <h2>8. Direitos dos titulares</h2>
@@ -122,7 +130,7 @@ export default function PrivacidadePage() {
       <ul>
         <li>
           <strong>Pacientes</strong> devem fazer o pedido ao próprio consultório. O sistema permite exportar
-          todos os dados de um paciente e excluí-los definitivamente, exceto o prontuário dentro do prazo legal de guarda. Se o pedido chegar a nós, encaminhamos ao
+          todos os dados de um paciente e excluí-los definitivamente, exceto o prontuário e os pagamentos dentro dos prazos de guarda. Se o pedido chegar a nós, encaminhamos ao
           consultório.
         </li>
         <li>

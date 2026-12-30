@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ANAMNESIS_COLUMNS, DOCUMENT_COLUMNS, PLAN_COLUMNS, entryColumns, fetchAll, jsonDownload, slug } from "@/lib/export";
+import { ANAMNESIS_COLUMNS, CHARGE_COLUMNS, DOCUMENT_COLUMNS, PLAN_COLUMNS, entryColumns, fetchAll, jsonDownload, slug } from "@/lib/export";
 import { canViewClinical, odontogramReady } from "@/lib/clinical-access";
+import { canReceive, financeReady } from "@/lib/finance";
 import { getProcedures } from "@/lib/plans";
 import { requireClinic } from "@/lib/session";
 
@@ -47,6 +48,9 @@ export async function GET(_req: NextRequest, route: RouteContext<"/app/pacientes
       ])
     : [[], [], [], []];
 
+  const finance = await financeReady(supabase);
+  const charges = finance && canReceive(active.role) ? await read("charges", CHARGE_COLUMNS) : [];
+
   await supabase.rpc("log_event", { p_clinic: active.clinicId, p_action: "export", p_entity: "patients", p_entity_id: id });
 
   return jsonDownload(`paciente-${slug(patient.full_name)}.json`, {
@@ -62,6 +66,13 @@ export async function GET(_req: NextRequest, route: RouteContext<"/app/pacientes
       dentista: (a.dentists as unknown as { full_name: string } | null)?.full_name ?? null,
       registrada_em: a.created_at,
     })),
+    ...(finance
+      ? {
+          financeiro: canReceive(active.role)
+            ? charges
+            : "Não incluído: quem exportou não vê os pagamentos. Peça à recepção ou ao dono(a) do consultório.",
+        }
+      : {}),
     prontuario: clinical
       ? { anamneses, registros: entries, receitas_e_atestados: documents, planos_de_tratamento: plans }
       : "Não incluído: quem exportou não tem acesso ao prontuário. Peça a um dentista ou ao dono(a) do consultório.",
