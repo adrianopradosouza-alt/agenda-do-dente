@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ActionForm } from "@/components/action-form";
+import { Gallery } from "@/components/images/gallery";
 import { IssuedDocuments } from "@/components/issued-documents";
 import { DentistPicker, Notice, Textarea, WriteBlocked } from "@/components/clinical";
 import { OdontogramField } from "@/components/odontogram/field";
@@ -19,6 +20,8 @@ import {
 import { odontogramReady, requireClinical, type OwnDentist } from "@/lib/clinical-access";
 import { getIssuedDocuments, type DocumentRow } from "@/lib/documents";
 import { sp } from "@/lib/form";
+import { IMAGE_KINDS, type ImageKind } from "@/lib/images";
+import { getImages, toGallery } from "@/lib/images-server";
 import { messageFor } from "@/lib/messages";
 import { STATUS_LABEL, effectiveEntries, isDeciduous, markText, type MarkStatus } from "@/lib/odontogram";
 import { formatCents } from "@/lib/money";
@@ -44,7 +47,10 @@ type TimelineItem = { date: string; at: string } & (
   | { kind: "entry"; entry: Entry }
   | { kind: "appointment"; appt: PastAppointment }
   | { kind: "document"; doc: DocumentRow }
+  | { kind: "images"; type: ImageKind; dentist: string; count: number }
 );
+/** Quantas miniaturas aparecem na ficha. As demais ficam em "Ver todas". */
+const LATEST_IMAGES = 6;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const metadata = { title: "Prontuário · Agenda do Dente" };
@@ -66,7 +72,7 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
   const today = todayInTz(tz);
   const apptParam = sp(query.consulta);
 
-  const [{ data: patient }, { data: anamneses }, { data: entriesData }, issued, { data: appt }, { data: apptsData }, odontogram, table, { data: plansData }] = await Promise.all([
+  const [{ data: patient }, { data: anamneses }, { data: entriesData }, issued, { data: appt }, { data: apptsData }, odontogram, table, { data: plansData }, imageRows] = await Promise.all([
     supabase.from("patients").select("*").eq("id", id).eq("clinic_id", active.clinicId).maybeSingle(),
     supabase.from("clinical_anamneses").select("*").eq("patient_id", id).order("created_at", { ascending: false }).limit(20),
     supabase
@@ -90,6 +96,7 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
     odontogramReady(supabase),
     getProcedures(supabase, active.clinicId),
     supabase.from("treatment_plans").select("*, treatment_plan_items(*)").eq("patient_id", id).order("created_at", { ascending: false }).limit(50),
+    getImages(supabase, id),
   ]);
   if (!patient) notFound();
   await supabase.rpc("log_event", {
@@ -124,6 +131,16 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
 
   // Consulta que já tem registro aparece uma vez só, pelo registro.
   const recorded = new Set(entries.map((e) => e.appointment_id).filter(Boolean));
+  // Imagens do mesmo dia, tipo e dentista viram uma linha só na ficha histórica.
+  const images = (imageRows ?? []).filter((i) => !i.voided_at);
+  const latest = await toGallery(supabase, id, images.slice(0, LATEST_IMAGES), blocked ? [] : dentists.map((d) => d.id));
+  const imageGroups = new Map<string, TimelineItem & { kind: "images" }>();
+  for (const i of images) {
+    const key = `${i.taken_on}|${i.kind}|${i.dentist_name}`;
+    const group = imageGroups.get(key);
+    if (group) group.count++;
+    else imageGroups.set(key, { kind: "images", date: i.taken_on, at: i.created_at, type: i.kind, dentist: i.dentist_name, count: 1 });
+  }
   const closed = appointments.filter((a) => ["done", "no_show", "cancelled"].includes(a.status));
   const timeline: TimelineItem[] = [
     ...entries.map((e) => ({ kind: "entry" as const, date: e.entry_date, at: e.created_at, entry: e })),
@@ -131,6 +148,7 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
       .filter((a) => !recorded.has(a.id))
       .map((a) => ({ kind: "appointment" as const, date: dateInTz(new Date(a.starts_at), tz), at: a.starts_at, appt: a })),
     ...issued.clinical.map((d) => ({ kind: "document" as const, date: dateInTz(new Date(d.created_at), tz), at: d.created_at, doc: d })),
+    ...imageGroups.values(),
   ].sort((a, b) => b.date.localeCompare(a.date) || Date.parse(b.at) - Date.parse(a.at));
 
   // Dias em que o paciente foi atendido: consultas atendidas e registros de atendimento.
@@ -252,6 +270,28 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
         </Notice>
       )}
 
+      {/* Sem o SQL das imagens, imageRows é null e a ficha fica como antes. */}
+      {imageRows ? (
+        <Card>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-semibold">Imagens e exames{images.length ? ` (${images.length})` : ""}</h2>
+            <div className="flex flex-wrap gap-2">
+              {images.length ? (
+                <ButtonLink href={`${base}/imagens`} variant="secondary" prefetch={false}>
+                  Ver todas
+                </ButtonLink>
+              ) : null}
+              {!blocked ? (
+                <ButtonLink href={`${base}/imagens#adicionar`} variant="secondary" prefetch={false}>
+                  Adicionar imagens
+                </ButtonLink>
+              ) : null}
+            </div>
+          </div>
+          <Gallery images={latest} patientId={id} limit={LATEST_IMAGES} />
+        </Card>
+      ) : null}
+
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0 space-y-6">
           {!blocked ? (
@@ -307,7 +347,7 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
           <section className="space-y-3">
             <div>
               <h2 className="font-semibold">Ficha histórica de atendimento</h2>
-              <p className="text-sm text-slate-600">Consultas, registros, receitas e atestados, do mais novo ao mais antigo.</p>
+              <p className="text-sm text-slate-600">{imageRows ? "Consultas, registros, imagens, receitas e atestados" : "Consultas, registros, receitas e atestados"}, do mais novo ao mais antigo.</p>
             </div>
             {timeline.length === 0 ? (
               <Card>
@@ -350,6 +390,14 @@ async function Record({ params, searchParams }: PageProps<"/app/pacientes/[id]/p
                           {STATUS_LABELS[item.appt.status]}
                         </span>
                       </span>
+                    </li>
+                  ) : item.kind === "images" ? (
+                    <li key={`${item.date}-${item.type}-${item.dentist}`} className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm">
+                      <Link href={`${base}/imagens#dia-${item.date}`} prefetch={false} className="font-semibold hover:underline">
+                        {formatDateBR(item.date)} · {IMAGE_KINDS[item.type]}
+                        {item.count > 1 ? ` (${item.count} arquivos)` : ""}
+                      </Link>
+                      <span className="block text-slate-500">{item.dentist}</span>
                     </li>
                   ) : (
                     <li key={item.doc.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm">

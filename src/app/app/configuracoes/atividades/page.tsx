@@ -32,6 +32,7 @@ const ENTITIES: Record<string, string> = {
   clinical_anamneses: "anamnese",
   clinical_entries: "registro no prontuário",
   clinical_documents: "receita ou atestado",
+  clinical_images: "imagem ou exame",
 };
 const FIELDS: Record<string, string> = {
   full_name: "nome",

@@ -26,7 +26,7 @@ export default function ContratoDadosPage() {
       <p>
         Titulares: pacientes e equipe do Consultório. Dados: identificação (inclusive CPF, sexo e
         responsável legal) e contato, data de nascimento, observações, histórico de consultas e, quando o Consultório usa
-        essas funções, prontuário odontológico, receitas e atestados, que são dados de saúde (dados sensíveis).
+        essas funções, prontuário odontológico, radiografias, fotos e outros exames, receitas e atestados, que são dados de saúde (dados sensíveis).
       </p>
 
       <h2>3. Obrigações do Consultório</h2>

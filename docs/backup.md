@@ -3,6 +3,8 @@
 O GitHub Actions roda `.github/workflows/backup.yml` todo dia às 3h (Brasília) e guarda um
 arquivo criptografado por 30 dias em **Actions > Backup do banco > (execução) > Artifacts**.
 
+**Não inclui** os arquivos do Storage (logos e imagens dos pacientes, bucket `exames`).
+
 ## Restaurar
 
 1. Baixe o artifact e descompacte o `.zip`.

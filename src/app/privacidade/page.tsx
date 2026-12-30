@@ -38,7 +38,7 @@ export default function PrivacidadePage() {
         </li>
         <li>
           Prontuário, quando o consultório usa essa função: anamnese (alergias, medicamentos e condições de saúde),
-          registros de atendimento, receitas e atestados, além de CPF, sexo, endereço e responsável legal do paciente.
+          registros de atendimento, radiografias, fotos e outros exames, receitas e atestados, além de CPF, sexo, endereço e responsável legal do paciente.
           São <strong>dados sensíveis</strong> e só os dentistas e o dono(a) do consultório os veem.
         </li>
         <li>
