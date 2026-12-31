@@ -2,7 +2,7 @@
 
 Agenda de pacientes para pequenos consultórios odontológicos. Vários consultórios usam o mesmo sistema, e os dados de cada um ficam isolados no banco (Row Level Security do Supabase).
 
-**Stack:** Next.js 16 (App Router) + Supabase (Auth, Postgres e Storage), publicado na Vercel.
+**Stack:** Next.js 16 (App Router) + Supabase (Auth, Postgres e Storage), publicado na Vercel. Banco, arquivos e páginas rodam em São Paulo (`sa-east-1` e `gru1`, em `vercel.json`).
 
 **Documentação:** [arquitetura e regras do código](docs/arquitetura.md) · [backup e restauração](docs/backup.md) · [mudança de servidor](docs/mudar-servidor.md) · [e-mails de acesso](docs/emails-supabase.md)
 

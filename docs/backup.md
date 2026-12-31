@@ -15,11 +15,11 @@ Em **GitHub > Settings > Secrets and variables > Actions**, cadastre:
 
 | Segredo | Onde pegar |
 | --- | --- |
-| `SUPABASE_DB_URL` | Supabase > **Connect** > Session pooler, com a senha do banco no lugar de `[YOUR-PASSWORD]` |
-| `SUPABASE_DB_PASSWORD` | Só a senha do banco, sem mais nada. Se existir, vale no lugar da que está no endereço. Mudou a senha do banco? Troque só aqui |
+| `SP_SUPABASE_DB_URL` | Supabase > **Connect** > Session pooler, com a senha do banco no lugar de `[YOUR-PASSWORD]` |
+| `SP_SUPABASE_DB_PASSWORD` | Só a senha do banco, sem mais nada. Se existir, vale no lugar da que está no endereço. Mudou a senha do banco? Troque só aqui |
 | `BACKUP_PASSPHRASE` | Invente uma senha longa. **Sem ela, o backup não abre**: guarde num gerenciador de senhas |
 | `R2_ENDPOINT`, `R2_KEY_ID`, `R2_SECRET` | Cloudflare > R2 > API Tokens, permissão *Object Read & Write*, só no bucket `agenda-do-dente-backup` |
-| `SUPABASE_S3_KEY_ID`, `SUPABASE_S3_SECRET` | Supabase > Storage > configuração S3 > nova chave de acesso |
+| `SP_SUPABASE_S3_KEY_ID`, `SP_SUPABASE_S3_SECRET` | Supabase > Storage > configuração S3 > nova chave de acesso |
 
 Depois, em **Actions > Backup > Run workflow**, rode uma vez e confira se os dois trabalhos ficam verdes.
 Não troque a `BACKUP_PASSPHRASE` depois: as imagens já copiadas deixariam de abrir.
@@ -32,7 +32,7 @@ públicos. Se falhar, o GitHub avisa por e-mail. Para testar na hora: **Actions 
 
 ## Restaurar de verdade
 
-Precisa de [rclone](https://rclone.org/downloads/), `gpg` e `psql` instalados e dos segredos acima como variáveis de ambiente.
+Precisa de [rclone](https://rclone.org/downloads/), `gpg` e `psql` instalados e dos segredos acima como variáveis de ambiente, sem o `SP_` na frente.
 
 1. Crie um projeto novo e **vazio** no Supabase, com Postgres 17. Não rode as migrações: a cópia já traz tudo.
 2. No R2, baixe o arquivo mais novo de `banco/` e abra:
