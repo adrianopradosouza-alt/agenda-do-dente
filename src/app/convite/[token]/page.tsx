@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { Alert, Button, ButtonLink, Card, Field, Logo, Skeleton } from "@/components/ui";
 import { messageFor } from "@/lib/messages";
@@ -23,6 +24,8 @@ export default function ConvitePage(props: PageProps<"/convite/[token]">) {
 }
 
 async function Invite({ params, searchParams }: PageProps<"/convite/[token]">) {
+  // Lê a sessão, que depende da hora: só por requisição, nunca no prerender.
+  await connection();
   const { token } = await params;
   const sp = await searchParams;
   const erro = messageFor(typeof sp.erro === "string" ? sp.erro : null);

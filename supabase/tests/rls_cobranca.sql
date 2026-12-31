@@ -1,4 +1,4 @@
--- Teste da cobrança (rodar depois dos outros testes).
+-- Teste da cobrança (rodar depois de rls_base.sql e rls_agenda.sql, e antes de rls_lgpd.sql, que apaga o consultório).
 \set ON_ERROR_STOP 1
 create or replace function pg_temp.as_user(p uuid) returns void language plpgsql as $$
 begin

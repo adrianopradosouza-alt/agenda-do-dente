@@ -136,6 +136,11 @@ function fieldValue(el: Element | RadioNodeList | null): string {
     if (el.type === "checkbox") return el.checked ? "Sim" : "Não";
     if (el.type === "date") return el.value.split("-").reverse().join("/");
   }
+  // Opções de marcar: mostra o texto da opção ("Não"), não o valor interno ("nao").
+  if (el instanceof RadioNodeList) {
+    const chosen = [...el].find((r): r is HTMLInputElement => r instanceof HTMLInputElement && r.checked);
+    if (chosen) return chosen.labels?.[0]?.innerText.trim() || chosen.value;
+  }
   return el && "value" in el ? String(el.value).trim() : "";
 }
 
