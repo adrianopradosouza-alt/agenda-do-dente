@@ -64,6 +64,11 @@ jobs:
           supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/data.sql --use-copy --data-only
           supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/auth_data.sql --use-copy --data-only --schema auth
           ls -la backup
+          # Uma cópia sem as tabelas principais não serve: melhor falhar do que guardar.
+          for table in patients clinical_images; do
+            grep -q "CREATE TABLE.*\"$table\"" backup/schema.sql || { echo "::error::A cópia do banco não tem a tabela $table"; exit 1; }
+          done
+          echo "Tabelas principais: conferidas."
 
       - name: Criptografar
         run: |
