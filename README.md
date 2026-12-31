@@ -2,9 +2,11 @@
 
 Agenda de pacientes para pequenos consultórios odontológicos. Vários consultórios usam o mesmo sistema, e os dados de cada um ficam isolados no banco (Row Level Security do Supabase).
 
-**Stack:** Next.js 16 (App Router) + Supabase (Auth e Postgres).
+**Stack:** Next.js 16 (App Router) + Supabase (Auth, Postgres e Storage), publicado na Vercel.
 
-## O que já existe (passo 1)
+**Documentação:** [arquitetura e regras do código](docs/arquitetura.md) · [backup e restauração](docs/backup.md) · [e-mails de acesso](docs/emails-supabase.md)
+
+## Contas e equipe
 
 - Cadastro e login por e-mail e senha, com confirmação de e-mail.
 - Cadastro do consultório: quem cria vira **dono(a)**.
@@ -12,7 +14,7 @@ Agenda de pacientes para pequenos consultórios odontológicos. Vários consult�
 - Cada usuário tem um único consultório.
 - Edição dos dados do consultório.
 
-## Agenda (passo 2)
+## Agenda
 
 - Pacientes: cadastro, busca por nome ou telefone, histórico de consultas, arquivamento.
 - Dentistas: cor, duração padrão da consulta e horário de atendimento semanal (até 2 turnos por dia). O dentista com login ligado ao cadastro define o próprio horário; dono e administrador alteram o de todos.
@@ -99,15 +101,8 @@ Abra <http://localhost:3000>.
 
 ## Testes do banco
 
-Os arquivos de `supabase/tests/` verificam o isolamento entre consultórios e as regras de papéis. Rode num banco de teste com a migração aplicada.
+Os arquivos de `supabase/tests/` verificam o isolamento entre consultórios e as regras de papéis. Rode num banco de teste vazio, com todas as migrações aplicadas. Eles criam dados: nunca use o banco de produção.
 
 ## Estrutura
 
-- `src/proxy.ts`: renova a sessão e protege `/app` e `/onboarding`.
-- `src/lib/session.ts`: usuário logado e o consultório dele.
-- `src/app/(auth)`: entrar e cadastro.
-- `src/app/onboarding`: criação do consultório.
-- `src/app/app`: área logada (painel, equipe, consultório).
-- `src/app/admin`: painel do administrador da plataforma.
-- `src/app/convite/[token]`: aceite de convite.
-- `supabase/migrations`: esquema do banco e políticas de acesso.
+O mapa das pastas, as tabelas do banco e as regras para mudar o código estão em [docs/arquitetura.md](docs/arquitetura.md).
