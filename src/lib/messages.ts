@@ -10,6 +10,13 @@ const MESSAGES: Record<string, string> = {
   over_email_send_rate_limit: "Muitos e-mails enviados. Aguarde alguns minutos e tente de novo.",
   campos_obrigatorios: "Preencha todos os campos.",
   senhas_diferentes: "As senhas não conferem.",
+  mfa_verification_failed:
+    "Código incorreto ou vencido. Digite o que aparece agora no aplicativo. Se continuar, confira se a hora do celular está automática.",
+  mfa_challenge_expired: "O código demorou para ser enviado. Digite o que aparece agora no aplicativo.",
+  mfa_factor_not_found: "Este QR code não vale mais. Comece de novo.",
+  mfa_totp_enroll_not_enabled: "A verificação por aplicativo está desligada no Supabase, em Authentication > Multi-Factor.",
+  over_request_rate_limit: "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.",
+  codigo_invalido: "Digite os 6 números que aparecem no aplicativo.",
   link_invalido: "Link inválido ou expirado. Tente novamente.",
   link_confirmacao:
     "Este link expirou ou já foi usado. Se você já confirmou, é só entrar. Se não, peça um novo link abaixo.",

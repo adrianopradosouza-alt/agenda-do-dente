@@ -43,6 +43,7 @@ Variáveis de ambiente: só `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_P
 | `src/app/agendar/[slug]` | Agendamento online, sem login |
 | `src/app/app` | Área logada. Uma pasta por item do menu, com as ações em `actions.ts` |
 | `src/app/admin` | Painel de quem vende o sistema |
+| `src/app/verificacao` | Segunda etapa da entrada: ligar o aplicativo e digitar o código |
 | `src/app/suspenso` | Tela de acesso suspenso |
 | `src/lib/session.ts` | Pessoa logada e o consultório dela (`requireUser`, `requireClinic`) |
 | `src/lib/clinical-access.ts` | Porta de entrada das telas do prontuário (`requireClinical`) |
@@ -81,7 +82,8 @@ As políticas usam estas funções:
 | `can_manage_finance(clinic)` | Administra o financeiro? Dono(a) e administrador(a) |
 | `can_receive(clinic)` | Pode registrar recebimentos? Os de cima e a recepção |
 | `can_use_exam_file(nome, ação)` | Pode abrir ou enviar este arquivo? |
-| `is_platform_admin()` | É administrador da plataforma? |
+| `is_platform_admin()` | É administrador da plataforma e digitou o código do aplicativo nas últimas 12 horas? |
+| `platform_admin_access()` | O que falta para abrir o painel: `nao`, `ativar`, `codigo` ou `ok` |
 
 ### Como se grava
 

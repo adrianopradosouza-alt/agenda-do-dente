@@ -4,7 +4,7 @@ Agenda de pacientes para pequenos consultórios odontológicos. Vários consult�
 
 **Stack:** Next.js 16 (App Router) + Supabase (Auth, Postgres e Storage), publicado na Vercel. Banco, arquivos e páginas rodam em São Paulo (`sa-east-1` e `gru1`, em `vercel.json`).
 
-**Documentação:** [arquitetura e regras do código](docs/arquitetura.md) · [backup e restauração](docs/backup.md) · [mudança de servidor](docs/mudar-servidor.md) · [e-mails de acesso](docs/emails-supabase.md)
+**Documentação:** [arquitetura e regras do código](docs/arquitetura.md) · [backup e restauração](docs/backup.md) · [mudança de servidor](docs/mudar-servidor.md) · [acesso ao painel Admin](docs/acesso-admin.md) · [e-mails de acesso](docs/emails-supabase.md)
 
 ## Contas e equipe
 
@@ -70,6 +70,7 @@ Para quem vende o sistema, não para o administrador de um consultório.
 - **Consultórios:** busca, filtro por situação e a ficha de cada um, com uso, equipe, pagamentos, acesso e anotações internas.
 - **Pagamentos:** registro manual do que foi recebido, por mês. Registrar libera o acesso; cancelar um registro devolve o vencimento anterior.
 - O painel mostra só a quantidade de pacientes e consultas, nunca os dados deles.
+- **Verificação em duas etapas:** além da senha, pede o código de um aplicativo autenticador, que vale por 12 horas em cada aparelho. O banco faz a mesma exigência. Como ligar e o que fazer se perder o celular: [docs/acesso-admin.md](docs/acesso-admin.md). Sem a migração `20261231000021`, o painel abre só com a senha.
 - Acesso: só quem está na tabela `platform_admins`. Para incluir alguém, no SQL Editor: `insert into platform_admins (user_id) select id from auth.users where email = 'pessoa@exemplo.com';`
 
 ## Segurança e LGPD

@@ -1,7 +1,9 @@
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Alert, Button, Card, Field, Skeleton } from "@/components/ui";
 import { sp } from "@/lib/form";
 import { messageFor } from "@/lib/messages";
+import { needsCode } from "@/lib/two-factor";
 import { setNewPassword } from "../actions";
 
 export default function NovaSenhaPage({ searchParams }: PageProps<"/nova-senha">) {
@@ -16,6 +18,8 @@ export default function NovaSenhaPage({ searchParams }: PageProps<"/nova-senha">
 }
 
 async function Form({ searchParams }: { searchParams: PageProps<"/nova-senha">["searchParams"] }) {
+  // Quem tem verificação em duas etapas digita o código antes, para não preencher a senha à toa.
+  if (await needsCode()) redirect("/verificacao?next=/nova-senha");
   const erro = messageFor(sp((await searchParams).erro));
   return (
     <form action={setNewPassword} className="space-y-4">
