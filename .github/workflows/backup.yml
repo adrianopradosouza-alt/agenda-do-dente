@@ -58,23 +58,15 @@ jobs:
           set -euo pipefail
           SUPABASE_DB_URL=$(python3 scripts/endereco-banco.py)
           echo "::add-mask::$SUPABASE_DB_URL"
-          mkdir backup
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/roles.sql --role-only
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/schema.sql
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/data.sql --use-copy --data-only
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/auth_data.sql --use-copy --data-only --schema auth
-          ls -la backup
-          # Uma cópia sem as tabelas principais não serve: melhor falhar do que guardar.
-          for table in patients clinical_images; do
-            grep -q "CREATE TABLE.*\"$table\"" backup/schema.sql || { echo "::error::A cópia do banco não tem a tabela $table"; exit 1; }
-          done
-          echo "Tabelas principais: conferidas."
+          scripts/copiar-banco.sh "$SUPABASE_DB_URL" backup
 
       - name: Criptografar
         run: |
           set -euo pipefail
           name="backup-$(date -u +%Y-%m-%d)"
           tar czf "$name.tar.gz" backup
+          # Sem espaços nas pontas, como nas imagens: a senha guardada pelo dono abre as duas cópias.
+          BACKUP_PASSPHRASE=$(printf %s "$BACKUP_PASSPHRASE" | sed -z -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
           gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" --symmetric --cipher-algo AES256 -o "$name.tar.gz.gpg" "$name.tar.gz"
           rm -rf backup "$name.tar.gz"
           echo "NAME=$name" >> "$GITHUB_ENV"
@@ -82,7 +74,10 @@ jobs:
       - name: Guardar no R2
         run: scripts/backup-r2.sh banco "$NAME.tar.gz.gpg"
 
+  # Depois do banco: assim toda imagem que está na cópia do banco também entra na cópia das imagens.
   imagens:
+    needs: banco
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
