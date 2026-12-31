@@ -117,9 +117,10 @@ async function Detail({ params, searchParams }: Props) {
             <input type="hidden" name="clinic_id" value={clinic.id} />
             <PaymentFields
               today={today}
-              initial="monthly"
+              initial={clinic.last_payment?.plan ?? "monthly"}
               plans={[
                 { value: "monthly", label: "Mensal", amount: price(OFFER.monthlyPrice), coversUntil: addMonths(base, 1) },
+                { value: "yearly", label: "Anual", amount: price(OFFER.yearlyPrice), coversUntil: addMonths(base, 12) },
               ]}
               methods={Object.entries(PAYMENT_METHOD_LABELS).map(([value, label]) => ({ value, label }))}
             />
