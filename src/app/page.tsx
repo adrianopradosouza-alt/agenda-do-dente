@@ -20,11 +20,12 @@ import receita from "@/components/landing/telas/receita.webp";
 import { LEGAL } from "@/components/legal";
 import { Logo } from "@/components/ui";
 import { whatsappLink } from "@/lib/agenda";
-import { OFFER, reais } from "@/lib/offer";
+import { OFFER, YEARLY_SAVINGS, reais } from "@/lib/offer";
 
 const gabarito = Gabarito({ variable: "--font-gabarito", subsets: ["latin"] });
 
 const PRICE = reais(OFFER.monthlyPrice);
+const YEARLY = reais(OFFER.yearlyPrice);
 
 const title = "Agenda do Dente: agenda, prontuário e financeiro para consultório odontológico";
 const description = `O paciente marca pelo celular e você só aprova. Agenda, prontuário, odontograma, plano de tratamento e financeiro por ${PRICE} por mês. Teste ${OFFER.trialDays} dias grátis.`;
@@ -200,10 +201,14 @@ export default function Home() {
         <section id="preco" className="bg-jaleco text-white">
           <div className={`${wrap} grid gap-12 py-16 sm:py-24 lg:grid-cols-2 lg:gap-20`}>
             <div>
-              <h2 className={h2}>Um plano só, para o consultório inteiro</h2>
+              <h2 className={h2}>Tudo incluído, para o consultório inteiro</h2>
               <p className="mt-8 font-display">
                 <span className="block text-7xl leading-none font-extrabold tracking-tight sm:text-8xl">{PRICE}</span>
                 <span className="mt-3 block text-2xl font-bold">por mês</span>
+              </p>
+              <p className="mt-6 max-w-md rounded-xl bg-white/10 p-4 text-lg leading-relaxed">
+                <strong>Ou {YEARLY} por ano.</strong> Sai por {reais(OFFER.yearlyPrice / 12)} por mês, e você economiza{" "}
+                {reais(YEARLY_SAVINGS)} no ano.
               </p>
               <p className="mt-5 max-w-md text-lg leading-relaxed">
                 O preço é por consultório: não aumenta quando você cadastra outro dentista ou
@@ -247,7 +252,7 @@ export default function Home() {
               formato DICOM não abrem: exporte como imagem ou PDF antes de enviar.
             </Question>
             <Question q="Pago a mais por dentista ou por secretária?">
-              Não. O valor de {PRICE} por mês é do consultório inteiro, com todas as funções desta página.
+              Não. O preço é do consultório inteiro, com todas as funções desta página.
             </Question>
             <Question q="O lembrete é enviado sozinho?">
               Não. Alguém da equipe abre a mensagem de cada paciente, já escrita, e toca em enviar no WhatsApp. A mensagem
@@ -258,7 +263,7 @@ export default function Home() {
               agendamento online quando quiser.
             </Question>
             <Question q="O que acontece quando o teste termina?">
-              Se quiser continuar, o plano custa {PRICE} por mês. Se não quiser, o
+              Se quiser continuar, você escolhe pagar {PRICE} por mês ou {YEARLY} por ano. Se não quiser, o
               acesso é pausado e nada é cobrado, porque o teste não pede cartão.
             </Question>
             <Question q="Os dados dos meus pacientes ficam separados dos outros consultórios?">
