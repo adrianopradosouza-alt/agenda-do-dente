@@ -2,14 +2,17 @@
 """Compara a cópia guardada com uma cópia tirada do banco restaurado: estrutura, permissões e todos os registros.
 
 Mostra só nomes de tabelas, nunca o conteúdo: os registros do GitHub Actions são públicos.
-Uso: comparar-copias.py <cópia guardada> <cópia do banco restaurado>
+Uso: comparar-copias.py <cópia guardada> <cópia do banco restaurado> [--sem-sessoes]
+--sem-sessoes ignora os logins abertos, que mudam sozinhos enquanto alguém usa o sistema.
 """
 import re, sys
 from pathlib import Path
 
+SESSIONS = {f'"auth"."{t}"' for t in ("sessions", "refresh_tokens", "mfa_amr_claims", "audit_log_entries")} if "--sem-sessoes" in sys.argv else set()
+
 # O próprio Supabase muda estas tabelas, ou a lista é refeita ao reenviar as imagens.
 def ignored(table):
-    return (table.startswith(('"storage".', '"supabase_functions".')) and table != '"storage"."buckets"')
+    return table in SESSIONS or (table.startswith(('"storage".', '"supabase_functions".')) and table != '"storage"."buckets"')
 
 def tables(path):
     found, current = {}, None
