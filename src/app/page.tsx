@@ -207,8 +207,8 @@ export default function Home() {
                 <span className="mt-3 block text-2xl font-bold">por mês</span>
               </p>
               <p className="mt-6 max-w-md rounded-xl bg-white/10 p-4 text-lg leading-relaxed">
-                <strong>Ou {YEARLY} por ano.</strong> Sai por {reais(OFFER.yearlyPrice / 12)} por mês, e você economiza{" "}
-                {reais(YEARLY_SAVINGS)} no ano.
+                <strong>Ou {YEARLY} por ano, à vista.</strong> Equivale a {reais(OFFER.yearlyPrice / 12)} por mês, e você economiza{" "}
+                {reais(YEARLY_SAVINGS)} no ano. Também dá para parcelar no cartão pela Hotmart, com juros.
               </p>
               <p className="mt-5 max-w-md text-lg leading-relaxed">
                 O preço é por consultório: não aumenta quando você cadastra outro dentista ou
