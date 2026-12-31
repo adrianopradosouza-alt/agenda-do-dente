@@ -5,7 +5,7 @@ import { Logo } from "@/components/ui";
 export const LEGAL = {
   empresa: "Adriano Prado Consultoria LTDA",
   documento: "CNPJ 52.968.433/0001-39",
-  email: "adriano.prado.souza@gmail.com",
+  email: "contato@agendadodente.com.br",
   cidade: "Curitiba/PR",
   atualizado: "1º de janeiro de 2027",
   /** Mude junto com a data acima quando o texto mudar: todos recebem um aviso no sistema e aceitam de novo. */
@@ -18,7 +18,7 @@ export const SUBPROCESSORS = [
   { name: "Vercel Inc.", what: "Hospedagem do site e processamento das páginas", where: "Brasil, em São Paulo, e Estados Unidos" },
   { name: "Brevo (Sendinblue SAS)", what: "Envio de e-mails de confirmação e senha", where: "União Europeia" },
   { name: "GitHub Inc.", what: "Preparo diário das cópias de segurança", where: "Estados Unidos" },
-  { name: "Cloudflare, Inc.", what: "Guarda das cópias de segurança, criptografadas", where: "Estados Unidos" },
+  { name: "Cloudflare, Inc.", what: "Guarda das cópias de segurança, criptografadas, e encaminhamento dos e-mails de contato", where: "Estados Unidos" },
 ];
 
 export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
