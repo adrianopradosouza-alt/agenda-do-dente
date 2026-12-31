@@ -1,13 +1,18 @@
 /** Traduz códigos de erro (do Supabase ou nossos) para mensagens ao usuário. */
 const MESSAGES: Record<string, string> = {
   invalid_credentials: "E-mail ou senha incorretos.",
-  email_not_confirmed: "Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada.",
+  email_not_confirmed: "Falta confirmar seu e-mail. Abra o link que enviamos ou peça um novo abaixo.",
+  email_nao_enviado: "Não conseguimos enviar o e-mail agora. Tente de novo em alguns minutos.",
+  email_address_not_authorized: "Não conseguimos enviar o e-mail agora. Tente de novo em alguns minutos.",
+  email_address_invalid: "Este e-mail não parece válido. Confira se digitou certo.",
   user_already_exists: "Já existe uma conta com este e-mail. Tente entrar.",
   weak_password: "Senha fraca. Use pelo menos 8 caracteres.",
   over_email_send_rate_limit: "Muitos e-mails enviados. Aguarde alguns minutos e tente de novo.",
   campos_obrigatorios: "Preencha todos os campos.",
   senhas_diferentes: "As senhas não conferem.",
   link_invalido: "Link inválido ou expirado. Tente novamente.",
+  link_confirmacao:
+    "Este link expirou ou já foi usado. Se você já confirmou, é só entrar. Se não, peça um novo link abaixo.",
   invite_not_found: "Convite não encontrado.",
   invite_already_used: "Este convite já foi usado.",
   invite_expired: "Este convite expirou. Peça um novo ao consultório.",
