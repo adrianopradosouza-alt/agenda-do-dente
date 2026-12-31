@@ -9,10 +9,13 @@ import { SubscriberBar } from "@/components/landing/subscriber-bar";
 import concluir from "@/components/landing/telas/concluir.webp";
 import faturamento from "@/components/landing/telas/faturamento.webp";
 import feriado from "@/components/landing/telas/feriado.webp";
+import galeria from "@/components/landing/telas/galeria.webp";
 import lembretes from "@/components/landing/telas/lembretes.webp";
 import odontograma from "@/components/landing/telas/odontograma.webp";
 import plano from "@/components/landing/telas/plano.webp";
 import prontuario from "@/components/landing/telas/prontuario.webp";
+import radiografiaNegativo from "@/components/landing/telas/radiografia-negativo.webp";
+import radiografia from "@/components/landing/telas/radiografia.webp";
 import receita from "@/components/landing/telas/receita.webp";
 import { LEGAL } from "@/components/legal";
 import { Logo } from "@/components/ui";
@@ -64,7 +67,7 @@ export default function Home() {
               </h1>
               <div>
                 <p className="text-lg leading-relaxed">
-                  Agenda, prontuário, odontograma, plano de tratamento e financeiro num só sistema, para o consultório
+                  Agenda, prontuário, radiografias, odontograma, plano de tratamento e financeiro num só sistema, para o consultório
                   inteiro.
                 </p>
                 <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -113,6 +116,41 @@ export default function Home() {
               naquele dia, desbloqueie só para ele. Os outros continuam de folga.
             </Difference>
             <Screen src={feriado} sizes={half} alt="Agenda de 7 de setembro: bloqueada para a Dra. Ana e desbloqueada para o Dr. Bruno, que tem duas consultas" />
+          </div>
+        </section>
+
+        <section id="imagens" className="bg-tinta text-white">
+          <div className={`${wrap} py-16 sm:py-24`}>
+            <div className="grid gap-x-14 gap-y-5 lg:grid-cols-2 lg:items-end">
+              <h2 className={h2}>Radiografias e fotos na ficha, prontas para o diagnóstico</h2>
+              <p className="max-w-prose text-lg leading-relaxed">
+                Abra a radiografia em tela cheia, aproxime, inverta para negativo e ajuste brilho e contraste. Se precisar,
+                abra duas imagens lado a lado para comparar.
+              </p>
+            </div>
+            <div className="mt-10 grid gap-5 sm:mt-12 lg:grid-cols-2">
+              <Screen src={radiografia} sizes={half} alt="Radiografia periapical em tela cheia, com botões de zoom, giro, negativo, brilho e contraste" />
+              <Screen src={radiografiaNegativo} sizes={half} alt="A mesma radiografia aproximada e em negativo" />
+            </div>
+            <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-14">
+              <Screen src={galeria} sizes={half} alt="Galeria de imagens do paciente, com radiografias e um exame em PDF, organizados por tipo e data" />
+              <ul className="space-y-5 text-lg leading-relaxed">
+                <li><strong className="block font-display text-xl">Tire a foto pelo celular</strong> Ela vai direto para a ficha. No computador, arraste os arquivos.</li>
+                <li><strong className="block font-display text-xl">Ache pelo dente ou pelo tipo</strong> Cada imagem fica com data, dente e observação.</li>
+                <li><strong className="block font-display text-xl">Só dentistas e o dono veem</strong> A recepção não abre as imagens.</li>
+              </ul>
+            </div>
+            <p className="mt-8 text-sm text-white/80">
+              Radiografias:{" "}
+              <a href="https://zenodo.org/records/24033967" target="_blank" rel="noopener noreferrer" className={`underline underline-offset-4 ${focus}`}>
+                RCT-PEARL (Rasnayake et al.)
+              </a>
+              ,{" "}
+              <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className={`underline underline-offset-4 ${focus}`}>
+                CC BY 4.0
+              </a>
+              , recortadas e com ajustes de exibição. Paciente e datas são fictícios.
+            </p>
           </div>
         </section>
 
@@ -182,6 +220,7 @@ export default function Home() {
               <Included name="Agendamento online">Link do consultório para o Instagram e o WhatsApp, com a sua aprovação.</Included>
               <Included name="Lembretes no WhatsApp">Mensagem com o seu texto, enviada do número do consultório.</Included>
               <Included name="Prontuário e odontograma">Anamnese, alergias, dentes permanentes e de leite, face por face.</Included>
+              <Included name="Imagens e exames">Radiografias, fotos e laudos em PDF, com zoom e comparação.</Included>
               <Included name="Plano de tratamento">Etapas, sessões, desconto e documento para o paciente aceitar.</Included>
               <Included name="Receitas e atestados">Receita comum e de antibiótico, atestado e declaração de comparecimento.</Included>
               <Included name="Financeiro">Cobranças, recebimentos, despesas e gráfico do faturamento.</Included>
@@ -203,9 +242,9 @@ export default function Home() {
               Só os dentistas e o dono do consultório. A recepção cuida da agenda e do cadastro, sem acesso às informações
               clínicas.
             </Question>
-            <Question q="Dá para anexar radiografias e fotos?">
-              Ainda não. O odontograma e os registros ficam no sistema, mas os arquivos de imagem continuam onde você guarda
-              hoje.
+            <Question q="Quais imagens posso guardar na ficha?">
+              Radiografias, fotos e laudos em JPG, PNG, WEBP ou PDF, com até 20 MB por arquivo. Arquivos de tomografia no
+              formato DICOM não abrem: exporte como imagem ou PDF antes de enviar.
             </Question>
             <Question q="Pago a mais por dentista ou por secretária?">
               Não. O valor de {PRICE} por ano é do consultório inteiro, com todas as funções desta página.
