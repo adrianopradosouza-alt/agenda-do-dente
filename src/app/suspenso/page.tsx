@@ -1,8 +1,10 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { ExportButtons } from "@/components/export-buttons";
 import { Button, Card, Logo, Skeleton } from "@/components/ui";
 import { LEGAL } from "@/components/legal";
-import { getActiveClinic } from "@/lib/session";
+import { isManager } from "@/lib/roles";
+import { getActiveClinic, requireClinic } from "@/lib/session";
 
 const REASONS = {
   blocked: "O acesso deste consultório está suspenso.",
@@ -36,6 +38,17 @@ async function Message() {
         Seus dados continuam guardados. Para liberar o acesso, fale com a gente pelo e-mail{" "}
         <strong>{LEGAL.email}</strong>.
       </p>
+      {isManager(active.role) ? (
+        <div className="space-y-3 border-t border-slate-200 pt-4">
+          <p className="text-sm text-slate-600">
+            Você ainda pode baixar uma cópia de tudo. A lei exige guardar os prontuários por 20 anos a partir do último
+            registro.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <ExportButtons ctx={await requireClinic({ allowSuspended: true })} />
+          </div>
+        </div>
+      ) : null}
       <form action="/auth/sair" method="post">
         <Button variant="secondary" className="w-full">
           Sair

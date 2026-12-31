@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { recordAcceptance } from "@/lib/legal-acceptance";
 import { errorCode } from "@/lib/messages";
 import { getMemberships } from "@/lib/session";
 import { DEFAULT_HOURS } from "@/lib/agenda";
@@ -21,6 +22,9 @@ export async function createClinic(form: FormData) {
   });
   if (error) redirect(`/onboarding?erro=${errorCode(error)}`);
   const clinicId = String(data);
+
+  // Os termos foram aceitos no cadastro, e o contrato de dados, neste formulário.
+  await recordAcceptance(supabase, clinicId);
 
   // Quem cria o consultório normalmente também atende: já vira dentista na agenda.
   if (form.get("is_dentist") === "on") {

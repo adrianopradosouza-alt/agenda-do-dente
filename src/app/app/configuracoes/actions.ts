@@ -6,7 +6,6 @@ import type { ActionResult } from "@/components/action-form";
 import { normalizePhone } from "@/lib/agenda";
 import { MAX_DAYS_OPTIONS, NOTICE_OPTIONS, SLUG_RE, slugify } from "@/lib/booking";
 import { TIMEZONES, isHexColor } from "@/lib/branding";
-import { fetchAll, ifExists } from "@/lib/export";
 import { optStr, qs, str } from "@/lib/form";
 import { EXAMS_BUCKET } from "@/lib/images";
 import { errorCode, messageFor } from "@/lib/messages";
@@ -246,6 +245,22 @@ export async function removeLogo() {
   done("logo_removido");
 }
 
+/** Apaga os arquivos do consultório encerrado. O banco só libera isso depois que ele sai, e só para quem encerrou. */
+async function removeClosedExams(supabase: Awaited<ReturnType<typeof requireClinic>>["supabase"], clinicId: string) {
+  for (let last = ""; ; ) {
+    const { data, error } = await supabase.rpc("closed_exam_files");
+    const names = (data ?? []) as string[];
+    if (!error && names.length === 0) return;
+    // O mesmo primeiro nome de novo quer dizer que nada foi apagado: para, em vez de repetir sem fim.
+    const failed = error ?? (names[0] === last ? { message: "arquivos não saíram" } : null);
+    if (failed) return console.error("[encerramento] imagens não apagadas", clinicId, failed.message);
+    last = names[0];
+    for (let i = 0; i < names.length; i += 100) {
+      await supabase.storage.from(EXAMS_BUCKET).remove(names.slice(i, i + 100));
+    }
+  }
+}
+
 /** Encerramento da conta: apaga o consultório e todos os dados (só o dono). */
 export async function deleteClinic(form: FormData) {
   const { supabase, active } = await requireClinic();
@@ -255,19 +270,9 @@ export async function deleteClinic(form: FormData) {
     redirect(`${BACK}?erro=confirmacao_invalida`);
   }
   if (active.logoPath) await supabase.storage.from("logos").remove([active.logoPath]);
-  // Os caminhos precisam ser lidos antes; o banco só libera apagar os arquivos depois que o consultório sai.
-  const files = await ifExists(
-    fetchAll<{ path: string; thumb_path: string | null }>((from, to) =>
-      supabase.from("clinical_images").select("path, thumb_path").eq("clinic_id", active.clinicId).order("id").range(from, to),
-    ),
-  );
   const { error } = await supabase.rpc("delete_clinic", { p_clinic: active.clinicId, p_confirm_name: confirm });
   if (error) redirect(`${BACK}?erro=${errorCode(error)}`);
-  const paths = files.flatMap((f) => (f.thumb_path ? [f.path, f.thumb_path] : [f.path]));
-  for (let i = 0; i < paths.length; i += 100) {
-    const { error: failed } = await supabase.storage.from(EXAMS_BUCKET).remove(paths.slice(i, i + 100));
-    if (failed) console.error("[encerramento] imagens não apagadas", active.clinicId, failed.message);
-  }
+  await removeClosedExams(supabase, active.clinicId);
   revalidatePath("/", "layout");
   redirect("/app");
 }

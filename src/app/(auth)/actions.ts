@@ -40,7 +40,16 @@ export async function signIn(form: FormData) {
     redirect(withParams("/confirmar-email", { erro: error.code, next, email }));
   }
   if (error) redirect(withParams("/entrar", { erro: errorCode(error), next, email }));
+  await logAccess(supabase);
   redirect(next);
+}
+
+/** Guarda data, hora e IP da entrada (Marco Civil da Internet, art. 15). Uma falha aqui não impede o acesso. */
+async function logAccess(supabase: Awaited<ReturnType<typeof createClient>>) {
+  const h = await headers();
+  const ip = h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0].trim() ?? "";
+  const { error } = await supabase.rpc("log_access", { p_ip: ip });
+  if (error) console.error("[acesso]", error.code, error.message);
 }
 
 export async function signUp(form: FormData) {

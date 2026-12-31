@@ -10,7 +10,7 @@ import { requireClinic } from "@/lib/session";
 
 /** Exporta todos os dados do consultório (portabilidade ao encerrar ou trocar de sistema). */
 export async function GET() {
-  const ctx = await requireClinic();
+  const ctx = await requireClinic({ allowSuspended: true });
   const { supabase, active } = ctx;
   if (!isManager(active.role)) return new NextResponse("Sem permissão", { status: 403 });
   const c = active.clinicId;

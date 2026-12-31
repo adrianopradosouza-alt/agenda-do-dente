@@ -2,12 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ConfirmForm } from "@/components/confirm";
+import { ImageButtons } from "@/components/export-buttons";
 import { IssuedDocuments } from "@/components/issued-documents";
 import { PatientFinance } from "@/components/patient-finance";
-import { Alert, Button, ButtonLink, Card, Skeleton } from "@/components/ui";
+import { Alert, Button, ButtonLink, Card, DownloadLink, Skeleton } from "@/components/ui";
 import { STATUS_BADGE, STATUS_LABELS, whatsappLink, type AppointmentStatus } from "@/lib/agenda";
 import { getIssuedDocuments } from "@/lib/documents";
 import { canReceive, financeReady } from "@/lib/finance";
+import { imageParts } from "@/lib/export-images";
 import { sp } from "@/lib/form";
 import { messageFor } from "@/lib/messages";
 import { requireClinic } from "@/lib/session";
@@ -56,6 +58,7 @@ async function Detail({ params, searchParams }: PageProps<"/app/pacientes/[id]">
   const issued = clinical ? await getIssuedDocuments(supabase, id, tz) : null;
   // Registro de acesso à ficha (LGPD: rastreabilidade).
   await supabase.rpc("log_event", { p_clinic: active.clinicId, p_action: "view", p_entity: "patients", p_entity_id: id });
+  const imageCount = clinical ? (await imageParts(supabase, active.clinicId, id)).length : 0;
   const manager = isManager(active.role);
   const p = patient as Patient;
   const erro = messageFor(sp(query.erro));
@@ -101,9 +104,8 @@ async function Detail({ params, searchParams }: PageProps<"/app/pacientes/[id]">
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <ButtonLink href={`/app/pacientes/${p.id}/exportar`} variant="secondary" prefetch={false}>
-              Exportar dados do paciente
-            </ButtonLink>
+            <DownloadLink href={`/app/pacientes/${p.id}/exportar`}>Exportar dados do paciente</DownloadLink>
+            <ImageButtons count={imageCount} patientId={p.id} />
             {manager ? (
               <ButtonLink href={`/app/configuracoes/atividades?registro=${p.id}`} variant="secondary">
                 Ver quem acessou

@@ -39,7 +39,7 @@ export default function PrivacidadePage() {
         <li>
           Prontuário, quando o consultório usa essa função: anamnese (alergias, medicamentos e condições de saúde),
           registros de atendimento, radiografias, fotos e outros exames, receitas e atestados, além de CPF, sexo, endereço e responsável legal do paciente.
-          São <strong>dados sensíveis</strong> e só os dentistas e o dono(a) do consultório os veem.
+          São <strong>dados sensíveis</strong> e só os dentistas, o dono(a) e quem tem o login ligado a um cadastro de dentista os veem.
         </li>
         <li>
           Pedidos de agendamento online: nome, celular, e-mail (opcional), motivo da consulta (opcional) e horário
@@ -49,8 +49,9 @@ export default function PrivacidadePage() {
           Pagamentos dos pacientes, quando o consultório usa a área financeira: valores combinados, parcelas,
           recebimentos e formas de pagamento. Não guardamos número de cartão nem dados bancários.
         </li>
+        <li>Aceite dos termos, desta política e do contrato de dados: quem aceitou, qual versão e quando.</li>
         <li>Registro de atividades: quem acessou, criou, alterou, exportou ou excluiu dados, e quando.</li>
-        <li>Dados técnicos de acesso, como endereço IP, data e hora, para segurança.</li>
+        <li>Registro de acesso: data, hora e endereço IP de cada entrada no sistema, por 6 meses (Marco Civil da Internet, art. 15).</li>
       </ul>
 
       <h2>3. Para que usamos e com qual base legal</h2>
@@ -96,7 +97,7 @@ export default function PrivacidadePage() {
       <h2>6. Incidentes de segurança</h2>
       <p>
         Se houver um incidente que possa trazer risco ou dano relevante, avisaremos os consultórios afetados
-        sem demora, com as informações necessárias para que eles comuniquem os titulares e a ANPD, quando
+        em até 2 dias úteis depois de tomar conhecimento, com as informações necessárias para que eles comuniquem os titulares e a ANPD, quando
         for o caso (art. 48).
       </p>
 
@@ -108,8 +109,9 @@ export default function PrivacidadePage() {
           dias depois. Pedidos aprovados viram cadastro de paciente e consulta do consultório.
         </li>
         <li>
-          Quando o dono encerra a conta pelo sistema, os dados são apagados na hora do banco principal e somem
-          das cópias de segurança em até 30 dias.
+          Quando o dono encerra a conta pelo sistema, os dados do consultório são apagados na hora do banco principal e somem
+          das cópias de segurança em até 30 dias. O login de cada pessoa (e-mail e senha) é apagado a pedido, pelo e-mail abaixo.
+          O registro do aceite dos termos é mantido como prova do contrato.
         </li>
         <li>
           Prontuários têm prazo legal de guarda de no mínimo 20 anos a partir do último registro (Lei 13.787/2018).

@@ -17,7 +17,7 @@ export const PLAN_COLUMNS =
   "sessoes:treatment_plan_sessions(done_on, finished, voided_at)), " +
   "aceites:treatment_plan_versions(number, accepted_on, accepted_by, total_cents, items, notes)";
 
-/** Imagens e exames: só os dados. Os arquivos são baixados na tela de cada imagem. */
+/** Imagens e exames: só os dados. Os arquivos saem em "Baixar imagens e exames", com o começo do id no nome. */
 export const IMAGE_COLUMNS =
   "id, patient_id, dentist_name, dentist_cro, kind, taken_on, teeth, notes, mime, bytes, voided_at, void_reason, created_at";
 

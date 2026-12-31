@@ -67,13 +67,14 @@ export async function getMemberships(): Promise<Membership[]> {
 /**
  * Consultório do usuário. Cada um usa um só, sem opção de trocar. Para contas antigas que
  * participam de mais de um, vale sempre o mais antigo, igual em qualquer aparelho.
- * Sem consultório, manda para o onboarding.
+ * Sem consultório, manda para o onboarding. "allowSuspended" é só para a exportação: quem parou de pagar
+ * ainda precisa conseguir levar os prontuários, que a lei manda guardar por 20 anos.
  */
-export async function requireClinic() {
+export async function requireClinic({ allowSuspended = false } = {}) {
   const { supabase, user } = await requireUser();
   const active = await getActiveClinic();
   if (!active) redirect("/onboarding");
-  if (!active.access.ok) redirect("/suspenso");
+  if (!active.access.ok && !allowSuspended) redirect("/suspenso");
   return { supabase, user, active };
 }
 

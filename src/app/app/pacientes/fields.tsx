@@ -56,9 +56,12 @@ export function PatientFields({ patient, compact = false }: { patient?: Patient;
               name="notes"
               rows={3}
               defaultValue={patient?.notes ?? ""}
-              placeholder="Ex.: alergias, preferências de horário, convênio"
+              placeholder="Ex.: preferências de horário, convênio"
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
             />
+            <span className="block text-xs text-slate-500">
+              Toda a equipe vê este campo. Alergias e outras informações de saúde vão na anamnese, que só os dentistas e o dono(a) veem.
+            </span>
           </label>
         </>
       )}

@@ -22,6 +22,7 @@ const MESSAGES: Record<string, string> = {
   cannot_remove_owner: "O dono do consultório não pode ser removido.",
   cannot_change_owner_role: "O papel do dono não pode ser alterado.",
   not_allowed: "Você não tem permissão para isso.",
+  ligar_proprio_login: "Para ligar o seu próprio login a um dentista, peça ao dono(a) do consultório. Isso libera o acesso ao prontuário.",
   convite_duplicado: "Já existe um convite pendente para este e-mail.",
   ja_membro: "Esta pessoa já faz parte da equipe.",
   "23P01": "Este dentista já tem uma consulta nesse horário. Escolha outro horário.",

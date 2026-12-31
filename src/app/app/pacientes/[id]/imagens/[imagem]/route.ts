@@ -25,5 +25,8 @@ export async function GET(req: NextRequest, route: RouteContext<"/app/pacientes/
     : undefined;
   const { data, error } = await supabase.storage.from(EXAMS_BUCKET).createSignedUrl(image.path, 60, { download });
   if (error || !data) return new NextResponse("Não foi possível abrir o arquivo", { status: 502 });
+  if (download) {
+    await supabase.rpc("log_event", { p_clinic: active.clinicId, p_action: "export", p_entity: "medical_record", p_entity_id: id });
+  }
   return NextResponse.redirect(data.signedUrl, { headers: { "cache-control": "no-store" } });
 }
