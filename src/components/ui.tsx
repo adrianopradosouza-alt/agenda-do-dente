@@ -82,6 +82,16 @@ export function ButtonLink({
   );
 }
 
+/** Link que baixa um arquivo. É um link comum: o do Next pediria o arquivo duas vezes. */
+export function DownloadLink({ className = "", ...props }: ComponentProps<"a">) {
+  return (
+    <a
+      {...props}
+      className={`inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold transition ${buttonStyles.secondary} ${className}`}
+    />
+  );
+}
+
 export function Alert({ kind = "error", children }: { kind?: "error" | "success"; children: ReactNode }) {
   const styles =
     kind === "error"

@@ -3,6 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import { Icon } from "@/components/app-shell/icons";
 import { MobileMenu, NavLinks, type NavItem } from "@/components/app-shell/nav";
 import { MenuFallback, MenuHeader, MobileBarTitle, mobileBar, sidebar } from "@/components/app-shell/frame";
+import { LegalNotice } from "@/components/legal-notice";
 import { ConfirmProvider } from "@/components/confirm";
 import { Skeleton } from "@/components/ui";
 import { isHexColor, logoUrl } from "@/lib/branding";
@@ -17,6 +18,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         <Menu />
       </Suspense>
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-8 print:max-w-none print:p-0">
+        <Suspense fallback={null}>
+          <LegalNotice />
+        </Suspense>
         <ConfirmProvider>
           <Suspense fallback={<Skeleton className="h-64" />}>{children}</Suspense>
         </ConfirmProvider>

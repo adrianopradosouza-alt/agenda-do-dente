@@ -16,6 +16,7 @@ import { sp } from "@/lib/form";
 import { messageFor } from "@/lib/messages";
 import { isManager } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
+import { ExportButtons } from "@/components/export-buttons";
 import { addDays, todayInTz } from "@/lib/time";
 import { HOLIDAY_COLUMNS, type Holiday } from "@/lib/holidays";
 import { getProcedures } from "@/lib/plans";
@@ -63,7 +64,8 @@ export default function ConfiguracoesPage({ searchParams }: PageProps<"/app/conf
 
 async function Settings({ searchParams }: { searchParams: PageProps<"/app/configuracoes">["searchParams"] }) {
   const params = await searchParams;
-  const { supabase, active } = await requireClinic();
+  const ctx = await requireClinic();
+  const { supabase, active } = ctx;
   if (!isManager(active.role)) redirect("/app");
   const [{ data: clinic }, { data: holidays }, rooms, procedures] = await Promise.all([
     supabase
@@ -285,9 +287,7 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
           <ButtonLink href="/app/configuracoes/atividades" variant="secondary">
             Registro de atividades
           </ButtonLink>
-          <ButtonLink href="/app/configuracoes/exportar" variant="secondary" prefetch={false}>
-            Baixar todos os dados
-          </ButtonLink>
+          <ExportButtons ctx={ctx} />
           <ButtonLink href="/privacidade" variant="secondary" target="_blank">
             Política de privacidade
           </ButtonLink>
@@ -302,7 +302,7 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
               <p className="text-sm text-slate-600">
                 Apaga o consultório, a equipe, os dentistas, <strong>todos os pacientes e consultas</strong> e o
                 registro de atividades. Não dá para desfazer. Isso inclui
-                prontuários, receitas e atestados. <strong>Baixe e guarde os dados antes:</strong> a lei exige guardar o
+                prontuários, imagens, receitas e atestados. <strong>Baixe e guarde os dados e as imagens antes:</strong> a lei exige guardar o
                 prontuário por 20 anos a partir do último registro.
               </p>
               <label className="block space-y-1 text-sm">

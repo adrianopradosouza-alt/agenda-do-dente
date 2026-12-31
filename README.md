@@ -70,6 +70,16 @@ Para quem vende o sistema, não para o administrador de um consultório.
 - O painel mostra só a quantidade de pacientes e consultas, nunca os dados deles.
 - Acesso: só quem está na tabela `platform_admins`. Para incluir alguém, no SQL Editor: `insert into platform_admins (user_id) select id from auth.users where email = 'pessoa@exemplo.com';`
 
+## Segurança e LGPD
+
+- **Aceite dos termos:** `legal_acceptances` guarda quem aceitou, a versão e a data. Mudou o texto ou a lista de fornecedores? Troque `atualizado` e `versao` em `src/components/legal.tsx`: todos recebem um aviso no sistema até aceitar de novo.
+- **Baixar imagens:** ZIP em partes de até 150 MB, por paciente (na ficha) ou do consultório (Configurações). Com a conta suspensa, dono e administrador ainda baixam os dados e, se virem o prontuário, as imagens.
+- **Encerramento:** apaga na hora os dados e os arquivos. Se sobrar algum arquivo, só quem encerrou consegue vê-lo e apagá-lo.
+- **Papéis:** ninguém muda o próprio papel, e o administrador não liga o próprio login a um dentista: quem libera o prontuário é o dono(a).
+- **Registro de acesso:** `access_log` guarda data, hora e IP de cada entrada por 6 meses.
+- **CSP:** a página só carrega scripts, imagens e conexões do próprio site e do Supabase (`next.config.ts`). Serviço externo novo precisa entrar na lista.
+- Os registros e as regras de papéis e de encerramento dependem da migração `20261231000020`. Sem ela, o sistema funciona como antes.
+
 ## Marca do sistema
 
 - A marca do Agenda do Dente fica no topo do menu, nas telas de entrada, na página de vendas e no rodapé do agendamento online. É fixa: não muda com o logo nem com a cor do consultório.

@@ -18,7 +18,7 @@ export default function ContratoDadosPage() {
 
       <h2>1. Objeto e instruções</h2>
       <p>
-        O Operador trata os dados apenas para prestar o serviço de agenda, prontuário e emissão de receitas e atestados, conforme as funções do sistema e as
+        O Operador trata os dados apenas para prestar o serviço de agenda, prontuário, guarda de imagens e exames, emissão de receitas e atestados e controle financeiro, conforme as funções do sistema e as
         instruções do Consultório, e não os usa para nenhuma outra finalidade.
       </p>
 
@@ -26,7 +26,7 @@ export default function ContratoDadosPage() {
       <p>
         Titulares: pacientes e equipe do Consultório. Dados: identificação (inclusive CPF, sexo e
         responsável legal) e contato, data de nascimento, observações, histórico de consultas e, quando o Consultório usa
-        essas funções, prontuário odontológico, radiografias, fotos e outros exames, receitas e atestados, que são dados de saúde (dados sensíveis).
+        essas funções, prontuário odontológico, radiografias, fotos e outros exames, receitas e atestados, que são dados de saúde (dados sensíveis), além de valores combinados, parcelas e pagamentos.
       </p>
 
       <h2>3. Obrigações do Consultório</h2>
@@ -46,7 +46,7 @@ export default function ContratoDadosPage() {
         <li>Manter medidas de segurança técnicas e administrativas adequadas (art. 46).</li>
         <li>Garantir confidencialidade de quem tiver acesso aos dados.</li>
         <li>Manter registro das atividades de tratamento (art. 37), disponível ao Consultório no sistema.</li>
-        <li>Comunicar ao Consultório, sem demora, qualquer incidente de segurança que o afete.</li>
+        <li>Comunicar ao Consultório, em até 2 dias úteis depois de tomar conhecimento, qualquer incidente de segurança que o afete.</li>
         <li>Ajudar o Consultório a atender pedidos de titulares e da ANPD.</li>
       </ul>
 
@@ -69,7 +69,7 @@ export default function ContratoDadosPage() {
 
       <h2>7. Fim do contrato</h2>
       <p>
-        O Consultório pode baixar todos os seus dados a qualquer momento em Configurações. Ao encerrar a conta
+        O Consultório pode baixar todos os seus dados, inclusive as imagens, a qualquer momento em Configurações, mesmo com a conta suspensa. Ao encerrar a conta
         pelo sistema, os dados são apagados na hora e saem das cópias de segurança em até 30 dias. Se a conta
         ficar suspensa por falta de pagamento por mais de 180 dias, o Operador poderá apagar os dados, depois de
         avisar o Consultório por e-mail com 30 dias de antecedência.

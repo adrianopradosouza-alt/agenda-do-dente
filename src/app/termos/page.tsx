@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { LEGAL, LegalPage } from "@/components/legal";
+import { GRACE_DAYS } from "@/lib/billing";
+import { OFFER, reais } from "@/lib/offer";
 
 export const metadata = { title: "Termos de uso · Agenda do Dente" };
 
@@ -7,13 +9,14 @@ export default function TermosPage() {
   return (
     <LegalPage title="Termos de uso">
       <p>
-        Estes termos regulam o uso do Agenda do Dente, sistema de agenda para consultórios
+        Estes termos regulam o uso do Agenda do Dente, sistema de agenda, prontuário e financeiro para consultórios
         odontológicos oferecido por {LEGAL.empresa} ({LEGAL.documento}). Ao criar uma conta, você
         concorda com eles.
       </p>
       <h2>1. O serviço</h2>
       <p>
-        O Agenda do Dente permite que consultórios organizem consultas, pacientes, dentistas e equipe.
+        O Agenda do Dente permite que consultórios organizem consultas, pacientes, prontuários, imagens, documentos,
+        cobranças, dentistas e equipe.
         Cada consultório tem seus dados separados e só pode ser acessado pelas pessoas que ele
         convidar.
       </p>
@@ -41,7 +44,21 @@ export default function TermosPage() {
         ou por falhas de terceiros. Recomendamos que o consultório mantenha meios alternativos de
         contato com seus pacientes.
       </p>
-      <h2>5. Privacidade</h2>
+      <h2>5. Prontuário, receitas e assinatura</h2>
+      <p>
+        O sistema não assina documentos. Receitas e atestados só valem depois de assinados
+        pelo dentista, à mão ou com certificado digital ICP-Brasil. O prontuário do sistema não dispensa o consultório de
+        imprimir e assinar, ou assinar digitalmente, os registros que a lei e o Conselho de Odontologia exigem. O conteúdo
+        clínico é responsabilidade do profissional.
+      </p>
+      <h2>6. Teste, preço e pagamento</h2>
+      <p>
+        O teste é gratuito por {OFFER.trialDays} dias e não pede cartão. Depois, o uso custa {reais(OFFER.monthlyPrice)} por mês
+        ou {reais(OFFER.yearlyPrice)} por ano, por consultório. Não há cobrança automática. Se o pagamento atrasar mais de{" "}
+        {GRACE_DAYS} dias, o acesso é suspenso até ser regularizado, e o dono ou administrador continua podendo baixar os dados.
+        Mudanças de preço são avisadas dentro do sistema e não alteram o período já pago.
+      </p>
+      <h2>7. Privacidade</h2>
       <p>
         O tratamento de dados pessoais está descrito na nossa{" "}
         <Link href="/privacidade" className="text-brand underline">
@@ -54,13 +71,13 @@ export default function TermosPage() {
         </Link>
         , que faz parte destes termos.
       </p>
-      <h2>6. Encerramento</h2>
+      <h2>8. Encerramento</h2>
       <p>
         O dono pode baixar todos os dados e encerrar a conta a qualquer momento em Configurações, ou
         pedir pelo e-mail {LEGAL.email}. Podemos suspender contas que violem estes termos ou estejam com
         pagamento em atraso.
       </p>
-      <h2>7. Alterações e foro</h2>
+      <h2>9. Alterações e foro</h2>
       <p>
         Podemos atualizar estes termos e avisaremos sobre mudanças relevantes. Fica eleito o foro da
         comarca de {LEGAL.cidade}.
