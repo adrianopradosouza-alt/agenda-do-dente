@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { ConfirmForm } from "@/components/confirm";
 import { Alert, Button, ButtonLink, Card, Skeleton } from "@/components/ui";
 import { formatPhone, type Dentist } from "@/lib/agenda";
-import { qs, searchTerm, sp } from "@/lib/form";
+import { qs, namePattern, searchTerm, sp } from "@/lib/form";
 import { HOLIDAY_COLUMNS, holidayName, type Holiday } from "@/lib/holidays";
 import { messageFor } from "@/lib/messages";
 import { STEP_PREFIX, getPlanSteps, getProcedures } from "@/lib/plans";
@@ -124,7 +124,7 @@ async function NewAppointment({ searchParams }: { searchParams: PageProps<"/app/
       .is("archived_at", null)
       .order("full_name")
       .limit(20);
-    q = digits.length >= 3 ? q.or(`full_name.ilike.%${term}%,phone.ilike.%${digits}%`) : q.ilike("full_name", `%${term}%`);
+    q = digits.length >= 3 ? q.or(`full_name.imatch."${namePattern(term)}",phone.ilike.%${digits}%`) : q.filter("full_name", "imatch", namePattern(term));
     results = (await q).data ?? [];
   }
   const here = `/app/consultas/nova${qs(keep)}`;
@@ -141,6 +141,7 @@ async function NewAppointment({ searchParams }: { searchParams: PageProps<"/app/
             name="busca"
             defaultValue={busca}
             placeholder="Nome ou telefone"
+            aria-label="Nome ou telefone do paciente"
             autoFocus
             className="flex-1 rounded-lg border border-slate-300 px-3 py-2"
           />

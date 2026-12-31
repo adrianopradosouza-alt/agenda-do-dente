@@ -242,7 +242,7 @@ async function Settings({ searchParams }: { searchParams: PageProps<"/app/config
             label="Endereço do link"
             name="booking_slug"
             defaultValue={slug}
-            pattern="[a-z0-9-]{3,40}"
+            pattern="[a-z0-9\-]{3,40}"
             hint={`Fica assim: ${origin}/agendar/${slug}. Use letras minúsculas, números e hífens.`}
             required
           />

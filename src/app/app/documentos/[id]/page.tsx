@@ -101,7 +101,7 @@ async function Document({ params, searchParams }: PageProps<"/app/documentos/[id
       {copies.map((copy, i) => (
         <section
           key={i}
-          className={`relative flex min-h-[900px] flex-col bg-white p-10 text-black shadow-sm print:min-h-[255mm] print:p-0 print:shadow-none ${
+          className={`relative flex min-h-[900px] flex-col bg-white p-5 text-black sm:p-10 shadow-sm print:min-h-[255mm] print:p-0 print:shadow-none ${
             i > 0 ? "break-before-page" : ""
           }`}
         >
@@ -132,7 +132,7 @@ async function Document({ params, searchParams }: PageProps<"/app/documentos/[id
           </div>
           <footer className="break-inside-avoid space-y-14 text-sm">
             <p>Data de emissão: {formatDateBR(issued)}</p>
-            <div className="mx-auto w-80 border-t border-black pt-1 text-center">
+            <div className="mx-auto w-80 max-w-full border-t border-black pt-1 text-center">
               <p className="font-semibold">{doc.dentist_name}</p>
               <p>Cirurgião(ã)-dentista · {doc.dentist_cro}</p>
               <p className="text-xs">Assinatura e carimbo</p>

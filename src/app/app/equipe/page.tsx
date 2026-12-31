@@ -39,7 +39,7 @@ async function Team({ searchParams }: { searchParams: PageProps<"/app/equipe">["
         </Alert>
       ) : null}
 
-      <Card className="p-0">
+      <Card className="overflow-x-auto p-0">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-200 text-slate-500">
             <tr>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Alert, Button, Card, Skeleton } from "@/components/ui";
 import { requireFinance, type ChargeBalance } from "@/lib/finance";
-import { qs, searchTerm, sp } from "@/lib/form";
+import { qs, namePattern, searchTerm, sp } from "@/lib/form";
 import { ChargeList, Empty, FinanceHeader, Messages } from "../parts";
 
 export const metadata = { title: "Contas a receber · Agenda do Dente" };
@@ -32,7 +32,7 @@ async function List({ searchParams }: PageProps<"/app/financeiro/receber">) {
   if (view === "atraso") q = q.gt("overdue_cents", 0);
   if (view === "resolver") q = q.or("needs_review.eq.true,credit_cents.gt.0");
   if (view === "pagas") q = q.eq("open_cents", 0).gt("total_cents", 0).eq("needs_review", false);
-  if (term) q = q.ilike("patient_name", `%${term}%`);
+  if (term) q = q.filter("patient_name", "imatch", namePattern(term));
   q = view === "pagas" ? q.order("created_at", { ascending: false }) : q.order("next_due_on", { nullsFirst: false });
   const { data, error } = await q.order("id").limit(LIMIT);
   const charges = (data ?? []) as ChargeBalance[];

@@ -4,7 +4,7 @@ import { ActionForm } from "@/components/action-form";
 import { Alert, Button, Card, Skeleton } from "@/components/ui";
 import { formatPhone } from "@/lib/agenda";
 import { isUuid, requireFinance } from "@/lib/finance";
-import { searchTerm, sp } from "@/lib/form";
+import { namePattern, searchTerm, sp } from "@/lib/form";
 import { NO_PLAN_REASONS, getProcedures, isNoPlanReason } from "@/lib/plans";
 import { dateInTz, formatDateBR, todayInTz } from "@/lib/time";
 import { createCharge } from "../../actions";
@@ -85,7 +85,7 @@ async function Create({ searchParams }: PageProps<"/app/financeiro/cobrancas/nov
         .select("id, full_name, phone")
         .eq("clinic_id", active.clinicId)
         .is("archived_at", null)
-        .ilike("full_name", `%${term}%`)
+        .filter("full_name", "imatch", namePattern(term))
         .order("full_name")
         .limit(20)
     : { data: null };

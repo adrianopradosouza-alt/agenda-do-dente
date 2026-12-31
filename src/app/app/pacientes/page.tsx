@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Alert, Button, ButtonLink, Card, Skeleton } from "@/components/ui";
 import { formatPhone } from "@/lib/agenda";
-import { searchTerm, sp } from "@/lib/form";
+import { namePattern, searchTerm, sp } from "@/lib/form";
 import { requireClinic } from "@/lib/session";
 import { formatDateBR } from "@/lib/time";
 
@@ -37,8 +37,8 @@ async function List({ searchParams }: { searchParams: PageProps<"/app/pacientes"
   if (term) {
     const digits = term.replace(/\D/g, "");
     query = digits.length >= 3
-      ? query.or(`full_name.ilike.%${term}%,phone.ilike.%${digits}%`)
-      : query.ilike("full_name", `%${term}%`);
+      ? query.or(`full_name.imatch."${namePattern(term)}",phone.ilike.%${digits}%`)
+      : query.filter("full_name", "imatch", namePattern(term));
   }
   const { data: patients } = await query;
 
@@ -52,6 +52,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/app/pacientes"
           name="busca"
           defaultValue={busca}
           placeholder="Buscar por nome ou telefone"
+          aria-label="Buscar por nome ou telefone"
           className="min-w-60 flex-1 rounded-lg border border-slate-300 px-3 py-2"
         />
         {arquivados ? <input type="hidden" name="arquivados" value="1" /> : null}
