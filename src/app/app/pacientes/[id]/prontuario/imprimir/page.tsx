@@ -8,6 +8,8 @@ import { formatPhone } from "@/lib/agenda";
 import { ENTRY_KINDS, SEX_LABELS, formatCpf, type Anamnesis, type Entry } from "@/lib/clinical";
 import { requireClinical } from "@/lib/clinical-access";
 import { fetchAll } from "@/lib/export";
+import { IMAGE_KINDS, teethText } from "@/lib/images";
+import { getImages } from "@/lib/images-server";
 import { effectiveEntries, isDeciduous, marksSummary, mouthState } from "@/lib/odontogram";
 import { dateInTz, formatDateBR, timeInTz, todayInTz } from "@/lib/time";
 import type { Patient } from "../../../fields";
@@ -47,6 +49,7 @@ async function Sheet({ params }: PageProps<"/app/pacientes/[id]/prontuario/impri
       .order("created_at")
       .range(from, to),
   );
+  const images = ((await getImages(supabase, id)) ?? []).filter((i) => !i.voided_at).reverse();
   const mouth = mouthState(effectiveEntries(entries).flatMap((e) => e.teeth ?? []));
   const marked = Object.keys(mouth).map(Number);
   await supabase.rpc("log_event", {
@@ -113,6 +116,19 @@ async function Sheet({ params }: PageProps<"/app/pacientes/[id]/prontuario/impri
                 </Arches>
               ))}
             <Legend />
+          </section>
+        ) : null}
+        {images.length ? (
+          <section>
+            <h2 className="mb-2 font-bold">Imagens e exames guardados no sistema</h2>
+            <ul className="space-y-1">
+              {images.map((i) => (
+                <li key={i.id} className="break-inside-avoid break-words">
+                  {[formatDateBR(i.taken_on), IMAGE_KINDS[i.kind], teethText(i.teeth), i.dentist_name].filter(Boolean).join(" · ")}
+                  {i.notes ? <span className="block whitespace-pre-wrap">{i.notes}</span> : null}
+                </li>
+              ))}
+            </ul>
           </section>
         ) : null}
         <section>

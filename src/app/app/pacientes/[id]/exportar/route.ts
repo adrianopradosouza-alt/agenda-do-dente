@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ANAMNESIS_COLUMNS, CHARGE_COLUMNS, DOCUMENT_COLUMNS, PLAN_COLUMNS, entryColumns, fetchAll, jsonDownload, slug } from "@/lib/export";
+import { ANAMNESIS_COLUMNS, CHARGE_COLUMNS, DOCUMENT_COLUMNS, IMAGE_COLUMNS, PLAN_COLUMNS, entryColumns, fetchAll, ifExists, jsonDownload, slug } from "@/lib/export";
 import { canViewClinical, odontogramReady } from "@/lib/clinical-access";
 import { canReceive, financeReady } from "@/lib/finance";
 import { getProcedures } from "@/lib/plans";
@@ -39,14 +39,15 @@ export async function GET(_req: NextRequest, route: RouteContext<"/app/pacientes
         .range(from, to),
     );
   const table = await getProcedures(supabase, active.clinicId);
-  const [anamneses, entries, documents, plans] = clinical
+  const [anamneses, entries, documents, plans, images] = clinical
     ? await Promise.all([
         read("clinical_anamneses", ANAMNESIS_COLUMNS),
         read("clinical_entries", entryColumns(await odontogramReady(supabase))),
         read("clinical_documents", DOCUMENT_COLUMNS),
         table ? read("treatment_plans", PLAN_COLUMNS) : [],
+        ifExists(read("clinical_images", IMAGE_COLUMNS)),
       ])
-    : [[], [], [], []];
+    : [[], [], [], [], []];
 
   const finance = await financeReady(supabase);
   const charges = finance && canReceive(active.role) ? await read("charges", CHARGE_COLUMNS) : [];
@@ -74,7 +75,7 @@ export async function GET(_req: NextRequest, route: RouteContext<"/app/pacientes
         }
       : {}),
     prontuario: clinical
-      ? { anamneses, registros: entries, receitas_e_atestados: documents, planos_de_tratamento: plans }
+      ? { anamneses, registros: entries, receitas_e_atestados: documents, planos_de_tratamento: plans, imagens_e_exames: images }
       : "Não incluído: quem exportou não tem acesso ao prontuário. Peça a um dentista ou ao dono(a) do consultório.",
   });
 }

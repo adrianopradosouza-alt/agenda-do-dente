@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { canViewClinical, odontogramReady } from "@/lib/clinical-access";
-import { ANAMNESIS_COLUMNS, CHARGE_COLUMNS, DOCUMENT_COLUMNS, PLAN_COLUMNS, entryColumns, fetchAll, jsonDownload, slug } from "@/lib/export";
+import { ANAMNESIS_COLUMNS, CHARGE_COLUMNS, DOCUMENT_COLUMNS, IMAGE_COLUMNS, PLAN_COLUMNS, entryColumns, fetchAll, ifExists, jsonDownload, slug } from "@/lib/export";
 import { financeReady } from "@/lib/finance";
 import { HOLIDAY_COLUMNS } from "@/lib/holidays";
 import { getProcedures } from "@/lib/plans";
@@ -48,14 +48,15 @@ export async function GET() {
     fetchAll((from, to) =>
       supabase.from(table).select(columns).eq("clinic_id", c).order("created_at").order("id").range(from, to),
     );
-  const [anamneses, entries, documents, plans] = clinical
+  const [anamneses, entries, documents, plans, images] = clinical
     ? await Promise.all([
         read("clinical_anamneses", ANAMNESIS_COLUMNS),
         read("clinical_entries", entryColumns(await odontogramReady(supabase))),
         read("clinical_documents", DOCUMENT_COLUMNS),
         table ? read("treatment_plans", PLAN_COLUMNS) : [],
+        ifExists(read("clinical_images", IMAGE_COLUMNS)),
       ])
-    : [[], [], [], []];
+    : [[], [], [], [], []];
 
   const [charges, expenses] = (await financeReady(supabase))
     ? await Promise.all([
@@ -81,7 +82,7 @@ export async function GET() {
     cobrancas: charges,
     despesas: expenses,
     prontuarios: clinical
-      ? { anamneses, registros: entries, receitas_e_atestados: documents, planos_de_tratamento: plans }
+      ? { anamneses, registros: entries, receitas_e_atestados: documents, planos_de_tratamento: plans, imagens_e_exames: images }
       : "Não incluídos: quem exportou não tem acesso aos prontuários. Peça a um dentista ou ao dono(a) do consultório.",
   });
 }

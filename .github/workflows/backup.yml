@@ -1,9 +1,12 @@
-# Backup diário do banco do Supabase (o plano grátis não tem backup automático).
-# Gera um arquivo criptografado e guarda como "artifact" do GitHub por 30 dias.
+# Backup diário do banco e das imagens dos pacientes (o plano grátis do Supabase não tem backup automático).
+# Tudo vai criptografado para um bucket privado do Cloudflare R2. Não use "artifacts": o repositório é público.
 # Segredos necessários (Settings > Secrets and variables > Actions):
 #   SUPABASE_DB_URL       – Connection string (Session pooler) com a senha do banco
+#   SUPABASE_DB_PASSWORD  – (opcional) só a senha do banco; vale no lugar da que está no endereço
 #   BACKUP_PASSPHRASE     – Senha para criptografar o backup (guarde em local seguro!)
-name: Backup do banco
+#   R2_ENDPOINT, R2_KEY_ID, R2_SECRET        – acesso ao bucket agenda-do-dente-backup
+#   SUPABASE_S3_KEY_ID, SUPABASE_S3_SECRET   – leitura das imagens no Supabase
+name: Backup
 
 on:
   schedule:
@@ -13,23 +16,37 @@ on:
 permissions:
   contents: read
 
+env:
+  SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+  SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+  BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+  R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+  R2_KEY_ID: ${{ secrets.R2_KEY_ID }}
+  R2_SECRET: ${{ secrets.R2_SECRET }}
+  # Sem começar por "RCLONE_": o rclone leria estas variáveis como opções dele.
+  VERSAO_RCLONE: v1.71.0
+  SHA256_RCLONE: 3ddbcfd535ef2e6eb00cd006831766537f1fef1c8baeed1ee4632e7bcc699e93
+
 jobs:
-  backup:
+  banco:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - uses: actions/checkout@v4
       - name: Conferir segredos
-        env:
-          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
           missing=""
-          [ -z "$DB_URL" ] && missing="$missing SUPABASE_DB_URL"
-          [ -z "$PASSPHRASE" ] && missing="$missing BACKUP_PASSPHRASE"
+          for name in SUPABASE_DB_URL BACKUP_PASSPHRASE R2_ENDPOINT R2_KEY_ID R2_SECRET; do [ -n "${!name:-}" ] || missing="$missing $name"; done
           if [ -n "$missing" ]; then
             echo "::error::Backup não configurado. Cadastre em Settings > Secrets and variables > Actions:$missing (veja docs/backup.md)"
             exit 1
           fi
+      - name: Instalar rclone
+        run: |
+          curl -fsSLo rclone.zip "https://github.com/rclone/rclone/releases/download/$VERSAO_RCLONE/rclone-$VERSAO_RCLONE-linux-amd64.zip"
+          echo "$SHA256_RCLONE  rclone.zip" | sha256sum -c
+          unzip -qoj rclone.zip '*/rclone' -d "$RUNNER_TEMP"
+          echo "RCLONE=$RUNNER_TEMP/rclone" >> "$GITHUB_ENV"
 
       # Versão fixa: "latest" consulta a API do GitHub e falha por limite de requisições.
       - uses: supabase/setup-cli@v1
@@ -37,32 +54,55 @@ jobs:
           version: 3.7.0
 
       - name: Exportar banco
-        env:
-          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           set -euo pipefail
-          if [ -z "$DB_URL" ]; then echo "Segredo SUPABASE_DB_URL não configurado"; exit 1; fi
+          SUPABASE_DB_URL=$(python3 scripts/endereco-banco.py)
+          echo "::add-mask::$SUPABASE_DB_URL"
           mkdir backup
-          supabase db dump --db-url "$DB_URL" -f backup/roles.sql --role-only
-          supabase db dump --db-url "$DB_URL" -f backup/schema.sql
-          supabase db dump --db-url "$DB_URL" -f backup/data.sql --use-copy --data-only
-          supabase db dump --db-url "$DB_URL" -f backup/auth_data.sql --use-copy --data-only --schema auth
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/data.sql --use-copy --data-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/auth_data.sql --use-copy --data-only --schema auth
           ls -la backup
+          # Uma cópia sem as tabelas principais não serve: melhor falhar do que guardar.
+          for table in patients clinical_images; do
+            grep -q "CREATE TABLE.*\"$table\"" backup/schema.sql || { echo "::error::A cópia do banco não tem a tabela $table"; exit 1; }
+          done
+          echo "Tabelas principais: conferidas."
 
       - name: Criptografar
-        env:
-          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
           set -euo pipefail
-          if [ -z "$PASSPHRASE" ]; then echo "Segredo BACKUP_PASSPHRASE não configurado"; exit 1; fi
           name="backup-$(date -u +%Y-%m-%d)"
           tar czf "$name.tar.gz" backup
-          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASSPHRASE" --symmetric --cipher-algo AES256 -o "$name.tar.gz.gpg" "$name.tar.gz"
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" --symmetric --cipher-algo AES256 -o "$name.tar.gz.gpg" "$name.tar.gz"
           rm -rf backup "$name.tar.gz"
           echo "NAME=$name" >> "$GITHUB_ENV"
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ env.NAME }}
-          path: ${{ env.NAME }}.tar.gz.gpg
-          retention-days: 30
+      - name: Guardar no R2
+        run: scripts/backup-r2.sh banco "$NAME.tar.gz.gpg"
+
+  imagens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SUPABASE_S3_KEY_ID: ${{ secrets.SUPABASE_S3_KEY_ID }}
+      SUPABASE_S3_SECRET: ${{ secrets.SUPABASE_S3_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir segredos
+        run: |
+          missing=""
+          for name in SUPABASE_DB_URL BACKUP_PASSPHRASE R2_ENDPOINT R2_KEY_ID R2_SECRET SUPABASE_S3_KEY_ID SUPABASE_S3_SECRET; do [ -n "${!name:-}" ] || missing="$missing $name"; done
+          if [ -n "$missing" ]; then
+            echo "::error::Backup não configurado. Cadastre em Settings > Secrets and variables > Actions:$missing (veja docs/backup.md)"
+            exit 1
+          fi
+      - name: Instalar rclone
+        run: |
+          curl -fsSLo rclone.zip "https://github.com/rclone/rclone/releases/download/$VERSAO_RCLONE/rclone-$VERSAO_RCLONE-linux-amd64.zip"
+          echo "$SHA256_RCLONE  rclone.zip" | sha256sum -c
+          unzip -qoj rclone.zip '*/rclone' -d "$RUNNER_TEMP"
+          echo "RCLONE=$RUNNER_TEMP/rclone" >> "$GITHUB_ENV"
+      - name: Copiar as imagens
+        run: scripts/backup-r2.sh imagens

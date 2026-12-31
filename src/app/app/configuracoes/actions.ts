@@ -6,7 +6,9 @@ import type { ActionResult } from "@/components/action-form";
 import { normalizePhone } from "@/lib/agenda";
 import { MAX_DAYS_OPTIONS, NOTICE_OPTIONS, SLUG_RE, slugify } from "@/lib/booking";
 import { TIMEZONES, isHexColor } from "@/lib/branding";
+import { fetchAll, ifExists } from "@/lib/export";
 import { optStr, qs, str } from "@/lib/form";
+import { EXAMS_BUCKET } from "@/lib/images";
 import { errorCode, messageFor } from "@/lib/messages";
 import { parseCents } from "@/lib/money";
 import { TREATMENTS } from "@/lib/odontogram";
@@ -253,8 +255,19 @@ export async function deleteClinic(form: FormData) {
     redirect(`${BACK}?erro=confirmacao_invalida`);
   }
   if (active.logoPath) await supabase.storage.from("logos").remove([active.logoPath]);
+  // Os caminhos precisam ser lidos antes; o banco só libera apagar os arquivos depois que o consultório sai.
+  const files = await ifExists(
+    fetchAll<{ path: string; thumb_path: string | null }>((from, to) =>
+      supabase.from("clinical_images").select("path, thumb_path").eq("clinic_id", active.clinicId).order("id").range(from, to),
+    ),
+  );
   const { error } = await supabase.rpc("delete_clinic", { p_clinic: active.clinicId, p_confirm_name: confirm });
   if (error) redirect(`${BACK}?erro=${errorCode(error)}`);
+  const paths = files.flatMap((f) => (f.thumb_path ? [f.path, f.thumb_path] : [f.path]));
+  for (let i = 0; i < paths.length; i += 100) {
+    const { error: failed } = await supabase.storage.from(EXAMS_BUCKET).remove(paths.slice(i, i + 100));
+    if (failed) console.error("[encerramento] imagens não apagadas", active.clinicId, failed.message);
+  }
   revalidatePath("/", "layout");
   redirect("/app");
 }

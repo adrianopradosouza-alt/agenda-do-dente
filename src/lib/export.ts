@@ -17,6 +17,10 @@ export const PLAN_COLUMNS =
   "sessoes:treatment_plan_sessions(done_on, finished, voided_at)), " +
   "aceites:treatment_plan_versions(number, accepted_on, accepted_by, total_cents, items, notes)";
 
+/** Imagens e exames: só os dados. Os arquivos são baixados na tela de cada imagem. */
+export const IMAGE_COLUMNS =
+  "id, patient_id, dentist_name, dentist_cro, kind, taken_on, teeth, notes, mime, bytes, voided_at, void_reason, created_at";
+
 /** Cobranças, com parcelas, recebimentos e mudanças de valor. */
 export const CHARGE_COLUMNS =
   "id, patient_id, plan_id, appointment_id, description, total_cents, needs_review, created_at, " +
@@ -43,6 +47,14 @@ export function slug(text: string): string {
     .replace(/^-|-$/g, "")
     .toLowerCase()
     .slice(0, 40) || "dados";
+}
+
+/** Tabela que ainda não existe (SQL não rodado) vira lista vazia, para a exportação não falhar. */
+export async function ifExists<T>(rows: Promise<T[]>): Promise<T[]> {
+  return rows.catch((error) => {
+    if (["PGRST205", "42P01"].includes(error?.code)) return [];
+    throw error;
+  });
 }
 
 /** Lê todas as linhas, de 1000 em 1000 (o Supabase limita cada consulta a 1000). */
