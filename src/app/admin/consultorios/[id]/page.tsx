@@ -15,7 +15,7 @@ import {
 } from "@/lib/admin";
 import { formatPhone, whatsappLink } from "@/lib/agenda";
 import { GRACE_DAYS } from "@/lib/billing";
-import { OFFER, YEARLY_TOTAL } from "@/lib/offer";
+import { OFFER } from "@/lib/offer";
 import { ROLE_LABELS } from "@/lib/roles";
 import { addMonths, dateInTz, formatDateBR, todayInTz } from "@/lib/time";
 import { registerPayment, saveAccess } from "../../actions";
@@ -117,10 +117,9 @@ async function Detail({ params, searchParams }: Props) {
             <input type="hidden" name="clinic_id" value={clinic.id} />
             <PaymentFields
               today={today}
-              initial={clinic.last_payment?.plan ?? "monthly"}
+              initial={"yearly"}
               plans={[
-                { value: "monthly", label: "Mensal", amount: price(OFFER.monthlyPrice), coversUntil: addMonths(base, 1) },
-                { value: "yearly", label: "Anual", amount: price(YEARLY_TOTAL), coversUntil: addMonths(base, 12) },
+                { value: "yearly", label: "Anual", amount: price(OFFER.yearlyPrice), coversUntil: addMonths(base, 12) },
               ]}
               methods={Object.entries(PAYMENT_METHOD_LABELS).map(([value, label]) => ({ value, label }))}
             />
