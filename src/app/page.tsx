@@ -20,7 +20,7 @@ import receita from "@/components/landing/telas/receita.webp";
 import { LEGAL } from "@/components/legal";
 import { Logo } from "@/components/ui";
 import { whatsappLink } from "@/lib/agenda";
-import { OFFER, YEARLY_SAVINGS, reais } from "@/lib/offer";
+import { OFFER, YEARLY_SAVINGS, installmentsText, reais } from "@/lib/offer";
 
 const gabarito = Gabarito({ variable: "--font-gabarito", subsets: ["latin"] });
 
@@ -207,8 +207,8 @@ export default function Home() {
                 <span className="mt-3 block text-2xl font-bold">por mês</span>
               </p>
               <p className="mt-6 max-w-md rounded-xl bg-white/10 p-4 text-lg leading-relaxed">
-                <strong>Ou {YEARLY} por ano, à vista.</strong> Equivale a {reais(OFFER.yearlyPrice / 12)} por mês, e você economiza{" "}
-                {reais(YEARLY_SAVINGS)} no ano. Também dá para parcelar no cartão pela Hotmart, com juros.
+                <strong>Ou {YEARLY} por ano, à vista.</strong> Pagando de uma vez, você economiza {reais(YEARLY_SAVINGS)} em relação a
+                12 meses. Se preferir parcelar, {installmentsText()}.
               </p>
               <p className="mt-5 max-w-md text-lg leading-relaxed">
                 O preço é por consultório: não aumenta quando você cadastra outro dentista ou
@@ -272,7 +272,7 @@ export default function Home() {
               agendamento online quando quiser.
             </Question>
             <Question q="O que acontece quando o teste termina?">
-              Se quiser continuar, você escolhe pagar {PRICE} por mês ou {YEARLY} por ano. Se não quiser, o
+              Se quiser continuar, você escolhe pagar {PRICE} por mês ou {YEARLY} por ano à vista. Se não quiser, o
               acesso é pausado e nada é cobrado, porque o teste não pede cartão.
             </Question>
             <Question q="Os dados dos meus pacientes ficam separados dos outros consultórios?">

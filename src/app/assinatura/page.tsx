@@ -5,7 +5,7 @@ import { LEGAL } from "@/components/legal";
 import { Alert, Button, ButtonLink, Card, Field, Logo, Skeleton } from "@/components/ui";
 import { sp } from "@/lib/form";
 import { messageFor } from "@/lib/messages";
-import { OFFER, reais, yearlyCheckout } from "@/lib/offer";
+import { OFFER, installmentsText, reais, yearlyCheckout } from "@/lib/offer";
 import { isManager } from "@/lib/roles";
 import { getActiveClinic, requireUser } from "@/lib/session";
 import { claimPurchase } from "./actions";
@@ -50,8 +50,8 @@ async function Content({ searchParams }: { searchParams: PageProps<"/assinatura"
             <section className="space-y-3">
               <h2 className="font-semibold">Plano anual: {reais(OFFER.yearlyPrice)} à vista</h2>
               <p className="text-sm text-slate-600">
-                O pagamento é feito na Hotmart, que cobra juros se você parcelar no cartão. Use lá o e-mail <strong>{user.email}</strong> e o acesso é liberado sozinho
-                depois que o pagamento for confirmado. No boleto, isso pode levar até 3 dias úteis.
+                Ou {installmentsText()}. O pagamento é feito na Hotmart. Use lá o e-mail{" "}
+                <strong>{user.email}</strong> e o acesso é liberado sozinho depois que o pagamento for confirmado. No boleto, isso pode levar até 3 dias úteis.
               </p>
               <a
                 href={checkout}
