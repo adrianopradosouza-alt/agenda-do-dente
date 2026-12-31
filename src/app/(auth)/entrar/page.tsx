@@ -48,6 +48,12 @@ async function LoginForm({ searchParams }: { searchParams: PageProps<"/entrar">[
           Cadastre-se
         </Link>
       </p>
+      <p className="text-center text-sm text-slate-600">
+        Comprou pela Hotmart?{" "}
+        <Link className="font-medium text-brand hover:underline" href="/comprei">
+          Veja como começar
+        </Link>
+      </p>
     </form>
   );
 }

@@ -57,6 +57,27 @@ export async function voidPayment(form: FormData) {
   redirect(`${back}${sep}ok=${restored ? "cancelado" : "cancelado_sem_mudar"}`);
 }
 
+export async function saveHotmart(form: FormData) {
+  const { supabase } = await requirePlatformAdmin();
+  const { error } = await supabase.rpc("admin_hotmart_save", {
+    p_product_id: str(form, "product_id"),
+    p_token: str(form, "hottok"),
+  });
+  if (error) redirect(`/admin/hotmart?erro=${errorCode(error)}`);
+  revalidatePath("/admin", "layout");
+  redirect("/admin/hotmart?ok=hotmart");
+}
+
+export async function linkHotmartPurchase(form: FormData) {
+  const { supabase } = await requirePlatformAdmin();
+  const clinic = str(form, "clinic_id");
+  if (!UUID.test(clinic)) redirect("/admin/hotmart?erro=nao_encontrado");
+  const { error } = await supabase.rpc("admin_hotmart_link", { p_transaction: str(form, "transaction"), p_clinic: clinic });
+  if (error) redirect(`/admin/hotmart?erro=${errorCode(error)}`);
+  revalidatePath("/admin", "layout");
+  redirect("/admin/hotmart?ok=vinculo");
+}
+
 export async function saveAccess(form: FormData) {
   const { supabase } = await requirePlatformAdmin();
   const back = clinicPage(form);

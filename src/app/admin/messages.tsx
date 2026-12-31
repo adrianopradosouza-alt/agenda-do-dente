@@ -4,6 +4,8 @@ import { messageFor } from "@/lib/messages";
 
 const OK: Record<string, string> = {
   pagamento: "Pagamento registrado e acesso liberado.",
+  hotmart: "Ligação com a Hotmart salva.",
+  vinculo: "Compra vinculada e acesso liberado por 1 ano.",
   acesso: "Alterações salvas.",
   cancelado: "Registro cancelado. O vencimento anterior voltou.",
   cancelado_sem_mudar: "Registro cancelado. A situação do consultório não mudou; confira o vencimento na ficha dele.",

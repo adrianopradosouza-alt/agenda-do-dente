@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ExportButtons } from "@/components/export-buttons";
-import { Button, Card, Logo, Skeleton } from "@/components/ui";
+import { Button, ButtonLink, Card, Logo, Skeleton } from "@/components/ui";
 import { LEGAL } from "@/components/legal";
 import { isManager } from "@/lib/roles";
 import { getActiveClinic, requireClinic } from "@/lib/session";
@@ -38,6 +38,11 @@ async function Message() {
         Seus dados continuam guardados. Para liberar o acesso, fale com a gente pelo e-mail{" "}
         <strong>{LEGAL.email}</strong>.
       </p>
+      {isManager(active.role) ? (
+        <ButtonLink href="/assinatura" className="w-full">
+          Assinar ou informar pagamento
+        </ButtonLink>
+      ) : null}
       {isManager(active.role) ? (
         <div className="space-y-3 border-t border-slate-200 pt-4">
           <p className="text-sm text-slate-600">

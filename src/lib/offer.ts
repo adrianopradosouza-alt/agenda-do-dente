@@ -10,7 +10,20 @@ export const OFFER = {
    * Enquanto estiver nulo, os botões de WhatsApp não aparecem na página.
    */
   whatsapp: null as string | null,
+  /**
+   * Link de pagamento do plano anual na Hotmart (ex.: "https://pay.hotmart.com/X00000000X").
+   * Enquanto estiver nulo, o botão de assinar não aparece.
+   */
+  yearlyCheckout: null as string | null,
 };
+
+/** Link de pagamento com o e-mail já preenchido: é ele que liga a compra ao consultório. */
+export function yearlyCheckout(email?: string): string | null {
+  if (!OFFER.yearlyCheckout) return null;
+  const url = new URL(OFFER.yearlyCheckout);
+  if (email) url.searchParams.set("email", email);
+  return url.toString();
+}
 
 /** Quanto o plano anual economiza em relação a 12 mensalidades. */
 export const YEARLY_SAVINGS = OFFER.monthlyPrice * 12 - OFFER.yearlyPrice;
