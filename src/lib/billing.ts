@@ -28,8 +28,8 @@ export function accessFor(
   if (!plan.paidUntil) return { ok: true, warning: null };
   const left = daysBetween(today, plan.paidUntil);
   if (left < -GRACE_DAYS) return { ok: false, reason: "overdue" };
-  if (left < 0) return { ok: true, warning: `A mensalidade venceu há ${-left} ${left === -1 ? "dia" : "dias"}. Regularize para não perder o acesso.` };
-  if (left === 0) return { ok: true, warning: "A mensalidade vence hoje." };
-  if (left <= 5) return { ok: true, warning: `A mensalidade vence em ${left} ${left === 1 ? "dia" : "dias"}.` };
+  if (left < 0) return { ok: true, warning: `A assinatura venceu há ${-left} ${left === -1 ? "dia" : "dias"}. Regularize para não perder o acesso.` };
+  if (left === 0) return { ok: true, warning: "A assinatura vence hoje." };
+  if (left <= 5) return { ok: true, warning: `A assinatura vence em ${left} ${left === 1 ? "dia" : "dias"}.` };
   return { ok: true, warning: null };
 }

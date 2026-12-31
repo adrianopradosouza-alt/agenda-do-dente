@@ -7,7 +7,7 @@ import { getActiveClinic } from "@/lib/session";
 const REASONS = {
   blocked: "O acesso deste consultório está suspenso.",
   trial_over: "O período de teste deste consultório terminou.",
-  overdue: "O acesso foi suspenso porque a mensalidade está em atraso.",
+  overdue: "O acesso foi suspenso porque a assinatura está em atraso.",
 };
 
 export default function SuspensoPage() {
