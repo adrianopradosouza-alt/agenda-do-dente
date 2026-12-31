@@ -56,15 +56,27 @@ export type AdminPayment = {
 
 export type AdminMember = { full_name: string; email: string; role: MemberRole };
 
-/** Só administradores da plataforma passam daqui. O banco confere de novo em cada função. */
+type Supabase = Awaited<ReturnType<typeof requireUser>>["supabase"];
+
+/** "nao": não é administrador. "ativar" e "codigo": é, mas falta a segunda etapa. "ok": pode entrar no painel. */
+export type AdminAccess = "nao" | "ativar" | "codigo" | "ok";
+
+/** Situação de quem está logado, decidida pelo banco. Sem a migração 20261231000021, vale só a senha, como antes. */
+export async function adminAccess(supabase: Supabase): Promise<AdminAccess> {
+  const { data, error } = await supabase.rpc("platform_admin_access");
+  if (!error) return data as AdminAccess;
+  if (error.code !== "PGRST202") throw new Error(`platform_admin_access: ${error.message}`);
+  return (await supabase.rpc("is_platform_admin")).data === true ? "ok" : "nao";
+}
+
+/** Só administradores da plataforma, com o código em dia, passam daqui. O banco confere de novo em cada função. */
 export const requirePlatformAdmin = cache(async () => {
   const ctx = await requireUser();
-  const { data } = await ctx.supabase.rpc("is_platform_admin");
-  if (data !== true) redirect("/app");
+  const access = await adminAccess(ctx.supabase);
+  if (access === "nao") redirect("/app");
+  if (access !== "ok") redirect("/verificacao");
   return ctx;
 });
-
-type Supabase = Awaited<ReturnType<typeof requireUser>>["supabase"];
 
 /** Chama uma função do painel. Falha vira erro na tela, para nunca parecer que não há clientes. */
 async function read<T>(supabase: Supabase, fn: string, args?: Record<string, string>): Promise<T[]> {

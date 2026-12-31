@@ -119,6 +119,8 @@ export async function setNewPassword(form: FormData) {
   const { data } = await supabase.auth.getUser();
   if (!data.user) redirect("/entrar?erro=link_invalido");
   const { error } = await supabase.auth.updateUser({ password });
+  // Conta com verificação em duas etapas: o link do e-mail, sozinho, não troca a senha.
+  if (error?.code === "insufficient_aal") redirect("/verificacao?next=/nova-senha");
   if (error) redirect(`/nova-senha?erro=${errorCode(error)}`);
   redirect("/app");
 }

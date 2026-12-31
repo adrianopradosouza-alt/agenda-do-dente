@@ -6,6 +6,7 @@ import { MenuFallback, MenuHeader, MobileBarTitle, mobileBar, sidebar } from "@/
 import { LegalNotice } from "@/components/legal-notice";
 import { ConfirmProvider } from "@/components/confirm";
 import { Skeleton } from "@/components/ui";
+import { adminAccess } from "@/lib/admin";
 import { isHexColor, logoUrl } from "@/lib/branding";
 import { canReceive, financeReady } from "@/lib/finance";
 import { ROLE_LABELS, isManager } from "@/lib/roles";
@@ -31,8 +32,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
 async function Menu() {
   const { supabase, active } = await requireClinic();
-  const [{ data: platformAdmin }, { count: pendingRequests }, finance] = await Promise.all([
-    supabase.rpc("is_platform_admin"),
+  const [admin, { count: pendingRequests }, finance] = await Promise.all([
+    adminAccess(supabase),
     supabase
       .from("booking_requests")
       .select("id", { count: "exact", head: true })
@@ -54,7 +55,7 @@ async function Menu() {
     { href: "/app/equipe", label: "Equipe", icon: "equipe" },
   ];
   if (isManager(active.role)) items.push({ href: "/app/configuracoes", label: "Configurações", icon: "configuracoes" });
-  if (platformAdmin) items.push({ href: "/admin", label: "Admin", icon: "admin" });
+  if (admin !== "nao") items.push({ href: "/admin", label: "Admin", icon: "admin" });
 
   const clinic = <ClinicLink name={active.clinicName} logo={logoUrl(active.logoPath)} />;
   const content = (

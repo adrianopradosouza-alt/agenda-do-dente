@@ -18,8 +18,14 @@ update public.clinics set name = name where name = 'Agenda 1';
 select 'OK dono ainda edita o nome';
 reset role;
 insert into public.platform_admins values ('00000000-0000-0000-0000-00000000000c') on conflict do nothing;
+insert into auth.mfa_factors (id, user_id, factor_type, status, secret, created_at, updated_at)
+  values ('00000000-0000-0000-0000-0000000000f1', '00000000-0000-0000-0000-00000000000c', 'totp', 'verified', 'X', now(), now()) on conflict do nothing;
 select id as c1 from public.clinics where name = 'Agenda 1' \gset
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select pg_temp.expect_error($q$select * from public.admin_list_clinics()$q$, 'admin só com a senha não lista consultórios');
+-- O painel só abre com senha e código do aplicativo (migração 20261231000021).
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000000c', 'aal', 'aal2', 'amr',
+  json_build_array(json_build_object('method', 'totp', 'timestamp', extract(epoch from now())::bigint)))::text, false);
 select count(*) > 1 as "OK admin vê todos os consultórios" from public.admin_list_clinics();
 select public.admin_set_billing(:'c1', 'active', current_date, current_date + 30, 'Pix mensal');
 reset role;

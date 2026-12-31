@@ -6,6 +6,14 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', p, 'email', p_email)::text, false);
   execute 'set role authenticated';
 end $$;
+-- Administrador da plataforma entra com a senha e com o código do aplicativo (migração 20261231000021).
+create or replace function pg_temp.as_admin(p uuid, p_email text, p_code_age interval default '1 minute') returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', p, 'email', p_email, 'aal', 'aal2', 'amr', json_build_array(
+    json_build_object('method', 'totp', 'timestamp', extract(epoch from now() - p_code_age)::bigint),
+    json_build_object('method', 'password', 'timestamp', extract(epoch from now() - interval '30 days')::bigint)))::text, false);
+  execute 'set role authenticated';
+end $$;
 create or replace function pg_temp.expect_error(p_sql text, p_code text, p_label text) returns void language plpgsql as $$
 begin
   begin execute p_sql; exception when others then
@@ -40,11 +48,39 @@ reset role;
 
 -- Visitante sem login
 set role anon;
+select pg_temp.expect_error('select public.platform_admin_access()', 'permission denied', 'visitante não consulta a situação de administrador');
 select pg_temp.expect_error('select public.admin_clinics()', 'permission denied', 'visitante não chama o painel');
 reset role;
 
--- Administrador da plataforma
+-- Administrador da plataforma sem a segunda etapa: a senha sozinha não abre o painel
+select pg_temp.as_user(:'a', 'dono@x.com');
+select pg_temp.ok(public.platform_admin_access() = 'nao', 'dono não é administrador da plataforma');
+reset role;
+select pg_temp.as_admin(:'a', 'dono@x.com');
+select pg_temp.ok(public.platform_admin_access() = 'nao' and not public.is_platform_admin(), 'código do aplicativo não transforma dono em administrador');
+reset role;
+select pg_temp.as_admin(:'c', 'admin@x.com');
+select pg_temp.ok(public.platform_admin_access() = 'ativar', 'sem aplicativo ligado, precisa ativar');
+select pg_temp.expect_error('select public.admin_clinics()', 'not_allowed', 'sem aplicativo ligado, o painel não responde');
+reset role;
+insert into auth.mfa_factors (id, user_id, factor_type, status, secret, created_at, updated_at)
+  values ('00000000-0000-0000-0000-0000000000f1', :'c', 'totp', 'verified', 'X', now(), now()) on conflict do nothing;
 select pg_temp.as_user(:'c', 'admin@x.com');
+select pg_temp.ok(public.platform_admin_access() = 'codigo', 'só com a senha, falta o código');
+select pg_temp.expect_error('select public.admin_clinics()', 'not_allowed', 'só com a senha, não lista consultórios');
+select pg_temp.expect_error(format($q$select public.admin_register_payment(%L,'monthly',4700,'pix',current_date,current_date+30,null)$q$, :'c1'), 'not_allowed', 'só com a senha, não registra pagamento');
+select pg_temp.expect_error(format($q$select public.admin_set_billing(%L,'active',current_date,null,null)$q$, :'c1'), 'not_allowed', 'só com a senha, não muda o acesso');
+reset role;
+select pg_temp.as_admin(:'c', 'admin@x.com', '12 hours 1 minute');
+select pg_temp.ok(public.platform_admin_access() = 'codigo', 'depois de 12 horas, pede o código de novo');
+select pg_temp.expect_error('select public.admin_clinics()', 'not_allowed', 'código vencido não abre o painel');
+reset role;
+select pg_temp.as_admin(:'c', 'admin@x.com', '11 hours 50 minutes');
+select pg_temp.ok(public.platform_admin_access() = 'ok', 'código vale por 12 horas');
+reset role;
+
+-- Administrador da plataforma, com senha e código
+select pg_temp.as_admin(:'c', 'admin@x.com');
 select pg_temp.ok(public.admin_clinics()::text not like '%Sigiloso%', 'painel não mostra nome de paciente');
 select pg_temp.ok((public.admin_clinics(:'c1')->0->>'patients')::int = 1, 'painel mostra só a quantidade de pacientes');
 select pg_temp.ok(jsonb_array_length(public.admin_clinic_team(:'c1')) = 1, 'painel mostra a equipe');
@@ -69,7 +105,7 @@ reset role;
 select pg_temp.as_user(:'a', 'dono@x.com');
 select public.delete_clinic(:'c1', 'Painel 1');
 reset role;
-select pg_temp.as_user(:'c', 'admin@x.com');
+select pg_temp.as_admin(:'c', 'admin@x.com');
 select pg_temp.ok((select count(*) from jsonb_array_elements(public.admin_payments()) e where e->>'clinic_name' = 'Painel 1') = 2, 'pagamentos continuam no histórico');
 reset role;
 select 'TODOS OS TESTES PASSARAM' as resultado;
