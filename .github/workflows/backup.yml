@@ -2,6 +2,7 @@
 # Tudo vai criptografado para um bucket privado do Cloudflare R2. Não use "artifacts": o repositório é público.
 # Segredos necessários (Settings > Secrets and variables > Actions):
 #   SUPABASE_DB_URL       – Connection string (Session pooler) com a senha do banco
+#   SUPABASE_DB_PASSWORD  – (opcional) só a senha do banco; vale no lugar da que está no endereço
 #   BACKUP_PASSPHRASE     – Senha para criptografar o backup (guarde em local seguro!)
 #   R2_ENDPOINT, R2_KEY_ID, R2_SECRET        – acesso ao bucket agenda-do-dente-backup
 #   SUPABASE_S3_KEY_ID, SUPABASE_S3_SECRET   – leitura das imagens no Supabase
@@ -17,6 +18,7 @@ permissions:
 
 env:
   SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+  SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
   BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
   R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
   R2_KEY_ID: ${{ secrets.R2_KEY_ID }}

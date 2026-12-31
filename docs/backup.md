@@ -16,6 +16,7 @@ Em **GitHub > Settings > Secrets and variables > Actions**, cadastre:
 | Segredo | Onde pegar |
 | --- | --- |
 | `SUPABASE_DB_URL` | Supabase > **Connect** > Session pooler, com a senha do banco no lugar de `[YOUR-PASSWORD]` |
+| `SUPABASE_DB_PASSWORD` | Só a senha do banco, sem mais nada. Se existir, vale no lugar da que está no endereço. Mudou a senha do banco? Troque só aqui |
 | `BACKUP_PASSPHRASE` | Invente uma senha longa. **Sem ela, o backup não abre**: guarde num gerenciador de senhas |
 | `R2_ENDPOINT`, `R2_KEY_ID`, `R2_SECRET` | Cloudflare > R2 > API Tokens, permissão *Object Read & Write*, só no bucket `agenda-do-dente-backup` |
 | `SUPABASE_S3_KEY_ID`, `SUPABASE_S3_SECRET` | Supabase > Storage > configuração S3 > nova chave de acesso |
