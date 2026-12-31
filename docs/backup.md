@@ -37,4 +37,4 @@ Não troque a `BACKUP_PASSPHRASE` depois: as imagens já copiadas deixariam de a
 
 Com o [rclone](https://rclone.org/downloads/) instalado e os mesmos segredos como variáveis de ambiente:
 `scripts/backup-r2.sh restaurar`. Ele envia só as imagens que faltam no Supabase, sem apagar nem trocar nada.
-Num projeto novo, crie antes o bucket privado `exames` (a migração `20261230000017_imagens.sql` faz isso).
+Num projeto novo, crie antes o bucket privado `exames` (a migração `20261230000017_imagens.sql` faz isso, e depois rode a `20261231000019_limite_imagens.sql`).

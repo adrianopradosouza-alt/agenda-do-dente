@@ -16,9 +16,27 @@ export type ImageKind = keyof typeof IMAGE_KINDS;
 export const isPhoto = (kind: ImageKind) => kind === "intraoral" || kind === "extraoral";
 
 export const EXAMS_BUCKET = "exames";
-export const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
+const MB = 1024 * 1024;
+/** Tamanho máximo do que é guardado. O bucket no Supabase recusa o que passar disso. */
+export const MAX_IMAGE_BYTES = 5 * MB;
+/** Fotos podem chegar maiores, porque são reduzidas antes de sair do aparelho. */
+export const MAX_PHOTO_INPUT_BYTES = 20 * MB;
+/** Tamanho que a foto reduzida procura não passar. */
+export const PHOTO_TARGET_BYTES = 500 * 1024;
+/** A partir daqui o consultório é avisado de que o espaço está acabando. */
+export const STORAGE_WARN = 0.8;
 export const MAX_FILES = 10;
 export const IMAGE_ACCEPT = "image/jpeg,image/png,image/webp,application/pdf";
+
+/** Espaço das imagens do consultório, em bytes. */
+export type StorageUsage = { used: number; max: number };
+
+/** 1610612736 vira "1,5 GB". Arredonda para baixo: nunca mostra o total cheio antes de encher. */
+export function sizeText(bytes: number): string {
+  if (bytes < MB) return `${Math.floor(bytes / 1024)} KB`;
+  const [value, unit] = bytes >= 1024 * MB ? [bytes / (1024 * MB), "GB"] : [bytes / MB, "MB"];
+  return `${(Math.floor(value * 10) / 10).toLocaleString("pt-BR")} ${unit}`;
+}
 
 /** Como está no banco. */
 export type ImageRow = {

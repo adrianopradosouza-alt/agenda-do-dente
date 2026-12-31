@@ -7,10 +7,31 @@ import { DentistPicker, Textarea } from "@/components/clinical";
 import { requestFor, useConfirm } from "@/components/confirm";
 import { Alert, Button, Field, Select } from "@/components/ui";
 import type { OwnDentist } from "@/lib/clinical-access";
-import { EXAMS_BUCKET, IMAGE_ACCEPT, IMAGE_KINDS, MAX_FILES, MAX_IMAGE_BYTES, isPhoto, parseTeeth, type ImageKind } from "@/lib/images";
+import {
+  EXAMS_BUCKET,
+  IMAGE_ACCEPT,
+  IMAGE_KINDS,
+  MAX_FILES,
+  MAX_IMAGE_BYTES,
+  MAX_PHOTO_INPUT_BYTES,
+  PHOTO_TARGET_BYTES,
+  isPhoto,
+  parseTeeth,
+  sizeText,
+  type ImageKind,
+  type StorageUsage,
+} from "@/lib/images";
 import { createClient } from "@/lib/supabase/client";
 
-const PHOTO_SIDE = 2560;
+/** Lado e qualidade, do melhor ao menor: fica o primeiro que couber no tamanho desejado da foto. */
+const PHOTO_STEPS = [
+  [2560, 0.85],
+  [2560, 0.75],
+  [2048, 0.78],
+  [2048, 0.68],
+  [1600, 0.72],
+  [1600, 0.6],
+] as const;
 const THUMB_SIDE = 480;
 const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "application/pdf": "pdf" };
 
@@ -55,7 +76,9 @@ export function ImageUploader({
             ? `“${file.name}” é um arquivo DICOM. No programa do exame, exporte em JPG ou PDF e envie aqui.`
             : `“${file.name}” não pode ser enviado. Use JPG, PNG, WEBP ou PDF.`,
         );
-      } else if (file.size > MAX_IMAGE_BYTES) {
+      } else if (file.type === "application/pdf" && file.size > MAX_IMAGE_BYTES) {
+        setError(`“${file.name}” passa de 5 MB. Exporte uma versão menor do PDF.`);
+      } else if (file.size > MAX_PHOTO_INPUT_BYTES) {
         setError(`“${file.name}” passa de 20 MB. Exporte uma versão menor.`);
       } else {
         const preview = file.type === "application/pdf" ? null : URL.createObjectURL(file);
@@ -75,6 +98,13 @@ export function ImageUploader({
     const kind = text("kind") as ImageKind;
     if (picked.length === 0) return setError("Escolha pelo menos uma imagem.");
     if (!parseTeeth(text("teeth"))) return setError("Confira os dentes. Use a numeração de sempre, como 36, 37.");
+    // Só dá para saber aqui: a foto grande é reduzida, mas a radiografia vai como está.
+    const heavy = isPhoto(kind) ? undefined : picked.find((p) => p.file.size > MAX_IMAGE_BYTES);
+    if (heavy) {
+      return setError(
+        `“${heavy.file.name}” passa de 5 MB. Exporte em JPG no programa do exame. Se for uma foto da boca ou do rosto, escolha esse tipo e o sistema reduz sozinho.`,
+      );
+    }
     const label = picked.length === 1 ? "Salvar 1 arquivo" : `Salvar ${picked.length} arquivos`;
     const request = requestFor(
       form,
@@ -92,12 +122,33 @@ export function ImageUploader({
     if (!(await ask(request))) return;
 
     setError(null);
-    const store = createClient().storage.from(EXAMS_BUCKET);
+    const supabase = createClient();
+    const store = supabase.storage.from(EXAMS_BUCKET);
     const sent: string[] = [];
     const files: { path: string; thumb: string | null }[] = [];
     try {
-      for (const [i, p] of picked.entries()) {
-        setStatus(picked.length === 1 ? "Enviando..." : `Enviando ${i + 1} de ${picked.length}...`);
+      setStatus("Preparando...");
+      const ready: { body: Blob; mini: Blob | null }[] = [];
+      for (const p of picked) {
+        if (!p.preview) {
+          ready.push({ body: p.file, mini: null });
+          continue;
+        }
+        const img = await load(p.preview);
+        ready.push({ body: isPhoto(kind) ? await shrinkPhoto(img) : p.file, mini: await resize(img, THUMB_SIDE, 0.8) });
+      }
+      // Confere o espaço antes de enviar. Quem garante o limite é o banco.
+      const { data: space } = await supabase.rpc("exam_storage_usage", { p_clinic: clinicId }).maybeSingle<StorageUsage>();
+      const total = ready.reduce((sum, r) => sum + r.body.size + (r.mini?.size ?? 0), 0);
+      if (space && space.used + total > space.max) {
+        setError(
+          `Este envio tem ${sizeText(total)}, e o consultório só tem ${sizeText(Math.max(0, space.max - space.used))} livres para imagens. Nada foi enviado.`,
+        );
+        setStatus(null);
+        return;
+      }
+      for (const [i, { body, mini }] of ready.entries()) {
+        setStatus(ready.length === 1 ? "Enviando..." : `Enviando ${i + 1} de ${ready.length}...`);
         const base = `${clinicId}/${patientId}/${crypto.randomUUID()}`;
         const upload = async (path: string, blob: Blob) => {
           const { error: failed } = await store.upload(path, blob, { contentType: blob.type, cacheControl: "3600", upsert: false });
@@ -105,15 +156,9 @@ export function ImageUploader({
           sent.push(path);
           return path;
         };
-        if (!p.preview) {
-          files.push({ path: await upload(`${base}.pdf`, p.file), thumb: null });
-          continue;
-        }
-        const img = await load(p.preview);
-        const body = isPhoto(kind) ? await resize(img, PHOTO_SIDE, 0.88) : p.file;
         files.push({
           path: await upload(`${base}.${EXT[body.type]}`, body),
-          thumb: await upload(`${base}-mini.jpg`, await resize(img, THUMB_SIDE, 0.8)),
+          thumb: mini ? await upload(`${base}-mini.jpg`, mini) : null,
         });
       }
       setStatus("Salvando na ficha...");
@@ -184,7 +229,7 @@ export function ImageUploader({
           </Button>
         </div>
         <p className="mt-2 text-xs text-slate-500">
-          <span className="hidden sm:inline">Ou arraste para cá. </span>JPG, PNG, WEBP ou PDF, até 20 MB cada.
+          <span className="hidden sm:inline">Ou arraste para cá. </span>JPG, PNG, WEBP ou PDF, até 5 MB cada. Fotos da boca e do rosto podem ser maiores: o sistema reduz sozinho.
         </p>
       </div>
       {picked.length ? (
@@ -248,6 +293,15 @@ function load(src: string): Promise<HTMLImageElement> {
     img.onerror = () => reject(new Error("imagem inválida"));
     img.src = src;
   });
+}
+
+async function shrinkPhoto(img: HTMLImageElement): Promise<Blob> {
+  let blob: Blob | null = null;
+  for (const [side, quality] of PHOTO_STEPS) {
+    blob = await resize(img, side, quality);
+    if (blob.size <= PHOTO_TARGET_BYTES) break;
+  }
+  return blob!;
 }
 
 /** Reduz para caber no lado máximo. Regravar também tira da foto a localização de onde ela foi feita. */
