@@ -24,8 +24,12 @@ export default function LembretesPage({ searchParams }: PageProps<"/app/lembrete
       <div>
         <h1 className="text-2xl font-bold">Lembretes</h1>
         <p className="text-sm text-slate-600">
-          Clique em <strong>Enviar</strong> para abrir o WhatsApp com a mensagem pronta. O sistema marca
-          quem já recebeu.
+          Clique em <strong>Abrir no WhatsApp</strong> e envie a mensagem pronta por lá. O sistema marca os
+          lembretes que você já abriu, mas não confirma se o paciente recebeu.
+        </p>
+        <p className="mt-2 text-sm text-slate-600">
+          <strong>Dica:</strong> envie só para pacientes que passaram o número ao consultório e evite mandar
+          promoções por aqui. Assim, seu WhatsApp continua em dia.
         </p>
       </div>
       <Suspense fallback={<Skeleton className="h-96" />}>
@@ -111,7 +115,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/app/lembretes"
                       r.reminder_status ? "border border-slate-300 text-slate-700 hover:bg-slate-50" : "bg-emerald-600 text-white hover:bg-emerald-700"
                     }`}
                   >
-                    {r.reminder_status ? "Enviar de novo" : "Enviar"}
+                    {r.reminder_status ? "Abrir de novo" : "Abrir no WhatsApp"}
                   </a>
                 ) : (
                   <Link href={`/app/pacientes/${r.patients?.id}`} className="text-sm text-brand hover:underline">
