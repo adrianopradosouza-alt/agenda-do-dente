@@ -24,10 +24,10 @@ async function LoginForm({ searchParams }: { searchParams: PageProps<"/entrar">[
 
   return (
     <form action={signIn} className="space-y-4">
-      {sp.aviso === "confirme_email" ? (
+      {sp.aviso === "email_confirmado" ? (
         <Alert kind="success">
-          Conta criada! Enviamos um link de confirmação para <strong>{email}</strong>. Depois de
-          confirmar, entre aqui.
+          E-mail confirmado! Agora entre com a senha que você criou. Se ela não funcionar, use “Esqueci
+          minha senha”.
         </Alert>
       ) : null}
       {erro ? <Alert>{erro}</Alert> : null}

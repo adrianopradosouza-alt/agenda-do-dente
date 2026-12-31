@@ -16,6 +16,15 @@ function withParams(path: string, params: Record<string, string>) {
   return qs ? `${path}?${qs}` : path;
 }
 
+function confirmUrl(origin: string, next: string) {
+  return `${origin}/auth/confirm?next=${encodeURIComponent(next)}`;
+}
+
+/** Como errorCode, mas distingue a falha no serviço de e-mail, que o Supabase devolve sem código próprio. */
+function emailErrorCode(error: { code?: string; message?: string }) {
+  return error.message?.startsWith("Error sending") ? "email_nao_enviado" : errorCode(error);
+}
+
 export async function signIn(form: FormData) {
   const email = str(form, "email").toLowerCase();
   const password = form.get("password");
@@ -26,6 +35,10 @@ export async function signIn(form: FormData) {
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
+  // O Supabase só devolve este erro com a senha certa, então não revela contas a terceiros.
+  if (error?.code === "email_not_confirmed") {
+    redirect(withParams("/confirmar-email", { erro: error.code, next, email }));
+  }
   if (error) redirect(withParams("/entrar", { erro: errorCode(error), next, email }));
   redirect(next);
 }
@@ -47,15 +60,31 @@ export async function signUp(form: FormData) {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${origin}/auth/confirm?next=${encodeURIComponent(next)}` },
+    options: { emailRedirectTo: confirmUrl(origin, next) },
   });
-  if (error) redirect(back(errorCode(error)));
+  if (error) redirect(back(emailErrorCode(error)));
 
   // Com confirmação de e-mail desligada, o Supabase já devolve a sessão.
   if (data.session) redirect(next);
-  redirect(withParams("/entrar", { aviso: "confirme_email", next, email }));
+  redirect(withParams("/confirmar-email", { enviado: "1", next, email }));
 }
 
+/** Envia de novo o link de confirmação do cadastro. */
+export async function resendConfirmation(form: FormData) {
+  const email = str(form, "email").toLowerCase();
+  const next = safeNext(form.get("next"), "/onboarding");
+  if (!email) redirect(withParams("/confirmar-email", { erro: "campos_obrigatorios", next }));
+
+  const origin = (await headers()).get("origin") ?? "";
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email,
+    options: { emailRedirectTo: confirmUrl(origin, next) },
+  });
+  if (error) redirect(withParams("/confirmar-email", { erro: emailErrorCode(error), next, email }));
+  redirect(withParams("/confirmar-email", { enviado: "2", next, email }));
+}
 
 export async function requestPasswordReset(form: FormData) {
   const email = str(form, "email").toLowerCase();

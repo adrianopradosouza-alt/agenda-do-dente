@@ -22,6 +22,24 @@ export async function GET(request: NextRequest) {
     ok = !(await supabase.auth.verifyOtp({ type, token_hash: tokenHash })).error;
   }
 
-  if (ok) return NextResponse.redirect(new URL(next, origin));
-  return NextResponse.redirect(new URL(`/entrar?erro=link_invalido`, origin));
+  const isRecovery = type === "recovery" || next === "/nova-senha";
+  if (ok && (isRecovery || type === "email_change")) return NextResponse.redirect(new URL(next, origin));
+  if (ok) {
+    // Cadastro confirmado: pede a senha em vez de já entrar. Se outra pessoa tiver cadastrado este
+    // e-mail antes, o Supabase mantém a senha dela. Entrando direto, a dona do e-mail usaria a conta
+    // sem saber disso; pedindo a senha, ela precisa redefinir, e a da outra pessoa deixa de valer.
+    const email = (await supabase.auth.getUser()).data.user?.email ?? "";
+    await supabase.auth.signOut({ scope: "local" });
+    const qs = new URLSearchParams({ aviso: "email_confirmado", next, email });
+    return NextResponse.redirect(new URL(`/entrar?${qs}`, origin));
+  }
+
+  if (isRecovery) {
+    return NextResponse.redirect(new URL("/esqueci-senha?erro=link_invalido", origin));
+  }
+  // Segundo clique no mesmo link: a pessoa já entrou no primeiro, então só segue adiante.
+  if ((await supabase.auth.getUser()).data.user) return NextResponse.redirect(new URL(next, origin));
+  return NextResponse.redirect(
+    new URL(`/confirmar-email?erro=link_confirmacao&next=${encodeURIComponent(next)}`, origin),
+  );
 }
