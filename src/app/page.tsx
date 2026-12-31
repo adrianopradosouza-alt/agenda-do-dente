@@ -24,10 +24,10 @@ import { OFFER, reais } from "@/lib/offer";
 
 const gabarito = Gabarito({ variable: "--font-gabarito", subsets: ["latin"] });
 
-const PRICE = reais(OFFER.yearlyPrice);
+const PRICE = reais(OFFER.monthlyPrice);
 
 const title = "Agenda do Dente: agenda, prontuário e financeiro para consultório odontológico";
-const description = `O paciente marca pelo celular e você só aprova. Agenda, prontuário, odontograma, plano de tratamento e financeiro por ${PRICE} por ano. Teste ${OFFER.trialDays} dias grátis.`;
+const description = `O paciente marca pelo celular e você só aprova. Agenda, prontuário, odontograma, plano de tratamento e financeiro por ${PRICE} por mês. Teste ${OFFER.trialDays} dias grátis.`;
 
 export const metadata: Metadata = {
   title,
@@ -74,7 +74,7 @@ export default function Home() {
                   <TryButton />
                   <WhatsAppLink>Tirar dúvida no WhatsApp</WhatsAppLink>
                 </div>
-                <p className="mt-3 text-sm">Sem cartão de crédito. Depois, {PRICE} por ano.</p>
+                <p className="mt-3 text-sm">Sem cartão de crédito. Depois, {PRICE} por mês.</p>
               </div>
             </div>
             <div className="mx-auto mt-10 max-w-5xl sm:mt-12">
@@ -203,10 +203,10 @@ export default function Home() {
               <h2 className={h2}>Um plano só, para o consultório inteiro</h2>
               <p className="mt-8 font-display">
                 <span className="block text-7xl leading-none font-extrabold tracking-tight sm:text-8xl">{PRICE}</span>
-                <span className="mt-3 block text-2xl font-bold">por ano</span>
+                <span className="mt-3 block text-2xl font-bold">por mês</span>
               </p>
               <p className="mt-5 max-w-md text-lg leading-relaxed">
-                Um pagamento por ano, sem mensalidade. O preço é por consultório: não aumenta quando você cadastra outro dentista ou
+                O preço é por consultório: não aumenta quando você cadastra outro dentista ou
                 chama mais gente para a equipe.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -243,11 +243,11 @@ export default function Home() {
               clínicas.
             </Question>
             <Question q="Quais imagens posso guardar na ficha?">
-              Radiografias, fotos e laudos em JPG, PNG, WEBP ou PDF, com até 20 MB por arquivo. Arquivos de tomografia no
+              Radiografias, fotos e laudos em JPG, PNG, WEBP ou PDF. Arquivos de tomografia no
               formato DICOM não abrem: exporte como imagem ou PDF antes de enviar.
             </Question>
             <Question q="Pago a mais por dentista ou por secretária?">
-              Não. O valor de {PRICE} por ano é do consultório inteiro, com todas as funções desta página.
+              Não. O valor de {PRICE} por mês é do consultório inteiro, com todas as funções desta página.
             </Question>
             <Question q="O lembrete é enviado sozinho?">
               Não. Alguém da equipe abre a mensagem de cada paciente, já escrita, e toca em enviar no WhatsApp. A mensagem
@@ -258,7 +258,7 @@ export default function Home() {
               agendamento online quando quiser.
             </Question>
             <Question q="O que acontece quando o teste termina?">
-              Se quiser continuar, o plano custa {PRICE} por ano, sem mensalidade. Se não quiser, o
+              Se quiser continuar, o plano custa {PRICE} por mês. Se não quiser, o
               acesso é pausado e nada é cobrado, porque o teste não pede cartão.
             </Question>
             <Question q="Os dados dos meus pacientes ficam separados dos outros consultórios?">
@@ -303,7 +303,7 @@ export default function Home() {
           <Link href="/contrato-de-dados" className={`inline-flex min-h-11 items-center hover:underline ${focus}`}>Contrato de dados</Link>
         </div>
       </footer>
-      <StickyCta label={TRY} price={`${PRICE} por ano`} />
+      <StickyCta label={TRY} price={`${PRICE} por mês`} />
     </div>
   );
 }
