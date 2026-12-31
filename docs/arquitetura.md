@@ -47,7 +47,8 @@ Variáveis de ambiente: só `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_P
 | `src/lib/session.ts` | Pessoa logada e o consultório dela (`requireUser`, `requireClinic`) |
 | `src/lib/clinical-access.ts` | Porta de entrada das telas do prontuário (`requireClinical`) |
 | `src/lib/billing.ts`, `offer.ts` | Regras de teste, vencimento e tolerância; preços da página de vendas |
-| `src/lib/export.ts` | Colunas usadas nas exportações de dados |
+| `src/lib/export.ts`, `export-images.ts`, `zip.ts` | Exportação dos dados (JSON) e das imagens (ZIP em partes) |
+| `src/lib/legal-acceptance.ts`, `src/components/legal.tsx` | Aceite dos termos e a versão em vigor |
 | `src/components/confirm.tsx`, `action-form.tsx` | Janela de confirmação e formulários |
 | `supabase/migrations`, `supabase/tests` | Esquema, políticas e funções; testes de permissão |
 | `scripts`, `.github/workflows` | Cópia de segurança e teste mensal de recuperação |
@@ -64,6 +65,7 @@ Variáveis de ambiente: só `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_P
 | Plano de tratamento | `clinic_procedures`, `treatment_plans`, `treatment_plan_items`, `treatment_plan_versions`, `treatment_plan_sessions` |
 | Financeiro | `charges`, `charge_installments`, `charge_payments`, `charge_changes`, `expenses` |
 | Plataforma | `platform_admins`, `platform_payments`, `platform_clinic_notes`, `audit_log` |
+| Segurança e LGPD | `legal_acceptances` (aceites), `access_log` (entradas, por 6 meses), `clinic_closures` (contas encerradas) |
 
 Arquivos: bucket `logos` e bucket privado `exames`. A abertura de um exame passa por
 `src/app/app/pacientes/[id]/imagens/[imagem]/route.ts`, que confere a permissão.
@@ -94,10 +96,12 @@ As políticas usam estas funções:
 | Cobranças e recebimentos | Só por função: `create_charge`, `charge_plan`, `update_charge`, `register_payment`, `void_payment` |
 | Agendamento online | Só por função: `booking_page`, `booking_slots`, `booking_request`, `booking_approve`, `booking_reject` |
 | Painel da plataforma | Só por função: `admin_*` |
+| Aceites e registro de acesso | Só por função: `accept_legal`, `log_access` |
 
 Outras garantias do banco: duas consultas não ocupam o mesmo dentista ou a mesma sala (restrição de exclusão em
 `appointments`); paciente com prontuário ou pagamentos recentes não é excluído (`protect_medical_record`,
-`protect_patient_payments`); alterações entram no `audit_log` com os nomes dos campos, sem o conteúdo.
+`protect_patient_payments`); ninguém muda o próprio papel nem se dá acesso ao prontuário (`guard_self_role`,
+`guard_self_dentist_link`); alterações entram no `audit_log` com os nomes dos campos, sem o conteúdo.
 
 ## Mudar o banco
 
@@ -109,6 +113,9 @@ Outras garantias do banco: duas consultas não ocupam o mesmo dentista ou a mesm
 
 O código publicado pode chegar antes do SQL. Por isso, as áreas mais novas tratam a falta da migração e escondem a função
 em vez de quebrar a tela. Mantenha esse cuidado.
+
+Serviço externo novo (script, imagem ou conexão) só carrega se entrar na lista de `Content-Security-Policy`, em
+`next.config.ts`.
 
 ## Publicar
 
