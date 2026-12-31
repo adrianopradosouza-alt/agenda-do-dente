@@ -15,6 +15,13 @@ set -euo pipefail
 RCLONE=${RCLONE:-rclone}
 BUCKET=${R2_BUCKET:-agenda-do-dente-backup}
 
+# Um espaço ou uma quebra de linha colados junto com a chave estragam o acesso: tira das pontas.
+for name in SUPABASE_DB_URL SUPABASE_S3_KEY_ID SUPABASE_S3_SECRET R2_ENDPOINT R2_KEY_ID R2_SECRET BACKUP_PASSPHRASE; do
+  value=${!name:-}
+  value=${value#"${value%%[![:space:]]*}"}
+  export "$name=${value%"${value##*[![:space:]]}"}"
+done
+
 # O repositório é público, e os registros do GitHub Actions também: nada de listar arquivos na tela.
 export RCLONE_CONFIG=/dev/null RCLONE_LOG_LEVEL=ERROR
 export RCLONE_CONFIG_R2_TYPE=s3 RCLONE_CONFIG_R2_PROVIDER=Cloudflare RCLONE_CONFIG_R2_REGION=auto RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true
@@ -58,7 +65,8 @@ if [ "${1:-}" != "imagens" ]; then echo "Uso: $0 imagens | restaurar | banco <ar
 
 # Sem "|| true": se a chave estiver errada, para aqui, antes de mexer na cópia.
 now=$("$RCLONE" lsf -R --files-only origem:exames | wc -l)
-saved=$("$RCLONE" lsf -R --files-only cofre: | grep -c '^exames/' || true)
+copy=$("$RCLONE" lsf -R --files-only cofre:)
+saved=$(grep -c '^exames/' <<<"$copy" || true)
 echo "Arquivos no Supabase: $now. Na cópia: $saved."
 if [ "$now" -eq 0 ] && [ "$saved" -gt 0 ]; then
   echo "::error::O Supabase não devolveu nenhuma imagem, mas a cópia tem $saved. Nada foi alterado: confira antes."; exit 1
@@ -71,7 +79,11 @@ if [ "$now" -gt 0 ]; then
 fi
 
 limit=$(date -u -d "30 days ago" +%Y-%m-%d)
-"$RCLONE" lsf --dirs-only cofre: | grep -q '^apagados/' && for day in $("$RCLONE" lsf --dirs-only cofre:apagados); do
+# Uma falha aqui também derruba o backup: ele nunca pode terminar como "concluído" sem ter falado com o R2.
+folders=$("$RCLONE" lsf --dirs-only cofre:)
+days=""
+if grep -q '^apagados/' <<<"$folders"; then days=$("$RCLONE" lsf --dirs-only cofre:apagados); fi
+for day in $days; do
   day=${day%/}
   if [[ "$day" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && "$day" < "$limit" ]]; then "$RCLONE" purge "cofre:apagados/$day"; fi
 done

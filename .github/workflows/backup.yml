@@ -54,6 +54,10 @@ jobs:
       - name: Exportar banco
         run: |
           set -euo pipefail
+          SUPABASE_DB_URL=$(printf %s "$SUPABASE_DB_URL" | tr -d '[:space:]')
+          if [[ ! "$SUPABASE_DB_URL" =~ ^postgres(ql)?://postgres\.[a-z0-9]+:[^][@:/?#]+@[a-z0-9.-]+\.pooler\.supabase\.com:5432/postgres ]]; then
+            echo "::error::SUPABASE_DB_URL fora do formato: use a connection string do Session pooler, com a senha no lugar de [YOUR-PASSWORD], sem colchetes (veja docs/backup.md)"; exit 1
+          fi
           mkdir backup
           supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/roles.sql --role-only
           supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/schema.sql
