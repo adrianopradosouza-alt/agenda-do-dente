@@ -1,0 +1,49 @@
+# Copia o sistema do projeto atual do Supabase para um projeto novo em São Paulo. Só roda quando alguém manda.
+# O projeto atual só é lido. Passo a passo em docs/mudar-servidor.md.
+name: Mudar servidor
+
+on:
+  workflow_dispatch:
+    inputs:
+      etapa:
+        description: O que fazer
+        type: choice
+        options: [verificar, copiar, conferir]
+        default: verificar
+
+permissions:
+  contents: read
+
+concurrency: mudar-servidor
+
+jobs:
+  mudar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # Sem começar por "RCLONE_": o rclone leria estas variáveis como opções dele.
+      VERSAO_RCLONE: v1.71.0
+      SHA256_RCLONE: 3ddbcfd535ef2e6eb00cd006831766537f1fef1c8baeed1ee4632e7bcc699e93
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar rclone
+        run: |
+          curl -fsSLo rclone.zip "https://github.com/rclone/rclone/releases/download/$VERSAO_RCLONE/rclone-$VERSAO_RCLONE-linux-amd64.zip"
+          echo "$SHA256_RCLONE  rclone.zip" | sha256sum -c
+          unzip -qoj rclone.zip '*/rclone' -d "$RUNNER_TEMP"
+          echo "RCLONE=$RUNNER_TEMP/rclone" >> "$GITHUB_ENV"
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.7.0
+      - name: Mudar servidor
+        run: scripts/mudar-servidor.sh "$ETAPA"
+        env:
+          ETAPA: ${{ inputs.etapa }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_S3_KEY_ID: ${{ secrets.SUPABASE_S3_KEY_ID }}
+          SUPABASE_S3_SECRET: ${{ secrets.SUPABASE_S3_SECRET }}
+          SP_SUPABASE_DB_URL: ${{ secrets.SP_SUPABASE_DB_URL }}
+          SP_SUPABASE_DB_PASSWORD: ${{ secrets.SP_SUPABASE_DB_PASSWORD }}
+          SP_SUPABASE_S3_KEY_ID: ${{ secrets.SP_SUPABASE_S3_KEY_ID }}
+          SP_SUPABASE_S3_SECRET: ${{ secrets.SP_SUPABASE_S3_SECRET }}

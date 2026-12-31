@@ -4,7 +4,7 @@ Agenda de pacientes para pequenos consultórios odontológicos. Vários consult�
 
 **Stack:** Next.js 16 (App Router) + Supabase (Auth, Postgres e Storage), publicado na Vercel.
 
-**Documentação:** [arquitetura e regras do código](docs/arquitetura.md) · [backup e restauração](docs/backup.md) · [e-mails de acesso](docs/emails-supabase.md)
+**Documentação:** [arquitetura e regras do código](docs/arquitetura.md) · [backup e restauração](docs/backup.md) · [mudança de servidor](docs/mudar-servidor.md) · [e-mails de acesso](docs/emails-supabase.md)
 
 ## Contas e equipe
 
