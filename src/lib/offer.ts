@@ -14,7 +14,7 @@ export const OFFER = {
    * Link de pagamento do plano anual na Hotmart (ex.: "https://pay.hotmart.com/X00000000X").
    * Enquanto estiver nulo, o botão de assinar não aparece.
    */
-  yearlyCheckout: null as string | null,
+  yearlyCheckout: "https://pay.hotmart.com/E109329543O" as string | null,
 };
 
 /** Link de pagamento com o e-mail já preenchido: é ele que liga a compra ao consultório. */
