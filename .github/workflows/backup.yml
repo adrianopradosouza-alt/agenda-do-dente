@@ -21,8 +21,9 @@ env:
   R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
   R2_KEY_ID: ${{ secrets.R2_KEY_ID }}
   R2_SECRET: ${{ secrets.R2_SECRET }}
-  RCLONE_VERSION: v1.71.0
-  RCLONE_SHA256: 3ddbcfd535ef2e6eb00cd006831766537f1fef1c8baeed1ee4632e7bcc699e93
+  # Sem começar por "RCLONE_": o rclone leria estas variáveis como opções dele.
+  VERSAO_RCLONE: v1.71.0
+  SHA256_RCLONE: 3ddbcfd535ef2e6eb00cd006831766537f1fef1c8baeed1ee4632e7bcc699e93
 
 jobs:
   banco:
@@ -40,8 +41,8 @@ jobs:
           fi
       - name: Instalar rclone
         run: |
-          curl -fsSLo rclone.zip "https://github.com/rclone/rclone/releases/download/$RCLONE_VERSION/rclone-$RCLONE_VERSION-linux-amd64.zip"
-          echo "$RCLONE_SHA256  rclone.zip" | sha256sum -c
+          curl -fsSLo rclone.zip "https://github.com/rclone/rclone/releases/download/$VERSAO_RCLONE/rclone-$VERSAO_RCLONE-linux-amd64.zip"
+          echo "$SHA256_RCLONE  rclone.zip" | sha256sum -c
           unzip -qoj rclone.zip '*/rclone' -d "$RUNNER_TEMP"
           echo "RCLONE=$RUNNER_TEMP/rclone" >> "$GITHUB_ENV"
 
@@ -90,8 +91,8 @@ jobs:
           fi
       - name: Instalar rclone
         run: |
-          curl -fsSLo rclone.zip "https://github.com/rclone/rclone/releases/download/$RCLONE_VERSION/rclone-$RCLONE_VERSION-linux-amd64.zip"
-          echo "$RCLONE_SHA256  rclone.zip" | sha256sum -c
+          curl -fsSLo rclone.zip "https://github.com/rclone/rclone/releases/download/$VERSAO_RCLONE/rclone-$VERSAO_RCLONE-linux-amd64.zip"
+          echo "$SHA256_RCLONE  rclone.zip" | sha256sum -c
           unzip -qoj rclone.zip '*/rclone' -d "$RUNNER_TEMP"
           echo "RCLONE=$RUNNER_TEMP/rclone" >> "$GITHUB_ENV"
       - name: Copiar as imagens
