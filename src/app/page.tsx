@@ -143,10 +143,10 @@ export default function Home() {
               </Moment>
               <Moment time="17:00" title="Os lembretes de amanhã já estão escritos">
                 <p>
-                  A lista traz quem tem consulta no dia seguinte. A recepção clica em Abrir no WhatsApp, envia a
-                  mensagem pronta e o sistema marca quais lembretes já foram abertos.
+                  A lista traz quem tem consulta no dia seguinte. A recepção clica em Enviar, o WhatsApp do consultório abre
+                  com a mensagem pronta e o sistema marca quem já recebeu.
                 </p>
-                <Screen src={lembretes} sizes={half} alt="Lista de lembretes do dia seguinte, com dois lembretes já abertos e três por abrir" />
+                <Screen src={lembretes} sizes={half} alt="Lista de lembretes do dia seguinte, com dois pacientes avisados e três para enviar" />
               </Moment>
               <Moment time="18:30" title="Você fecha o dia sabendo de onde veio o dinheiro" last>
                 <p>
@@ -211,8 +211,8 @@ export default function Home() {
               Não. O valor de {PRICE} por ano é do consultório inteiro, com todas as funções desta página.
             </Question>
             <Question q="O lembrete é enviado sozinho?">
-              Não. Alguém da equipe clica em Abrir no WhatsApp para cada paciente e envia a mensagem, que já vem pronta.
-              Ela sai do número do seu consultório e não há cobrança por envio.
+              Não. Alguém da equipe clica em Enviar para cada paciente e o WhatsApp abre com a mensagem pronta. A mensagem
+              sai do número do seu consultório e não há cobrança por envio.
             </Question>
             <Question q="O paciente pode marcar sem eu saber?">
               Não. Ele envia um pedido, e a consulta só entra na agenda quando você aprova. Você também pode desligar o
