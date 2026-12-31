@@ -248,8 +248,10 @@ export default function Home() {
               clínicas.
             </Question>
             <Question q="Quais imagens posso guardar na ficha?">
-              Radiografias, fotos e laudos em JPG, PNG, WEBP ou PDF. Arquivos de tomografia no
-              formato DICOM não abrem: exporte como imagem ou PDF antes de enviar.
+              Radiografias, fotos e laudos em JPG, PNG, WEBP ou PDF, com até 5 MB por arquivo. Fotos da boca e do rosto podem
+              ter até 20 MB, porque o sistema reduz o tamanho sozinho. Cada consultório tem 2 GB, o que dá cerca de 2 mil
+              imagens de 1 MB, e a tela avisa quando chega a 80%. Com o espaço cheio, as imagens guardadas continuam abrindo,
+              mas não entram novas. Tomografia em formato DICOM precisa ser exportada como imagem ou PDF.
             </Question>
             <Question q="Pago a mais por dentista ou por secretária?">
               Não. O preço é do consultório inteiro, com todas as funções desta página.
