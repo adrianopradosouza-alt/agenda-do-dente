@@ -24,17 +24,25 @@ Em **GitHub > Settings > Secrets and variables > Actions**, cadastre:
 Depois, em **Actions > Backup > Run workflow**, rode uma vez e confira se os dois trabalhos ficam verdes.
 Não troque a `BACKUP_PASSPHRASE` depois: as imagens já copiadas deixariam de abrir.
 
-## Restaurar o banco
+## Teste mensal
 
-1. No R2, baixe o arquivo mais novo de `banco/`.
-2. Descriptografe: `gpg -d backup-AAAA-MM-DD.tar.gz.gpg > backup.tar.gz` (pede a BACKUP_PASSPHRASE).
-3. `tar xzf backup.tar.gz`
-4. Num projeto Supabase novo (ou o mesmo, vazio), rode com `psql "<connection string>"`:
-   `roles.sql`, depois `schema.sql`, depois `auth_data.sql` e `data.sql`
-   (com `SET session_replication_role = replica;` antes dos dados).
+Todo dia 1º, `.github/workflows/testar-recuperacao.yml` baixa a última cópia, recupera num banco temporário e compara
+tudo: registros, contas de acesso, permissões e imagens. O sistema no ar não é tocado, e nada é mostrado nos registros
+públicos. Se falhar, o GitHub avisa por e-mail. Para testar na hora: **Actions > Testar recuperação > Run workflow**.
 
-## Restaurar as imagens
+## Restaurar de verdade
 
-Com o [rclone](https://rclone.org/downloads/) instalado e os mesmos segredos como variáveis de ambiente:
-`scripts/backup-r2.sh restaurar`. Ele envia só as imagens que faltam no Supabase, sem apagar nem trocar nada.
-Num projeto novo, crie antes o bucket privado `exames` (a migração `20261230000017_imagens.sql` faz isso, e depois rode a `20261231000019_limite_imagens.sql`).
+Precisa de [rclone](https://rclone.org/downloads/), `gpg` e `psql` instalados e dos segredos acima como variáveis de ambiente.
+
+1. Crie um projeto novo e **vazio** no Supabase, com Postgres 17. Não rode as migrações: a cópia já traz tudo.
+2. No R2, baixe o arquivo mais novo de `banco/` e abra:
+   `gpg -d backup-AAAA-MM-DD.tar.gz.gpg | tar xz` (pede a BACKUP_PASSPHRASE).
+3. Recupere o banco: `scripts/restaurar-banco.sh backup "<connection string do projeto novo>"`.
+   Voltam os dados, as contas com as mesmas senhas, as permissões e as regras de acesso às imagens.
+4. Devolva as imagens, com `SUPABASE_DB_URL`, `SUPABASE_S3_KEY_ID` e `SUPABASE_S3_SECRET` do projeto novo:
+   `scripts/backup-r2.sh restaurar`. Ele envia só as que faltam, sem apagar nem trocar nada.
+5. Na Vercel, troque as chaves do Supabase pelas do projeto novo e publique de novo.
+6. No Supabase novo, refaça as configurações de **Authentication** (endereço do site e e-mails). Elas não ficam no banco.
+
+Não rode os arquivos `.sql` da cópia à mão: na ordem errada, as permissões voltam mais abertas do que deveriam.
+Cópias feitas antes de 31/12/2026 às 12h30 (UTC) não têm `regras-armazenamento.sql`, e o passo 3 recusa.

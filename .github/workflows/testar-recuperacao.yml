@@ -1,0 +1,39 @@
+# Uma vez por mês, prova que o backup abre e volta inteiro. Se falhar, o GitHub avisa por e-mail.
+# Recupera a última cópia num banco temporário, dentro da máquina do GitHub, que é apagada no fim.
+# Não usa as chaves do Supabase: o sistema no ar não é tocado.
+name: Testar recuperação
+
+on:
+  schedule:
+    - cron: "0 8 1 * *" # dia 1º de cada mês, às 5h (horário de Brasília), depois do backup das 3h
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  recuperar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Sem começar por "RCLONE_": o rclone leria estas variáveis como opções dele.
+      VERSAO_RCLONE: v1.71.0
+      SHA256_RCLONE: 3ddbcfd535ef2e6eb00cd006831766537f1fef1c8baeed1ee4632e7bcc699e93
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar rclone
+        run: |
+          curl -fsSLo rclone.zip "https://github.com/rclone/rclone/releases/download/$VERSAO_RCLONE/rclone-$VERSAO_RCLONE-linux-amd64.zip"
+          echo "$SHA256_RCLONE  rclone.zip" | sha256sum -c
+          unzip -qoj rclone.zip '*/rclone' -d "$RUNNER_TEMP"
+          echo "RCLONE=$RUNNER_TEMP/rclone" >> "$GITHUB_ENV"
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.7.0
+      - name: Recuperar e conferir
+        run: scripts/testar-restauracao.sh
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_KEY_ID: ${{ secrets.R2_KEY_ID }}
+          R2_SECRET: ${{ secrets.R2_SECRET }}
