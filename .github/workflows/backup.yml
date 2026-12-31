@@ -6,6 +6,7 @@
 #   BACKUP_PASSPHRASE     – Senha para criptografar o backup (guarde em local seguro!)
 #   R2_ENDPOINT, R2_KEY_ID, R2_SECRET        – acesso ao bucket agenda-do-dente-backup
 #   SUPABASE_S3_KEY_ID, SUPABASE_S3_SECRET   – leitura das imagens no Supabase
+# As quatro do Supabase são cadastradas com SP_ na frente: são as do projeto de São Paulo.
 name: Backup
 
 on:
@@ -17,8 +18,8 @@ permissions:
   contents: read
 
 env:
-  SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
-  SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+  SUPABASE_DB_URL: ${{ secrets.SP_SUPABASE_DB_URL }}
+  SUPABASE_DB_PASSWORD: ${{ secrets.SP_SUPABASE_DB_PASSWORD }}
   BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
   R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
   R2_KEY_ID: ${{ secrets.R2_KEY_ID }}
@@ -81,8 +82,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      SUPABASE_S3_KEY_ID: ${{ secrets.SUPABASE_S3_KEY_ID }}
-      SUPABASE_S3_SECRET: ${{ secrets.SUPABASE_S3_SECRET }}
+      SUPABASE_S3_KEY_ID: ${{ secrets.SP_SUPABASE_S3_KEY_ID }}
+      SUPABASE_S3_SECRET: ${{ secrets.SP_SUPABASE_S3_SECRET }}
     steps:
       - uses: actions/checkout@v4
       - name: Conferir segredos

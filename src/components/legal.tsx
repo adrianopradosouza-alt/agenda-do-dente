@@ -7,15 +7,15 @@ export const LEGAL = {
   documento: "CNPJ 52.968.433/0001-39",
   email: "adriano.prado.souza@gmail.com",
   cidade: "Curitiba/PR",
-  atualizado: "31 de dezembro de 2026",
+  atualizado: "1º de janeiro de 2027",
   /** Mude junto com a data acima quando o texto mudar: todos recebem um aviso no sistema e aceitam de novo. */
-  versao: "2026-12-31",
+  versao: "2027-01-01",
 };
 
 /** Empresas que tratam dados em nome do Agenda do Dente (suboperadores). */
 export const SUBPROCESSORS = [
-  { name: "Supabase Inc.", what: "Banco de dados, login e armazenamento de arquivos", where: "Estados Unidos (Oregon)" },
-  { name: "Vercel Inc.", what: "Hospedagem do site e processamento das páginas", where: "Estados Unidos" },
+  { name: "Supabase Inc.", what: "Banco de dados, login e armazenamento de arquivos", where: "dados no Brasil, em São Paulo; empresa dos Estados Unidos" },
+  { name: "Vercel Inc.", what: "Hospedagem do site e processamento das páginas", where: "Brasil, em São Paulo, e Estados Unidos" },
   { name: "Brevo (Sendinblue SAS)", what: "Envio de e-mails de confirmação e senha", where: "União Europeia" },
   { name: "GitHub Inc.", what: "Preparo diário das cópias de segurança", where: "Estados Unidos" },
   { name: "Cloudflare, Inc.", what: "Guarda das cópias de segurança, criptografadas", where: "Estados Unidos" },
