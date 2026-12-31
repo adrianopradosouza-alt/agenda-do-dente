@@ -3,17 +3,29 @@ import { Gabarito } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BookingDemo } from "@/components/landing/booking-demo";
+import { Devices, Screen } from "@/components/landing/devices";
 import { StickyCta } from "@/components/landing/sticky-cta";
+import { SubscriberBar } from "@/components/landing/subscriber-bar";
+import concluir from "@/components/landing/telas/concluir.webp";
+import faturamento from "@/components/landing/telas/faturamento.webp";
+import feriado from "@/components/landing/telas/feriado.webp";
+import lembretes from "@/components/landing/telas/lembretes.webp";
+import odontograma from "@/components/landing/telas/odontograma.webp";
+import plano from "@/components/landing/telas/plano.webp";
+import prontuario from "@/components/landing/telas/prontuario.webp";
+import receita from "@/components/landing/telas/receita.webp";
 import { LEGAL } from "@/components/legal";
 import { Logo } from "@/components/ui";
 import { whatsappLink } from "@/lib/agenda";
-import { messageFor } from "@/lib/messages";
-import { OFFER, YEARLY_SAVINGS } from "@/lib/offer";
+import { OFFER, YEARLY_TOTAL, reais } from "@/lib/offer";
 
 const gabarito = Gabarito({ variable: "--font-gabarito", subsets: ["latin"] });
 
-const title = "Agenda do Dente: agenda e prontuário para consultório odontológico";
-const description = `O paciente marca pelo celular e você só aprova. Agenda, prontuário, receitas, atestados e lembretes pelo WhatsApp em 1 clique por R$ ${OFFER.monthlyPrice} por mês. Teste ${OFFER.trialDays} dias grátis.`;
+const MONTHLY = reais(OFFER.monthlyPrice);
+const YEARLY = reais(YEARLY_TOTAL);
+
+const title = "Agenda do Dente: agenda, prontuário e financeiro para consultório odontológico";
+const description = `O paciente marca pelo celular e você só aprova. Agenda, prontuário, odontograma, plano de tratamento e financeiro por ${MONTHLY} por mês no plano anual. Teste ${OFFER.trialDays} dias grátis.`;
 
 export const metadata: Metadata = {
   title,
@@ -27,102 +39,138 @@ const TRY = `Testar ${OFFER.trialDays} dias grátis`;
 const contact = whatsappLink(OFFER.whatsapp, "Olá! Vi a página do Agenda do Dente e quero tirar uma dúvida.");
 const focus = "focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-current";
 const wrap = "mx-auto max-w-6xl px-5 sm:px-8";
+const half = "(min-width: 1152px) 620px, (min-width: 1024px) 55vw, 92vw";
 const h2 = "font-display text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl";
 
 export default function Home() {
   return (
     <div className={`${gabarito.variable} bg-white text-tinta`}>
+      <SubscriberBar />
       <header className={`${wrap} flex items-center justify-between gap-4 py-4`}>
         <Logo />
-        <nav aria-label="Principal" className="flex items-center gap-6 text-sm font-semibold">
-          <a href="#rotina" className={`hidden hover:underline md:inline ${focus}`}>Como funciona</a>
-          <a href="#preco" className={`hidden hover:underline md:inline ${focus}`}>Preço</a>
-          <a href="#duvidas" className={`hidden hover:underline md:inline ${focus}`}>Dúvidas</a>
-          <Link href="/entrar" className={`inline-flex min-h-11 items-center hover:underline ${focus}`}>Entrar</Link>
+        <nav aria-label="Principal" className="hidden items-center gap-6 text-sm font-semibold md:flex">
+          <a href="#diferenciais" className={`hover:underline ${focus}`}>Diferenciais</a>
+          <a href="#rotina" className={`hover:underline ${focus}`}>Funções</a>
+          <a href="#preco" className={`hover:underline ${focus}`}>Preço</a>
+          <a href="#duvidas" className={`hover:underline ${focus}`}>Dúvidas</a>
         </nav>
       </header>
 
       <main>
         <section className="bg-porcelana">
-          <div className={`${wrap} grid gap-10 py-10 sm:py-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-14 lg:py-16`}>
-            <div>
-              <h1 className="font-display text-[2.6rem] leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl lg:text-[3.2rem]">
+          <div className={`${wrap} pt-10 pb-12 sm:pt-14 sm:pb-16`}>
+            <div className="grid gap-x-14 gap-y-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
+              <h1 className="font-display text-[2.6rem] leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl">
                 <span className="block">Seu paciente marca pelo celular.</span> <span className="block">Você só aprova.</span>
               </h1>
-              <p className="mt-5 max-w-lg text-lg leading-relaxed">
-                Agenda, prontuário, receitas e atestados num só sistema para consultórios odontológicos pequenos, com
-                pedidos de consulta pelo seu link e lembretes no WhatsApp em 1 clique.
-              </p>
-              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <TryButton />
-                <WhatsAppLink>Tirar dúvida no WhatsApp</WhatsAppLink>
+              <div>
+                <p className="text-lg leading-relaxed">
+                  Agenda, prontuário, odontograma, plano de tratamento e financeiro num só sistema, para o consultório
+                  inteiro.
+                </p>
+                <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+                  <TryButton />
+                  <WhatsAppLink>Tirar dúvida no WhatsApp</WhatsAppLink>
+                </div>
+                <p className="mt-3 text-sm">Sem cartão de crédito. Depois, {MONTHLY} por mês no plano anual.</p>
               </div>
-              <p className="mt-4 text-sm">
-                Sem cartão de crédito. Depois do teste, R$ {OFFER.monthlyPrice} por mês para o consultório inteiro.
-              </p>
             </div>
-            <BookingDemo />
+            <div className="mx-auto mt-10 max-w-5xl sm:mt-12">
+              <Devices />
+            </div>
           </div>
         </section>
 
-        <section id="rotina" className={`${wrap} py-16 sm:py-24`}>
-          <h2 className={`${h2} max-w-2xl`}>Um dia de consultório com a agenda em ordem</h2>
-          <ol className="mt-10 sm:mt-14">
-            <Moment time="08:00" title="Todo mundo abre a mesma agenda">
-              <p>
-                Recepção e dentistas veem o dia lado a lado, cada profissional com sua cor e seu horário de atendimento.
-                Funciona no navegador do computador e do celular, sem instalar nada.
-              </p>
-              <DayView />
-            </Moment>
-            <Moment time="11:20" title="O horário ocupado não aceita outro paciente">
-              <p>
-                O telefone toca, chega gente no balcão e duas pessoas marcam ao mesmo tempo. O sistema não deixa o mesmo
-                dentista ter duas consultas no mesmo horário e avisa na hora.
-              </p>
-              <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-800">{messageFor("23P01")}</div>
-            </Moment>
-            <Moment time="14:00" title="Prontuário, receita e atestado na ficha do paciente">
-              <p>
-                O dentista abre a ficha, vê as alergias em destaque e registra o atendimento. Receitas e atestados saem
-                dali prontos para imprimir ou salvar em PDF. A recepção não vê o prontuário.
-              </p>
-              <PatientRecord />
-            </Moment>
-            <Moment time="17:00" title="Os lembretes de amanhã já estão escritos">
-              <p>
-                A lista traz quem tem consulta no dia seguinte. A recepção clica em Enviar, o WhatsApp do consultório abre
-                com a mensagem pronta e o sistema marca quem já recebeu.
-              </p>
-              <Reminders />
-            </Moment>
-            <Moment time="21:00" title="O consultório fechou, mas o link continua recebendo pedidos" last>
-              <p>
-                O paciente lembra do dente à noite, abre o link no seu Instagram ou WhatsApp e pede um horário livre. O
-                horário fica reservado até você aprovar ou recusar.
-              </p>
-              <div className="rounded-xl bg-cera p-4">
-                <p className="text-sm">O link do seu consultório</p>
-                <p className="mt-1 font-semibold break-words">agenda-do-dente.vercel.app<wbr />/agendar/seu-consultorio</p>
-              </div>
-            </Moment>
-          </ol>
+        <section id="diferenciais" className={`${wrap} py-16 sm:py-24`}>
+          <h2 className={`${h2} max-w-3xl`}>Três coisas que uma agenda comum não faz por você</h2>
+
+          <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-14">
+            <Difference title="Nenhum paciente entra na agenda sem o seu sim">
+              O paciente escolhe entre os horários livres e o horário fica reservado. A consulta só vale quando você
+              aprova, e a mensagem de confirmação já vem escrita. Experimente: escolha um horário.
+            </Difference>
+            <div id="demonstracao"><BookingDemo /></div>
+          </div>
+
+          <div className="mt-20 grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-14">
+            <Difference title="Conclua o atendimento uma vez e três lugares ficam em dia" className="lg:order-2">
+              Marque o que foi feito e salve. A ficha do paciente ganha o registro, o odontograma muda e o plano de
+              tratamento avança para a próxima etapa. Ninguém digita a mesma coisa três vezes.
+            </Difference>
+            <div>
+              <Screen src={odontograma} sizes={half} alt="Odontograma com dentes tratados, a tratar e já restaurados" className="ml-auto max-w-[92%]" />
+              <Screen
+                src={concluir}
+                sizes="(min-width: 1152px) 300px, 55vw"
+                alt="Janela de concluir atendimento, com as etapas do plano feitas no dia"
+                className="relative -mt-3 max-w-[60%] sm:max-w-[48%] shadow-[0_18px_30px_-12px_rgba(18,49,46,0.45)]"
+              />
+            </div>
+          </div>
+
+          <div className="mt-16 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-14">
+            <Difference title="Feriado fecha a agenda sozinho, e abre só para quem for trabalhar">
+              Os feriados nacionais já vêm bloqueados e você acrescenta os da sua cidade. Se um dentista vai atender
+              naquele dia, desbloqueie só para ele. Os outros continuam de folga.
+            </Difference>
+            <Screen src={feriado} sizes={half} alt="Agenda de 7 de setembro: bloqueada para a Dra. Ana e desbloqueada para o Dr. Bruno, que tem duas consultas" />
+          </div>
+        </section>
+
+        <section id="rotina" className="bg-porcelana">
+          <div className={`${wrap} py-16 sm:py-24`}>
+            <h2 className={`${h2} max-w-2xl`}>Um dia de consultório com tudo no mesmo lugar</h2>
+            <ol className="mt-10 sm:mt-14">
+              <Moment time="08:00" title="O dentista abre a ficha e vê o que importa">
+                <p>
+                  Alergias em destaque, histórico, documentos emitidos e o plano em andamento. Os registros ficam por data e
+                  não mudam depois de salvos. A recepção não vê o prontuário.
+                </p>
+                <Screen src={prontuario} sizes={half} alt="Prontuário de uma paciente, com alergia em destaque, resumo, documentos e plano de tratamento" />
+              </Moment>
+              <Moment time="10:30" title="O orçamento vira um plano com etapas e valores">
+                <p>
+                  Monte o plano com a sua tabela de preços, dê desconto e imprima para o paciente assinar. Cada etapa tem um
+                  botão Agendar, e você vê o que já foi feito e o que falta.
+                </p>
+                <Screen src={plano} sizes="(min-width: 640px) 420px, 92vw" alt="Plano de tratamento com quatro etapas, valores, desconto e valor total" className="max-w-[26rem]" />
+              </Moment>
+              <Moment time="14:00" title="Receita e atestado saem prontos para imprimir">
+                <p>
+                  Os dados do paciente, do dentista e do consultório entram sozinhos. Imprima ou salve em PDF, e a cópia fica
+                  guardada na ficha.
+                </p>
+                <Screen src={receita} sizes={half} alt="Receita com o cabeçalho do consultório, os dados do paciente e o medicamento" />
+              </Moment>
+              <Moment time="17:00" title="Os lembretes de amanhã já estão escritos">
+                <p>
+                  A lista traz quem tem consulta no dia seguinte. A recepção clica em Enviar, o WhatsApp do consultório abre
+                  com a mensagem pronta e o sistema marca quem já recebeu.
+                </p>
+                <Screen src={lembretes} sizes={half} alt="Lista de lembretes do dia seguinte, com dois pacientes avisados e três para enviar" />
+              </Moment>
+              <Moment time="18:30" title="Você fecha o dia sabendo de onde veio o dinheiro" last>
+                <p>
+                  Cobranças, recebimentos e despesas ficam no financeiro. O gráfico mostra quanto entrou por procedimento, por
+                  dentista ou por forma de pagamento.
+                </p>
+                <Screen src={faturamento} sizes={half} alt="Gráfico do faturamento do mês dividido por procedimento" />
+              </Moment>
+            </ol>
+          </div>
         </section>
 
         <section id="preco" className="bg-jaleco text-white">
           <div className={`${wrap} grid gap-12 py-16 sm:py-24 lg:grid-cols-2 lg:gap-20`}>
             <div>
               <h2 className={h2}>Um plano só, para o consultório inteiro</h2>
-              <p className="mt-8 flex flex-wrap items-end gap-x-3 font-display">
-                <span className="text-7xl leading-none font-extrabold tracking-tight sm:text-8xl">R$ {OFFER.monthlyPrice}</span>
-                <span className="pb-1 text-2xl font-bold">por mês</span>
-              </p>
-              <p className="mt-6 max-w-md rounded-xl bg-white/10 p-4 text-lg leading-relaxed">
-                <strong>Ou R$ {OFFER.yearlyPrice} por ano.</strong> Você economiza R$ {YEARLY_SAVINGS} em relação a pagar
-                mês a mês.
+              <p className="mt-8 font-display">
+                <span className="block text-7xl leading-none font-extrabold tracking-tight sm:text-8xl">{MONTHLY}</span>
+                <span className="mt-3 block text-2xl font-bold">por mês, no plano anual</span>
               </p>
               <p className="mt-5 max-w-md text-lg leading-relaxed">
-                Coloque na conta quanto vale uma consulta perdida por esquecimento e compare.
+                Total de {YEARLY} por ano. O preço é por consultório: não aumenta quando você cadastra outro dentista ou
+                chama mais gente para a equipe.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <TryButton onDark />
@@ -131,12 +179,13 @@ export default function Home() {
               <p className="mt-4 text-sm">{OFFER.trialDays} dias para testar com tudo liberado, sem cartão de crédito.</p>
             </div>
             <dl className="space-y-5 leading-relaxed lg:pt-2">
-              <Included name="Agenda por dia e por semana">Uma coluna por dentista, e basta clicar num horário livre para marcar.</Included>
-              <Included name="Agendamento online">Link próprio do consultório, e cada pedido passa pela sua aprovação.</Included>
-              <Included name="Lembretes no WhatsApp">Mensagem pronta com o seu texto, enviada do número do consultório.</Included>
-              <Included name="Pacientes e histórico">Busca por nome ou telefone e todas as consultas na ficha.</Included>
-              <Included name="Prontuário">Anamnese, alergias em destaque e registros por data que não mudam depois de salvos.</Included>
+              <Included name="Agenda por dia e por semana">Horário próprio de cada dentista, salas e bloqueio de horário duplicado.</Included>
+              <Included name="Agendamento online">Link do consultório para o Instagram e o WhatsApp, com a sua aprovação.</Included>
+              <Included name="Lembretes no WhatsApp">Mensagem com o seu texto, enviada do número do consultório.</Included>
+              <Included name="Prontuário e odontograma">Anamnese, alergias, dentes permanentes e de leite, face por face.</Included>
+              <Included name="Plano de tratamento">Etapas, sessões, desconto e documento para o paciente aceitar.</Included>
               <Included name="Receitas e atestados">Receita comum e de antibiótico, atestado e declaração de comparecimento.</Included>
+              <Included name="Financeiro">Cobranças, recebimentos, despesas e gráfico do faturamento.</Included>
               <Included name="Equipe com permissões">Convide dentistas e recepção por link, cada um com seu acesso.</Included>
               <Included name="A cara do seu consultório">Seu logo e sua cor na agenda e na página do paciente.</Included>
               <Included name="Ferramentas para a LGPD">Registro de quem acessou cada ficha e exportação dos dados do paciente.</Included>
@@ -155,9 +204,12 @@ export default function Home() {
               Só os dentistas e o dono do consultório. A recepção cuida da agenda e do cadastro, sem acesso às informações
               clínicas.
             </Question>
-            <Question q="Tem odontograma, radiografias ou financeiro?">
-              Não. No prontuário, o dente ou a região é anotado em texto. Se você precisa de odontograma, de anexar
-              radiografias ou de controle de caixa, ele ainda não é a melhor escolha.
+            <Question q="Dá para anexar radiografias e fotos?">
+              Ainda não. O odontograma e os registros ficam no sistema, mas os arquivos de imagem continuam onde você guarda
+              hoje.
+            </Question>
+            <Question q="Pago a mais por dentista ou por secretária?">
+              Não. O valor de {MONTHLY} por mês é do consultório inteiro, com todas as funções desta página.
             </Question>
             <Question q="O lembrete é enviado sozinho?">
               Não. Alguém da equipe clica em Enviar para cada paciente e o WhatsApp abre com a mensagem pronta. A mensagem
@@ -168,8 +220,8 @@ export default function Home() {
               agendamento online quando quiser.
             </Question>
             <Question q="O que acontece quando o teste termina?">
-              Se quiser continuar, você escolhe pagar R$ {OFFER.monthlyPrice} por mês ou R$ {OFFER.yearlyPrice} por ano. Se não quiser, o acesso é pausado e
-              nada é cobrado, porque o teste não pede cartão.
+              Se quiser continuar, você assina o plano anual: {MONTHLY} por mês, total de {YEARLY} no ano. Se não quiser, o
+              acesso é pausado e nada é cobrado, porque o teste não pede cartão.
             </Question>
             <Question q="Os dados dos meus pacientes ficam separados dos outros consultórios?">
               Sim. Só entra quem você convidar para a sua equipe. O tratamento dos dados está descrito no{" "}
@@ -213,7 +265,7 @@ export default function Home() {
           <Link href="/contrato-de-dados" className={`inline-flex min-h-11 items-center hover:underline ${focus}`}>Contrato de dados</Link>
         </div>
       </footer>
-      <StickyCta label={TRY} price={`R$ ${OFFER.monthlyPrice} por mês`} />
+      <StickyCta label={TRY} price={`${MONTHLY} por mês, no plano anual`} />
     </div>
   );
 }
@@ -248,13 +300,22 @@ function WhatsAppLink({ children }: { children: ReactNode }) {
   );
 }
 
+function Difference({ title, children, className = "" }: { title: string; children: ReactNode; className?: string }) {
+  return (
+    <div className={className}>
+      <h3 className="font-display text-2xl leading-snug font-bold text-balance sm:text-[1.75rem]">{title}</h3>
+      <p className="mt-4 max-w-prose text-lg leading-relaxed">{children}</p>
+    </div>
+  );
+}
+
 /** Um horário do dia: a hora fica na régua, o texto e a tela ao lado. */
 function Moment({ time, title, children, last = false }: { time: string; title: string; children: [ReactNode, ReactNode]; last?: boolean }) {
   const [text, visual] = children;
   return (
     <li className="grid gap-x-10 border-t-2 border-tinta pt-4 sm:grid-cols-[8rem_minmax(0,1fr)]">
       <time className="font-display text-3xl font-bold text-brand tabular-nums">{time}</time>
-      <div className={`grid gap-6 pt-2 sm:pt-0 lg:grid-cols-2 lg:gap-12 ${last ? "" : "pb-12 sm:pb-16"}`}>
+      <div className={`grid gap-6 pt-2 sm:pt-0 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 ${last ? "" : "pb-12 sm:pb-16"}`}>
         <div>
           <h3 className="font-display text-2xl leading-snug font-bold text-balance">{title}</h3>
           <div className="mt-3 max-w-prose text-lg leading-relaxed">{text}</div>
@@ -262,77 +323,6 @@ function Moment({ time, title, children, last = false }: { time: string; title: 
         <div className="lg:pt-1">{visual}</div>
       </div>
     </li>
-  );
-}
-
-const DENTISTS = [
-  { name: "Dra. Ana", color: "#0f766e", rows: ["Marcos Lima", null, "Júlia Reis", "Paulo Nunes"] },
-  { name: "Dr. Bruno", color: "#7c3aed", rows: [null, "Rita Alves", "Caio Melo", null] },
-];
-
-function DayView() {
-  return (
-    <div role="img" aria-label="Exemplo da agenda do dia, com uma coluna para cada dentista" className="grid grid-cols-[3.25rem_1fr_1fr] rounded-xl border border-slate-300 text-sm">
-      <span />
-      {DENTISTS.map((d) => (
-        <span key={d.name} className="flex items-center gap-2 border-l border-slate-200 px-2 py-2 font-semibold">
-          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: d.color }} />
-          {d.name}
-        </span>
-      ))}
-      {["08:00", "08:30", "09:00", "09:30"].map((time, i) => (
-        <div key={time} className="contents">
-          <span className="border-t border-slate-200 px-2 py-2.5 text-slate-600 tabular-nums">{time}</span>
-          {DENTISTS.map((d) => (
-            <span key={d.name} className="min-w-0 border-t border-l border-slate-200 p-1">
-              {d.rows[i] ? (
-                <span className="block truncate rounded-md px-2 py-1.5 font-medium" style={{ background: `${d.color}1f` }}>
-                  {d.rows[i]}
-                </span>
-              ) : null}
-            </span>
-          ))}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function PatientRecord() {
-  return (
-    <div role="img" aria-label="Exemplo da ficha de um paciente, com alergia em destaque e o último registro do prontuário" className="rounded-xl border border-slate-300 p-4 text-sm">
-      <p className="font-display text-lg font-bold">Júlia Reis</p>
-      <p className="mt-2 rounded-md bg-cera px-3 py-2 font-semibold">Alergias: penicilina</p>
-      <p className="mt-4 font-semibold">Dente 36, restauração</p>
-      <p className="text-slate-600">Dra. Ana, 12/01/2027</p>
-      <div className="mt-4 flex flex-wrap gap-2 font-semibold">
-        <span className="rounded-lg border border-slate-400 px-3 py-1.5">Nova receita</span>
-        <span className="rounded-lg border border-slate-400 px-3 py-1.5">Novo atestado</span>
-      </div>
-    </div>
-  );
-}
-
-function Reminders() {
-  const rows = [
-    { time: "08:30", name: "Rita Alves", sent: true },
-    { time: "09:00", name: "Caio Melo", sent: false },
-    { time: "10:30", name: "Sônia Prado", sent: false },
-  ];
-  return (
-    <div role="img" aria-label="Exemplo da lista de lembretes, com um paciente já avisado e dois para enviar" className="rounded-xl border border-slate-300 text-sm">
-      {rows.map((r, i) => (
-        <div key={r.name} className={`flex min-h-14 items-center gap-3 px-4 ${i ? "border-t border-slate-200" : ""}`}>
-          <span className="font-semibold tabular-nums">{r.time}</span>
-          <span className="flex-1">{r.name}</span>
-          {r.sent ? (
-            <span className="text-slate-600">Lembrete enviado</span>
-          ) : (
-            <span className="rounded-lg bg-emerald-700 px-3 py-1.5 font-semibold text-white">Enviar</span>
-          )}
-        </div>
-      ))}
-    </div>
   );
 }
 
