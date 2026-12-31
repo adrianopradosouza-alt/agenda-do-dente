@@ -47,7 +47,16 @@ if [ -z "${URL_TESTE_NOVO:-}" ]; then
   [ "$(ref "$old")" != "$(ref "$new")" ] || fail "O projeto novo é o mesmo que o atual"
   [ "$(region "$new")" = "$REGION" ] || fail "O projeto novo não está em São Paulo ($REGION)"
 fi
-q "$new" "select 1" >/dev/null || fail "Não consegui entrar no banco novo. Confira SP_SUPABASE_DB_PASSWORD"
+if ! error=$(psql "$new" -XAtqc "select 1" 2>&1 >/dev/null); then
+  # A mensagem do banco cita o endereço: só o motivo vai para a tela.
+  case "$error" in
+    *assword*|*SASL*) fail "O banco novo recusou a senha. Confira SP_SUPABASE_DB_PASSWORD";;
+    *enant*|*"not found"*) fail "O endereço do banco novo não foi reconhecido. Copie de novo o Session pooler em SP_SUPABASE_DB_URL";;
+    *ircuit*|*"too many"*) fail "O Supabase bloqueou o acesso por alguns minutos, depois de muitas senhas erradas. Espere e rode de novo";;
+    *imeout*|*"timed out"*|*refused*|*translate*) fail "O banco novo não respondeu. Confira se o projeto está ativo";;
+    *) fail "Não consegui entrar no banco novo, por outro motivo";;
+  esac
+fi
 [ "$(q "$old" "show server_version_num" | cut -c1-2)" = "$(q "$new" "show server_version_num" | cut -c1-2)" ] \
   || fail "O banco novo tem outra versão do Postgres"
 
