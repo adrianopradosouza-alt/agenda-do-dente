@@ -85,7 +85,8 @@ Para quem vende o sistema, não para o administrador de um consultório.
    - **Redirect URLs:** adicione `http://localhost:3000/**` e a URL de produção com `/**`.
 4. Copie `.env.example` para `.env.local` e preencha com **Project URL** e **Publishable key** (Project Settings > API).
 
-> O e-mail embutido do Supabase tem limite baixo de envios por hora. Para produção, configure um SMTP próprio em Authentication > Emails.
+5. Em **Authentication > Emails**, configure um SMTP próprio e cole os modelos de `docs/emails-supabase.md`. O e-mail embutido do Supabase só entrega para a equipe do projeto (2 por hora).
+6. Só depois de testar o envio, ligue **Confirm email** em **Authentication > Sign In / Providers > Email**. Contas criadas antes já contam como confirmadas e continuam entrando.
 
 ## Rodar localmente
 
