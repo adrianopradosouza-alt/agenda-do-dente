@@ -3,6 +3,8 @@
 #   backup-r2.sh imagens          copia as imagens dos pacientes (bucket "exames" do Supabase), criptografadas
 #   backup-r2.sh restaurar        devolve ao Supabase as imagens que faltam lá
 #   backup-r2.sh banco <arquivo>  guarda o backup do banco, já criptografado, por 30 dias
+#   backup-r2.sh baixar <pasta>   baixa a última cópia do banco e a lista das imagens guardadas (só leitura)
+#   backup-r2.sh amostra <lista> <pasta>  baixa e descriptografa as imagens da lista (só leitura)
 #
 # Imagens:
 # Só vai o que mudou desde a última vez. O que sair do Supabase vai para "apagados/<data>" e some
@@ -34,6 +36,28 @@ if [ "${1:-}" = "banco" ]; then
   exit 0
 fi
 
+# Criptografa o conteúdo. Os nomes ficam legíveis: são só códigos, sem dados do paciente.
+export RCLONE_CONFIG_COFRE_TYPE=crypt RCLONE_CONFIG_COFRE_REMOTE="r2:$BUCKET"
+export RCLONE_CONFIG_COFRE_FILENAME_ENCRYPTION=off RCLONE_CONFIG_COFRE_DIRECTORY_NAME_ENCRYPTION=false
+RCLONE_CONFIG_COFRE_PASSWORD=$(printf %s "$BACKUP_PASSPHRASE" | "$RCLONE" obscure -)
+export RCLONE_CONFIG_COFRE_PASSWORD
+
+if [ "${1:-}" = "baixar" ]; then
+  names=$("$RCLONE" lsf --files-only "r2:$BUCKET/banco")
+  last=$(grep -E '^backup-[0-9]{4}-[0-9]{2}-[0-9]{2}\.tar\.gz\.gpg$' <<<"$names" | sort | tail -1 || true)
+  day=${last:7:10}
+  if [ -z "$last" ]; then echo "::error::Não há cópia do banco no R2"; exit 1; fi
+  if [[ "$day" < "$(date -u -d '2 days ago' +%Y-%m-%d)" ]]; then echo "::error::A última cópia do banco é de $day: o backup diário parou"; exit 1; fi
+  "$RCLONE" copyto "r2:$BUCKET/banco/$last" "$2/banco.gpg"
+  "$RCLONE" lsf -R --files-only --format ps --separator $'\t' cofre: | sed -n 's/^exames\///p' > "$2/imagens.tsv"
+  echo "Última cópia do banco: $day."
+  exit 0
+fi
+if [ "${1:-}" = "amostra" ]; then
+  "$RCLONE" copy cofre:exames "$3" --files-from "$2"
+  exit 0
+fi
+
 # O projeto e a região já estão no endereço do banco: postgres.<projeto>:<senha>@aws-0-<região>.pooler.supabase.com
 if [ -z "${SUPABASE_S3_ENDPOINT:-}" ]; then
   if [[ ! "$SUPABASE_DB_URL" =~ //postgres\.([a-z0-9]+): ]]; then
@@ -49,12 +73,6 @@ fi
 export RCLONE_CONFIG_ORIGEM_TYPE=s3 RCLONE_CONFIG_ORIGEM_PROVIDER=Other RCLONE_CONFIG_ORIGEM_FORCE_PATH_STYLE=true
 export RCLONE_CONFIG_ORIGEM_ENDPOINT="$SUPABASE_S3_ENDPOINT" RCLONE_CONFIG_ORIGEM_REGION="${SUPABASE_S3_REGION:-us-east-1}"
 export RCLONE_CONFIG_ORIGEM_ACCESS_KEY_ID="$SUPABASE_S3_KEY_ID" RCLONE_CONFIG_ORIGEM_SECRET_ACCESS_KEY="$SUPABASE_S3_SECRET"
-# Criptografa o conteúdo. Os nomes ficam legíveis: são só códigos, sem dados do paciente.
-export RCLONE_CONFIG_COFRE_TYPE=crypt RCLONE_CONFIG_COFRE_REMOTE="r2:$BUCKET"
-export RCLONE_CONFIG_COFRE_FILENAME_ENCRYPTION=off RCLONE_CONFIG_COFRE_DIRECTORY_NAME_ENCRYPTION=false
-RCLONE_CONFIG_COFRE_PASSWORD=$(printf %s "$BACKUP_PASSPHRASE" | "$RCLONE" obscure -)
-export RCLONE_CONFIG_COFRE_PASSWORD
-
 if [ "${1:-}" = "restaurar" ]; then
   # Devolve ao Supabase só o que falta lá. Não apaga nem troca nada.
   "$RCLONE" copy cofre:exames origem:exames --ignore-existing
