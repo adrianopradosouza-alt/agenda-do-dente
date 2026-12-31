@@ -22,10 +22,11 @@ if not re.fullmatch(r"postgres\.[a-z0-9]+", user):
     fail("o usuário deveria ser postgres.<projeto>, como no Session pooler")
 if port != "5432":
     fail("a porta deveria ser 5432. Copie o Session pooler, não o Transaction pooler")
-if password.startswith("[") and password.endswith("]"):
-    password = password[1:-1]
+password = re.sub(r"^[\[<{(]+|[\]>})]+$", "", password)
 if not password or password.upper() in ("YOUR-PASSWORD", "YOUR_PASSWORD", "SUASENHA"):
     fail("falta trocar [YOUR-PASSWORD] pela senha do banco")
 if not re.fullmatch(r"(?:[A-Za-z0-9._~-]|%[0-9A-Fa-f]{2})+", password):
     password = quote(password, safe="")
+if not re.fullmatch(r"[A-Za-z0-9]+", password):
+    print("::warning::SUPABASE_DB_URL: a senha não tem só letras e números. Se o acesso for recusado, comece por ela.", file=sys.stderr)
 print(f"postgresql://{user}:{password}@{host}:5432/postgres")
