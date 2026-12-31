@@ -91,6 +91,39 @@ export const listClinicPayments = (s: Supabase, clinic: string) =>
   read<AdminPayment>(s, "admin_payments", { p_clinic: clinic });
 export const listPayments = (s: Supabase, from: string, to: string) =>
   read<AdminPayment>(s, "admin_payments", { p_from: from, p_to: to });
+
+export type HotmartPurchase = {
+  transaction: string;
+  status: "approved" | "refunded";
+  buyer_email: string;
+  buyer_name: string | null;
+  amount_cents: number | null;
+  paid_on: string;
+  review: string | null;
+  used: boolean;
+  clinic_id: string | null;
+  clinic_name: string | null;
+};
+export type HotmartPanel = {
+  settings: {
+    product_id: string | null;
+    has_token: boolean;
+    last_event: string | null;
+    last_result: string | null;
+    last_product: string | null;
+    last_event_at: string | null;
+  } | null;
+  purchases: HotmartPurchase[];
+};
+
+/** Ligação com a Hotmart, ou null sem a migração 20261231000022. */
+export async function getHotmart(s: Supabase): Promise<HotmartPanel | null> {
+  const { data, error } = await s.rpc("admin_hotmart");
+  if (error?.code === "PGRST202") return null;
+  if (error) throw new Error(`admin_hotmart: ${error.message}`);
+  return data as HotmartPanel;
+}
+
 export async function getClinic(s: Supabase, clinic: string): Promise<AdminClinic | null> {
   return (await read<AdminClinic>(s, "admin_clinics", { p_clinic: clinic }))[0] ?? null;
 }

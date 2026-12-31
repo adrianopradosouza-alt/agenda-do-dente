@@ -15,8 +15,9 @@ navegador ──> Next.js na Vercel ──> Supabase (Auth, Postgres 17, Storage
   esta versão mudou em relação ao que se encontra em tutoriais.
 - **Supabase** guarda tudo. Não há outro servidor nem fila. O app usa só a chave pública e a sessão da pessoa, nunca a
   chave de serviço. Quem decide o que cada um pode ler e gravar é o banco.
-- **Sem cobrança automática e sem envio automático de WhatsApp.** O pagamento é registrado em `/admin`, e os botões abrem
-  o WhatsApp com o texto pronto.
+- **Sem envio automático de WhatsApp:** os botões abrem o WhatsApp com o texto pronto.
+- **Pagamento da assinatura:** registrado à mão em `/admin` ou pelo aviso da Hotmart em `/api/hotmart`, que chama
+  `hotmart_notify()`. Essa função é pública, mas só age com o hottok da conta. Veja [hotmart.md](hotmart.md).
 
 Variáveis de ambiente: só `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`.env.example`).
 
@@ -64,7 +65,7 @@ Variáveis de ambiente: só `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_P
 | Prontuário | `clinical_anamneses`, `clinical_entries`, `clinical_documents`, `clinical_images` |
 | Plano de tratamento | `clinic_procedures`, `treatment_plans`, `treatment_plan_items`, `treatment_plan_versions`, `treatment_plan_sessions` |
 | Financeiro | `charges`, `charge_installments`, `charge_payments`, `charge_changes`, `expenses` |
-| Plataforma | `platform_admins`, `platform_payments`, `platform_clinic_notes`, `audit_log` |
+| Plataforma | `platform_admins`, `platform_payments`, `platform_clinic_notes`, `platform_hotmart`, `hotmart_purchases`, `audit_log` |
 
 Arquivos: bucket `logos` e bucket privado `exames`. A abertura de um exame passa por
 `src/app/app/pacientes/[id]/imagens/[imagem]/route.ts`, que confere a permissão.

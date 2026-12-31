@@ -49,6 +49,10 @@ export default function PrivacidadePage() {
           Pagamentos dos pacientes, quando o consultório usa a área financeira: valores combinados, parcelas,
           recebimentos e formas de pagamento. Não guardamos número de cartão nem dados bancários.
         </li>
+        <li>
+          Assinatura do consultório: valor, data e forma de pagamento. Na compra pela Hotmart, recebemos dela também o nome,
+          o e-mail e o código da compra, para liberar o acesso. Não recebemos o número do cartão.
+        </li>
         <li>Aceite dos termos, desta política e do contrato de dados: quem aceitou, qual versão e quando.</li>
         <li>Registro de atividades: quem acessou, criou, alterou, exportou ou excluiu dados, e quando.</li>
         <li>Registro de acesso: data, hora e endereço IP de cada entrada no sistema, por 6 meses (Marco Civil da Internet, art. 15).</li>
@@ -79,6 +83,10 @@ export default function PrivacidadePage() {
           </li>
         ))}
       </ul>
+      <p>
+        Quem assina pela Hotmart faz a compra no site dela, que trata os dados do pagamento como controladora, segundo a
+        política de privacidade dela. Nenhum dado de paciente é enviado à Hotmart.
+      </p>
       <p>
         Alguns ficam fora do Brasil. Nesses casos, a transferência internacional se apoia em cláusulas
         contratuais de proteção de dados oferecidas por esses fornecedores (art. 33 da LGPD). Fora isso, só

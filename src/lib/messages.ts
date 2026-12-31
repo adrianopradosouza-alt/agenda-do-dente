@@ -17,6 +17,14 @@ const MESSAGES: Record<string, string> = {
   mfa_totp_enroll_not_enabled: "A verificação por aplicativo está desligada no Supabase, em Authentication > Multi-Factor.",
   over_request_rate_limit: "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.",
   codigo_invalido: "Digite os 6 números que aparecem no aplicativo.",
+  hotmart_produto_invalido: "O ID do produto tem só números. Confira na Hotmart.",
+  hotmart_sem_hottok: "Preencha o hottok da sua conta da Hotmart.",
+  hotmart_hottok_invalido: "Este hottok parece incompleto. Copie de novo na Hotmart.",
+  compra_nao_encontrada:
+    "Não achamos um pagamento confirmado com esse e-mail e código. Confira os dois. No boleto, a confirmação pode levar até 3 dias úteis.",
+  compra_reembolsada: "Esta compra foi devolvida, então não libera o acesso.",
+  compra_ja_usada: "Esta compra já foi usada em outro consultório.",
+  compra_em_conferencia: "Recebemos o seu pagamento e estamos conferindo. Se precisar, escreva para a gente.",
   link_invalido: "Link inválido ou expirado. Tente novamente.",
   link_confirmacao:
     "Este link expirou ou já foi usado. Se você já confirmou, é só entrar. Se não, peça um novo link abaixo.",

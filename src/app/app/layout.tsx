@@ -89,7 +89,17 @@ async function Menu() {
         <MobileBarTitle>{clinic}</MobileBarTitle>
       </header>
       {warning ? (
-        <div className="bg-amber-50 px-6 py-2 text-center text-sm text-amber-900 print:hidden">{warning}</div>
+        <div className="bg-amber-50 px-6 py-2 text-center text-sm text-amber-900 print:hidden">
+          {warning}
+          {isManager(active.role) ? (
+            <>
+              {" "}
+              <Link href="/assinatura" className="font-semibold underline">
+                Ver assinatura
+              </Link>
+            </>
+          ) : null}
+        </div>
       ) : null}
     </>
   );

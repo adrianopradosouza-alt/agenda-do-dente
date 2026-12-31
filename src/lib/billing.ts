@@ -1,4 +1,4 @@
-/** Regras de acesso por plano. Cobrança é manual: você registra o pagamento em /admin. */
+/** Regras de acesso por plano. O pagamento entra em /admin, à mão ou pelo aviso da Hotmart. */
 
 export type PlanStatus = "trial" | "active" | "blocked";
 

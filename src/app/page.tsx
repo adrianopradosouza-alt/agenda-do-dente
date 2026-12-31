@@ -218,6 +218,13 @@ export default function Home() {
                 <TryButton onDark />
                 <WhatsAppLink>Falar no WhatsApp</WhatsAppLink>
               </div>
+              {OFFER.yearlyCheckout ? (
+                <p className="mt-4">
+                  <a href={OFFER.yearlyCheckout} className="font-semibold underline underline-offset-4">
+                    Já decidi: assinar o plano anual pela Hotmart
+                  </a>
+                </p>
+              ) : null}
               <p className="mt-4 text-sm">{OFFER.trialDays} dias para testar com tudo liberado, sem cartão de crédito.</p>
             </div>
             <dl className="space-y-5 leading-relaxed lg:pt-2">

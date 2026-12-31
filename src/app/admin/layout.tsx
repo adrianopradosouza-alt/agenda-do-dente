@@ -10,6 +10,7 @@ const ITEMS: NavItem[] = [
   { href: "/admin", label: "Visão geral", icon: "visao" },
   { href: "/admin/consultorios", label: "Consultórios", icon: "consultorios" },
   { href: "/admin/pagamentos", label: "Pagamentos", icon: "pagamentos" },
+  { href: "/admin/hotmart", label: "Hotmart", icon: "financeiro" },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
