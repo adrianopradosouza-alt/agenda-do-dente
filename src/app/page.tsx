@@ -181,10 +181,10 @@ export default function Home() {
               </Moment>
               <Moment time="17:00" title="Os lembretes de amanhã já estão escritos">
                 <p>
-                  A lista traz quem tem consulta no dia seguinte. A recepção clica em Enviar, o WhatsApp do consultório abre
-                  com a mensagem pronta e o sistema marca quem já recebeu.
+                  A lista traz quem tem consulta no dia seguinte. Com um clique, o WhatsApp do consultório abre com a
+                  mensagem pronta para a recepção conferir e enviar. Os lembretes que você já abriu ficam marcados na lista.
                 </p>
-                <Screen src={lembretes} sizes={half} alt="Lista de lembretes do dia seguinte, com dois pacientes avisados e três para enviar" />
+                <Screen src={lembretes} sizes={half} alt="Lista de lembretes do dia seguinte, com cinco consultas e a situação de cada lembrete" />
               </Moment>
               <Moment time="18:30" title="Você fecha o dia sabendo de onde veio o dinheiro" last>
                 <p>
@@ -250,7 +250,7 @@ export default function Home() {
               Não. O valor de {PRICE} por ano é do consultório inteiro, com todas as funções desta página.
             </Question>
             <Question q="O lembrete é enviado sozinho?">
-              Não. Alguém da equipe clica em Enviar para cada paciente e o WhatsApp abre com a mensagem pronta. A mensagem
+              Não. Alguém da equipe abre a mensagem de cada paciente, já escrita, e toca em enviar no WhatsApp. A mensagem
               sai do número do seu consultório e não há cobrança por envio.
             </Question>
             <Question q="O paciente pode marcar sem eu saber?">
@@ -281,8 +281,8 @@ export default function Home() {
               </div>
             </div>
             <ol className="list-decimal space-y-4 pl-6 text-lg leading-relaxed marker:font-display marker:font-bold">
-              <li>Crie a conta com e-mail e senha e dê o nome do consultório.</li>
-              <li>Cadastre os dentistas e o horário de atendimento de cada um.</li>
+              <li>Crie a conta com e-mail e senha e confirme pelo link que enviamos para o seu e-mail.</li>
+              <li>Dê o nome do consultório e cadastre os dentistas, cada um com seu horário.</li>
               <li>Marque as próximas consultas e mande o link para os pacientes.</li>
             </ol>
           </div>
