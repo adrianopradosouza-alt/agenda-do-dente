@@ -62,7 +62,7 @@ async function Overview() {
       <Card className="p-0!">
         <div className="border-b border-slate-100 px-4 py-4 sm:px-6">
           <h2 className="font-semibold">Precisam de atenção</h2>
-          <p className="text-sm text-slate-600">Teste ou mensalidade perto do fim, ou encerrados há até 30 dias.</p>
+          <p className="text-sm text-slate-600">Teste ou assinatura perto do fim, ou encerrados há até 30 dias.</p>
         </div>
         {attention.length ? (
           <ul className="divide-y divide-slate-100">

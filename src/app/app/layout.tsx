@@ -16,11 +16,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <Suspense fallback={<MenuFallback />}>
         <Menu />
       </Suspense>
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-8 print:max-w-none print:p-0">
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-8 print:max-w-none print:p-0">
         <ConfirmProvider>
           <Suspense fallback={<Skeleton className="h-64" />}>{children}</Suspense>
         </ConfirmProvider>
-      </div>
+      </main>
     </div>
   );
 }

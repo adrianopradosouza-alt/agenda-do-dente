@@ -22,6 +22,7 @@ Agenda de pacientes para pequenos consultórios odontológicos. Vários consult�
 - Salas (opcional): dono e administrador criam e nomeiam em Configurações. Ao marcar, editar ou aprovar um pedido online, dá para escolher uma sala livre no horário. O banco impede duas consultas na mesma sala ao mesmo tempo. Sala com consultas não é excluída, só desativada. Sem a migração `20261229000013`, o sistema funciona sem salas.
 - Toda alteração feita no sistema abre uma janela de confirmação antes de gravar (`src/components/confirm.tsx`). Formulários novos da área logada devem usar `ConfirmForm` ou `ActionForm`.
 - Botão que abre o WhatsApp com a mensagem de lembrete pronta.
+- Pedido online aprovado: usa o cadastro existente só quando o celular e o primeiro nome são iguais. Senão, cria um cadastro novo, porque famílias dividem o mesmo número (migração `20261231000018`).
 
 ## Prontuário, receitas e atestados
 

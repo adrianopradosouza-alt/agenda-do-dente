@@ -1,8 +1,7 @@
 /** Oferta da página de vendas. Mude aqui e a página inteira acompanha. */
 export const OFFER = {
-  /** Preços por consultório, em reais. */
-  monthlyPrice: 47,
-  yearlyPrice: 470,
+  /** Plano único, por consultório: valor total de um ano, em reais. */
+  yearlyPrice: 49.9,
   /** Igual ao padrão de `trial_ends_on` no banco (migração 0004). */
   trialDays: 14,
   /**
@@ -12,5 +11,7 @@ export const OFFER = {
   whatsapp: null as string | null,
 };
 
-/** Quanto o plano anual economiza em relação a 12 mensalidades. */
-export const YEARLY_SAVINGS = OFFER.monthlyPrice * 12 - OFFER.yearlyPrice;
+/** Preço por extenso: "R$ 49,90", com espaço que não quebra de linha. */
+export function reais(value: number): string {
+  return `R$\u00a0${value.toFixed(2).replace(".", ",")}`;
+}
