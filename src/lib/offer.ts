@@ -2,7 +2,7 @@
 export const OFFER = {
   /** Preços por consultório, em reais: um mês, ou o ano inteiro. */
   monthlyPrice: 59.9,
-  yearlyPrice: 598.8,
+  yearlyPrice: 597,
   /** Igual ao padrão de `trial_ends_on` no banco (migração 0004). */
   trialDays: 14,
   /**
