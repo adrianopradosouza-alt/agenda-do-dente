@@ -63,6 +63,7 @@ const MESSAGES: Record<string, string> = {
   dentes_invalidos: "Confira os dentes. Use a numeração de sempre, como 36, 37.",
   imagem_vazia: "Escolha de 1 a 10 imagens.",
   imagem_nao_enviada: "O arquivo não chegou inteiro. Tente enviar de novo.",
+  espaco_cheio: "Este envio passa do espaço de imagens do consultório. Nada foi salvo. Envie menos arquivos ou versões menores.",
   imagem_ja_retirada: "Esta imagem já foi retirada da galeria.",
   data_futura: "A data do registro não pode ser no futuro.",
   alergias_obrigatorio: "Preencha o campo de alergias. Se o paciente não tem, escreva “nega alergias”.",

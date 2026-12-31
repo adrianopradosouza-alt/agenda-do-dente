@@ -1,5 +1,5 @@
 import { fetchAll } from "@/lib/export";
-import { EXAMS_BUCKET, type GalleryImage, type ImageRow } from "@/lib/images";
+import { EXAMS_BUCKET, type GalleryImage, type ImageRow, type StorageUsage } from "@/lib/images";
 import type { requireClinic } from "@/lib/session";
 
 type Supabase = Awaited<ReturnType<typeof requireClinic>>["supabase"];
@@ -26,6 +26,12 @@ export async function getImages(supabase: Supabase, patientId: string): Promise<
     if (MISSING_TABLE.includes((error as { code?: string })?.code ?? "")) return null;
     throw error;
   }
+}
+
+/** Espaço já ocupado pelo consultório, ou null se o SQL dos limites ainda não foi rodado. */
+export async function getStorageUsage(supabase: Supabase, clinicId: string): Promise<StorageUsage | null> {
+  const { data } = await supabase.rpc("exam_storage_usage", { p_clinic: clinicId }).maybeSingle<StorageUsage>();
+  return data;
 }
 
 /** Prepara as imagens para a galeria. "own" são os cadastros de dentista de quem está logado. */
