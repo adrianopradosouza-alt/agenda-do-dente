@@ -3,7 +3,10 @@ import { LEGAL, LegalPage } from "@/components/legal";
 import { GRACE_DAYS } from "@/lib/billing";
 import { OFFER, reais } from "@/lib/offer";
 
-export const metadata = { title: "Termos de uso · Agenda do Dente" };
+export const metadata = {
+  title: "Termos de uso · Agenda do Dente",
+  alternates: { canonical: "/termos" },
+};
 
 export default function TermosPage() {
   return (

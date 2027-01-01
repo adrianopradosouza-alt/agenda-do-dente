@@ -1,5 +1,8 @@
 import { headers } from "next/headers";
 
+/** Endereço oficial do site. */
+export const SITE_URL = "https://agendadodente.com.br";
+
 /** Endereço do site (ex.: https://agenda-do-dente.vercel.app), a partir da requisição. */
 export async function siteOrigin(): Promise<string> {
   const h = await headers();
