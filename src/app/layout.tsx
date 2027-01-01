@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import { SITE_URL } from "@/lib/url";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://agenda-do-dente.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: "Agenda do Dente",
   description: "Agenda de pacientes para consultórios odontológicos.",
 };

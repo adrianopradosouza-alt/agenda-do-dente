@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { LEGAL, LegalPage, SUBPROCESSORS } from "@/components/legal";
 
-export const metadata = { title: "Contrato de tratamento de dados · Agenda do Dente" };
+export const metadata = {
+  title: "Contrato de tratamento de dados · Agenda do Dente",
+  alternates: { canonical: "/contrato-de-dados" },
+};
 
 export default function ContratoDadosPage() {
   return (

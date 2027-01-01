@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { LEGAL, LegalPage, SUBPROCESSORS } from "@/components/legal";
 
-export const metadata = { title: "Política de privacidade · Agenda do Dente" };
+export const metadata = {
+  title: "Política de privacidade · Agenda do Dente",
+  alternates: { canonical: "/privacidade" },
+};
 
 export default function PrivacidadePage() {
   return (
