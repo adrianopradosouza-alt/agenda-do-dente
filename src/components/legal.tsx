@@ -7,9 +7,9 @@ export const LEGAL = {
   documento: "CNPJ 52.968.433/0001-39",
   email: "adriano.prado.souza@gmail.com",
   cidade: "Curitiba/PR",
-  atualizado: "2 de janeiro de 2027",
+  atualizado: "3 de janeiro de 2027",
   /** Mude junto com a data acima quando o texto mudar: todos recebem um aviso no sistema e aceitam de novo. */
-  versao: "2027-01-02",
+  versao: "2027-01-03",
 };
 
 /** Empresas que tratam dados em nome do Agenda do Dente (suboperadores). */
