@@ -20,15 +20,14 @@ import receita from "@/components/landing/telas/receita.webp";
 import { LEGAL } from "@/components/legal";
 import { Logo } from "@/components/ui";
 import { whatsappLink } from "@/lib/agenda";
-import { OFFER, YEARLY_SAVINGS, installmentsText, reais } from "@/lib/offer";
+import { OFFER, installmentsText, reais } from "@/lib/offer";
 
 const gabarito = Gabarito({ variable: "--font-gabarito", subsets: ["latin"] });
 
-const PRICE = reais(OFFER.monthlyPrice);
 const YEARLY = reais(OFFER.yearlyPrice);
 
 const title = "Agenda do Dente: agenda, prontuário e financeiro para consultório odontológico";
-const description = `O paciente marca pelo celular e você só aprova. Agenda, prontuário, odontograma, plano de tratamento e financeiro por ${PRICE} por mês. Teste ${OFFER.trialDays} dias grátis.`;
+const description = `O paciente marca pelo celular e você só aprova. Agenda, prontuário, odontograma, plano de tratamento e financeiro por ${YEARLY} por ano, à vista. Teste ${OFFER.trialDays} dias grátis.`;
 
 export const metadata: Metadata = {
   title,
@@ -77,7 +76,7 @@ export default function Home() {
                   <BuyButton />
                   <WhatsAppLink>Tirar dúvida no WhatsApp</WhatsAppLink>
                 </div>
-                <p className="mt-3 text-sm">O teste não pede cartão. Depois, {PRICE} por mês ou {YEARLY} por ano à vista.</p>
+                <p className="mt-3 text-sm">O teste não pede cartão. Depois, {YEARLY} por ano à vista ou {installmentsText()}.</p>
               </div>
             </div>
             <div className="mx-auto mt-10 max-w-5xl sm:mt-12">
@@ -205,12 +204,11 @@ export default function Home() {
             <div>
               <h2 className={h2}>Tudo incluído, para o consultório inteiro</h2>
               <p className="mt-8 font-display">
-                <span className="block text-7xl leading-none font-extrabold tracking-tight sm:text-8xl">{PRICE}</span>
-                <span className="mt-3 block text-2xl font-bold">por mês</span>
+                <span className="block text-7xl leading-none font-extrabold tracking-tight sm:text-8xl">{YEARLY}</span>
+                <span className="mt-3 block text-2xl font-bold">por ano, à vista</span>
               </p>
               <p className="mt-6 max-w-md rounded-xl bg-white/10 p-4 text-lg leading-relaxed">
-                <strong>Ou {YEARLY} por ano, à vista.</strong> Pagando de uma vez, você economiza {reais(YEARLY_SAVINGS)} em relação a
-                12 meses. Se preferir parcelar, {installmentsText()}.
+                <strong>Ou {installmentsText()}.</strong> O pagamento é feito na Hotmart.
               </p>
               <p className="mt-5 max-w-md text-lg leading-relaxed">
                 O preço é por consultório: não aumenta quando você cadastra outro dentista ou
@@ -281,7 +279,7 @@ export default function Home() {
               </Question>
             ) : null}
             <Question q="O que acontece quando o teste termina?">
-              Se quiser continuar, você escolhe pagar {PRICE} por mês ou {YEARLY} por ano à vista. Se não quiser, o
+              Se quiser continuar, você assina o plano anual na Hotmart: {YEARLY} à vista ou {installmentsText()}. Se não quiser, o
               acesso é pausado e nada é cobrado, porque o teste não pede cartão.
             </Question>
             <Question q="Os dados dos meus pacientes ficam separados dos outros consultórios?">
@@ -327,7 +325,7 @@ export default function Home() {
           <Link href="/contrato-de-dados" className={`inline-flex min-h-11 items-center hover:underline ${focus}`}>Contrato de dados</Link>
         </div>
       </footer>
-      <StickyCta label={TRY} price={`${PRICE} por mês`} buyLabel={BUY} buyHref={OFFER.yearlyCheckout} />
+      <StickyCta label={TRY} price={`${YEARLY} por ano`} buyLabel={BUY} buyHref={OFFER.yearlyCheckout} />
     </div>
   );
 }

@@ -53,9 +53,10 @@ export default function TermosPage() {
       </p>
       <h2>6. Teste, preço e pagamento</h2>
       <p>
-        O teste é gratuito por {OFFER.trialDays} dias e não pede cartão. Depois, o uso custa {reais(OFFER.monthlyPrice)} por mês
-        ou {reais(OFFER.yearlyPrice)} por ano, por consultório. Pagando direto a nós, não há cobrança automática. O plano anual também é vendido pela
-        Hotmart, que processa o pagamento: o acesso é liberado depois que ela confirma o pagamento, e a assinatura se renova a
+        O teste é gratuito por {OFFER.trialDays} dias e não pede cartão. Depois, o uso custa {reais(OFFER.yearlyPrice)} por
+        ano à vista, por consultório. Parcelado no cartão, o total inclui os juros mostrados na página de pagamento. O plano
+        anual é vendido pela Hotmart, que processa o pagamento: o acesso é liberado depois que ela confirma o pagamento, e a
+        assinatura se renova a
         cada ano, pelo valor mostrado na compra, até você cancelar na Hotmart. Compra devolvida, dentro da garantia informada
         na Hotmart ou por contestação no cartão, encerra o acesso pago. Se o pagamento atrasar mais de{" "}
         {GRACE_DAYS} dias, o acesso é suspenso até ser regularizado, e o dono ou administrador continua podendo baixar os dados.

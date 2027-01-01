@@ -1,7 +1,8 @@
 /** Oferta da página de vendas. Mude aqui e a página inteira acompanha. */
 export const OFFER = {
-  /** Preços por consultório, em reais: um mês, ou o ano inteiro. */
+  /** Mensalidade: não é mais oferecida. Só preenche o registro manual de pagamento em /admin. */
   monthlyPrice: 59.9,
+  /** Plano anual por consultório, em reais, à vista. O mesmo preço da Hotmart. */
   yearlyPrice: 597,
   /** Parcelamento do plano anual na Hotmart, com juros. Copie da página de pagamento e confira se o preço mudar. */
   installments: { count: 12, value: 61.74 },
@@ -27,16 +28,13 @@ export function yearlyCheckout(email?: string): string | null {
   return url.toString();
 }
 
-/** Quanto o plano anual economiza em relação a 12 mensalidades. */
-export const YEARLY_SAVINGS = OFFER.monthlyPrice * 12 - OFFER.yearlyPrice;
-
 /** "até 12 x de R$ 61,74 no cartão (total de R$ 740,88)" */
 export function installmentsText(): string {
   const { count, value } = OFFER.installments;
   return `até ${count} x de ${reais(value)} no cartão (total de ${reais(count * value)})`;
 }
 
-/** Preço por extenso: "R$ 59,90", com espaço que não quebra de linha. */
+/** Preço por extenso: "R$ 597,00", com espaço que não quebra de linha. */
 export function reais(value: number): string {
   return `R$\u00a0${value.toFixed(2).replace(".", ",")}`;
 }
