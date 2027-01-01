@@ -4,7 +4,7 @@ export const OFFER = {
   monthlyPrice: 59.9,
   yearlyPrice: 597,
   /** Parcelamento do plano anual na Hotmart, com juros. Copie da página de pagamento e confira se o preço mudar. */
-  installments: { count: 10, value: 71.75 },
+  installments: { count: 12, value: 61.74 },
   /** Igual ao padrão de `trial_ends_on` no banco (migração 0004). */
   trialDays: 14,
   /**
@@ -30,7 +30,7 @@ export function yearlyCheckout(email?: string): string | null {
 /** Quanto o plano anual economiza em relação a 12 mensalidades. */
 export const YEARLY_SAVINGS = OFFER.monthlyPrice * 12 - OFFER.yearlyPrice;
 
-/** "até 10 x de R$ 71,75 no cartão (total de R$ 717,50)" */
+/** "até 12 x de R$ 61,74 no cartão (total de R$ 740,88)" */
 export function installmentsText(): string {
   const { count, value } = OFFER.installments;
   return `até ${count} x de ${reais(value)} no cartão (total de ${reais(count * value)})`;
