@@ -96,7 +96,7 @@ Para quem vende o sistema, não para o administrador de um consultório.
 2. Em **SQL Editor**, rode todos os arquivos de `supabase/migrations/`, na ordem dos números. Em atualizações, rode o SQL novo **antes** de publicar o código.
 3. Em **Authentication > URL Configuration**:
    - **Site URL:** a URL do app (em desenvolvimento, `http://localhost:3000`).
-   - **Redirect URLs:** adicione `http://localhost:3000/**` e a URL de produção com `/**`.
+   - **Redirect URLs:** adicione `http://localhost:3000/**`, `https://agendadodente.com.br/**` e `https://agenda-do-dente.vercel.app/**` (endereço antigo, ainda no ar).
 4. Copie `.env.example` para `.env.local` e preencha com **Project URL** e **Publishable key** (Project Settings > API).
 
 5. Em **Authentication > Emails**, configure um SMTP próprio e cole os modelos de `docs/emails-supabase.md`. O e-mail embutido do Supabase só entrega para a equipe do projeto (2 por hora).

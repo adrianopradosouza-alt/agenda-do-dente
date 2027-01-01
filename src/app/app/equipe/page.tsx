@@ -1,10 +1,10 @@
-import { headers } from "next/headers";
 import { Suspense } from "react";
 import { ConfirmForm } from "@/components/confirm";
 import { Alert, Button, Card, Field, Select, Skeleton } from "@/components/ui";
 import { messageFor } from "@/lib/messages";
 import { ASSIGNABLE_ROLES, ROLE_LABELS, isManager, type MemberRole } from "@/lib/roles";
 import { requireClinic } from "@/lib/session";
+import { siteOrigin } from "@/lib/url";
 import { changeRole, inviteMember, removeMember, revokeInvite } from "./actions";
 
 export default function EquipePage({ searchParams }: PageProps<"/app/equipe">) {
@@ -98,10 +98,7 @@ async function Team({ searchParams }: { searchParams: PageProps<"/app/equipe">["
 
 async function Invites({ clinicId }: { clinicId: string }) {
   const { supabase } = await requireClinic();
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  const base = `${proto}://${host}`;
+  const base = await siteOrigin();
 
   const { data: invites } = await supabase
     .from("clinic_invites")
