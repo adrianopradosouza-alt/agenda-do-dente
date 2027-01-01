@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Alert, Button, Card, Field, Skeleton } from "@/components/ui";
+import { OFFER } from "@/lib/offer";
 import { messageFor } from "@/lib/messages";
 import { safeNext } from "@/lib/redirect";
 import { signUp } from "../actions";
@@ -25,8 +26,17 @@ async function SignUpForm({ searchParams }: { searchParams: PageProps<"/cadastro
   const next = safeNext(typeof sp.next === "string" ? sp.next : null, "/onboarding");
   const email = typeof sp.email === "string" ? sp.email : "";
 
+  // Quem foi convidado ou já comprou não está começando um teste.
+  const trial = !next.startsWith("/convite/") && sp.compra !== "1";
+
   return (
     <form action={signUp} className="space-y-4">
+      {trial ? (
+        <p className="rounded-lg bg-brand-soft p-3 text-sm leading-relaxed">
+          <strong>{OFFER.trialDays} dias grátis, tudo liberado, sem cartão.</strong> Depois do teste, nada é cobrado
+          automaticamente.
+        </p>
+      ) : null}
       {erro ? <Alert>{erro}</Alert> : null}
       <input type="hidden" name="next" value={next} />
       <Field label="E-mail" name="email" type="email" autoComplete="email" defaultValue={email} required />

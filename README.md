@@ -76,7 +76,7 @@ Para quem vende o sistema, não para o administrador de um consultório.
 
 ## Segurança e LGPD
 
-- **Aceite dos termos:** `legal_acceptances` guarda quem aceitou, a versão e a data. Mudou o texto ou a lista de fornecedores? Troque `atualizado` e `versao` em `src/components/legal.tsx`: todos recebem um aviso no sistema até aceitar de novo.
+- **Aceite dos termos:** `legal_acceptances` guarda quem aceitou, a versão e a data. Mudou o texto ou a lista de fornecedores? Em `src/components/legal.tsx`, ponha em `atualizado` a data real da mudança e em `versao` um código ainda não usado: todos recebem um aviso no sistema até aceitar de novo.
 - **Baixar imagens:** ZIP em partes de até 150 MB, por paciente (na ficha) ou do consultório (Configurações). Com a conta suspensa, dono e administrador ainda baixam os dados e, se virem o prontuário, as imagens.
 - **Encerramento:** apaga na hora os dados e os arquivos. Se sobrar algum arquivo, só quem encerrou consegue vê-lo e apagá-lo.
 - **Papéis:** ninguém muda o próprio papel, e o administrador não liga o próprio login a um dentista: quem libera o prontuário é o dono(a).
