@@ -7,8 +7,13 @@ export const LEGAL = {
   documento: "CNPJ 52.968.433/0001-39",
   email: "adriano.prado.souza@gmail.com",
   cidade: "Curitiba/PR",
-  atualizado: "3 de janeiro de 2027",
-  /** Mude junto com a data acima quando o texto mudar: todos recebem um aviso no sistema e aceitam de novo. */
+  responsavel: "Adriano Prado",
+  /** Dia em que o texto mudou de verdade, no horário de Brasília. Nunca uma data futura. */
+  atualizado: "31 de dezembro de 2026",
+  /**
+   * Código do aceite, que não aparece nas páginas. Troque por um valor nunca usado só quando o texto mudar: todos
+   * recebem um aviso no sistema e aceitam de novo. Corrigir só a data acima não muda a versão.
+   */
   versao: "2027-01-03",
 };
 

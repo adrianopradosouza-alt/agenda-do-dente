@@ -6,6 +6,8 @@ export const OFFER = {
   yearlyPrice: 597,
   /** Parcelamento do plano anual na Hotmart, com juros. Copie da página de pagamento e confira se o preço mudar. */
   installments: { count: 12, value: 61.74 },
+  /** Garantia do produto na Hotmart, em dias. Confira em Produto > Garantia se mudar. */
+  guaranteeDays: 7,
   /** Igual ao padrão de `trial_ends_on` no banco (migração 0004). */
   trialDays: 14,
   /**
@@ -32,6 +34,16 @@ export function yearlyCheckout(email?: string): string | null {
 export function installmentsText(): string {
   const { count, value } = OFFER.installments;
   return `até ${count} x de ${reais(value)} no cartão (total de ${reais(count * value)})`;
+}
+
+/** "7 dias de garantia pela Hotmart · Pix, boleto ou cartão em até 12x" */
+export function paymentText(): string {
+  return `${OFFER.guaranteeDays} dias de garantia pela Hotmart · Pix, boleto ou cartão em até\u00a0${OFFER.installments.count}x`;
+}
+
+/** O preço anual à vista dividido por 12. É só uma equivalência: não existe plano mensal. */
+export function monthlyEquivalent(): string {
+  return reais(OFFER.yearlyPrice / 12);
 }
 
 /** Preço por extenso: "R$ 597,00", com espaço que não quebra de linha. */

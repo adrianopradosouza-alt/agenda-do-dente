@@ -24,7 +24,7 @@ export default function CompreiPage() {
           Cartão e Pix são confirmados em minutos. Boleto pode levar até 3 dias úteis; enquanto isso, você já usa o período
           de teste.
         </p>
-        <ButtonLink href="/cadastro" className="w-full">
+        <ButtonLink href="/cadastro?compra=1" className="w-full">
           Criar minha conta
         </ButtonLink>
         <ButtonLink href="/entrar?next=/assinatura" variant="secondary" className="w-full">
