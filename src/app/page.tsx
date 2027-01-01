@@ -39,6 +39,7 @@ export const metadata: Metadata = {
 };
 
 const TRY = `Testar ${OFFER.trialDays} dias grátis`;
+const BUY = "Comprar plano anual";
 const contact = whatsappLink(OFFER.whatsapp, "Olá! Vi a página do Agenda do Dente e quero tirar uma dúvida.");
 const focus = "focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-current";
 const wrap = "mx-auto max-w-6xl px-5 sm:px-8";
@@ -73,9 +74,10 @@ export default function Home() {
                 </p>
                 <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
                   <TryButton />
+                  <BuyButton />
                   <WhatsAppLink>Tirar dúvida no WhatsApp</WhatsAppLink>
                 </div>
-                <p className="mt-3 text-sm">Sem cartão de crédito. Depois, {PRICE} por mês.</p>
+                <p className="mt-3 text-sm">O teste não pede cartão. Depois, {PRICE} por mês ou {YEARLY} por ano à vista.</p>
               </div>
             </div>
             <div className="mx-auto mt-10 max-w-5xl sm:mt-12">
@@ -216,16 +218,15 @@ export default function Home() {
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <TryButton onDark />
+                <BuyButton onDark />
                 <WhatsAppLink>Falar no WhatsApp</WhatsAppLink>
               </div>
-              {OFFER.yearlyCheckout ? (
-                <p className="mt-4">
-                  <a href={OFFER.yearlyCheckout} className="font-semibold underline underline-offset-4">
-                    Já decidi: assinar o plano anual pela Hotmart
-                  </a>
-                </p>
-              ) : null}
-              <p className="mt-4 text-sm">{OFFER.trialDays} dias para testar com tudo liberado, sem cartão de crédito.</p>
+              <p className="mt-4 max-w-md text-sm leading-relaxed">
+                O teste dura {OFFER.trialDays} dias, com tudo liberado e sem cartão de crédito.
+                {OFFER.yearlyCheckout
+                  ? " Para comprar direto, pague na Hotmart e use o mesmo e-mail para criar sua conta. O acesso de 1 ano é liberado quando o pagamento é confirmado."
+                  : null}
+              </p>
             </div>
             <dl className="space-y-5 leading-relaxed lg:pt-2">
               <Included name="Agenda por dia e por semana">Horário próprio de cada dentista, salas e bloqueio de horário duplicado.</Included>
@@ -271,6 +272,14 @@ export default function Home() {
               Não. Ele envia um pedido, e a consulta só entra na agenda quando você aprova. Você também pode desligar o
               agendamento online quando quiser.
             </Question>
+            {OFFER.yearlyCheckout ? (
+              <Question q="Posso comprar direto, sem fazer o teste?">
+                Sim. Toque em{" "}
+                <a href={OFFER.yearlyCheckout} className="font-semibold text-brand underline underline-offset-4">{BUY}</a>, pague na
+                Hotmart e crie sua conta com o mesmo e-mail da compra. O acesso de 1 ano é liberado quando o pagamento é
+                confirmado.
+              </Question>
+            ) : null}
             <Question q="O que acontece quando o teste termina?">
               Se quiser continuar, você escolhe pagar {PRICE} por mês ou {YEARLY} por ano à vista. Se não quiser, o
               acesso é pausado e nada é cobrado, porque o teste não pede cartão.
@@ -291,6 +300,7 @@ export default function Home() {
               <h2 className={h2}>Comece pela agenda de amanhã</h2>
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <TryButton />
+                <BuyButton />
                 <WhatsAppLink>Prefiro conversar antes</WhatsAppLink>
               </div>
             </div>
@@ -317,7 +327,7 @@ export default function Home() {
           <Link href="/contrato-de-dados" className={`inline-flex min-h-11 items-center hover:underline ${focus}`}>Contrato de dados</Link>
         </div>
       </footer>
-      <StickyCta label={TRY} price={`${PRICE} por mês`} />
+      <StickyCta label={TRY} price={`${PRICE} por mês`} buyLabel={BUY} buyHref={OFFER.yearlyCheckout} />
     </div>
   );
 }
@@ -335,6 +345,21 @@ function TryButton({ onDark = false }: { onDark?: boolean }) {
     >
       {TRY}
     </Link>
+  );
+}
+
+/** Compra direta do plano anual na Hotmart, sem passar pelo teste. */
+function BuyButton({ onDark = false }: { onDark?: boolean }) {
+  if (!OFFER.yearlyCheckout) return null;
+  return (
+    <a
+      href={OFFER.yearlyCheckout}
+      className={`inline-flex min-h-14 items-center rounded-xl border-2 px-7 text-lg font-bold transition-colors ${focus} ${
+        onDark ? "border-white text-white hover:bg-white/10" : "border-brand text-brand hover:bg-brand/10"
+      }`}
+    >
+      {BUY}
+    </a>
   );
 }
 
